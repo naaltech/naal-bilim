@@ -1,0 +1,269 @@
+---
+interface Word {
+  n: number
+  dir: "across" | "down"
+  row: number
+  col: number
+  answer: string
+  clue: string
+}
+
+interface Props {
+  id: string
+  rows: number
+  cols: number
+  words: Word[]
+}
+
+const { id, rows, cols, words } = Astro.props
+
+type Cell = { letter: string; number?: number }
+const grid: (Cell | null)[][] = Array.from({ length: rows }, () => Array.from({ length: cols }, () => null))
+for (const word of words) {
+  ;[...word.answer].forEach((letter, i) => {
+    const r = word.dir === "across" ? word.row : word.row + i
+    const c = word.dir === "across" ? word.col + i : word.col
+    grid[r][c] ??= { letter }
+    if (i === 0) grid[r][c]!.number = word.n
+  })
+}
+
+const across = words.filter((w) => w.dir === "across").sort((a, b) => a.n - b.n)
+const down = words.filter((w) => w.dir === "down").sort((a, b) => a.n - b.n)
+---
+
+<div class="crossword" data-id={id} data-words={JSON.stringify(words)}>
+  <div class="grid gap-10 lg:grid-cols-[minmax(0,30rem)_1fr]">
+    <div>
+      <div
+        class="mx-auto grid w-full max-w-[30rem] select-none"
+        style={`grid-template-columns: repeat(${cols}, minmax(0, 1fr));`}
+        role="grid"
+        aria-label="Bulmaca"
+      >
+        {grid.map((row, r) =>
+          row.map((cell, c) =>
+            cell ? (
+              <div class="relative aspect-square border border-foreground/40 bg-white -ml-px -mt-px">
+                {cell.number && (
+                  <span class="pointer-events-none absolute left-0.5 top-0 text-[0.55rem] leading-none text-muted-foreground sm:text-[0.6rem]">
+                    {cell.number}
+                  </span>
+                )}
+                <input
+                  type="text"
+                  inputmode="text"
+                  autocomplete="off"
+                  autocapitalize="characters"
+                  spellcheck="false"
+                  maxlength="1"
+                  data-r={r}
+                  data-c={c}
+                  aria-label={`Satır ${r + 1}, sütun ${c + 1}`}
+                  class="cw-cell h-full w-full bg-transparent p-0 text-center text-sm font-semibold uppercase text-foreground caret-transparent outline-none transition-colors sm:text-lg"
+                />
+              </div>
+            ) : (
+              <div aria-hidden="true" />
+            ),
+          ),
+        )}
+      </div>
+
+      <div class="mt-6 flex flex-wrap justify-center gap-3">
+        <button type="button" data-action="check" class="button px-5">Kontrol et</button>
+        <button type="button" data-action="reveal" class="button-outline px-5">Cevapları göster</button>
+        <button type="button" data-action="clear" class="button-outline px-5">Temizle</button>
+      </div>
+      <p class="cw-status mt-4 min-h-6 text-center text-sm text-muted-foreground" aria-live="polite"></p>
+    </div>
+
+    <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+      {[
+        { title: "Yatay", list: across },
+        { title: "Dikey", list: down },
+      ].map(({ title, list }) => (
+        <div>
+          <h2 class="text-lg font-semibold text-foreground">{title}</h2>
+          <ol class="mt-3 space-y-1">
+            {list.map((word) => (
+              <li>
+                <button
+                  type="button"
+                  class="cw-clue w-full rounded-md px-2 py-1.5 text-left text-sm leading-6 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  data-n={word.n}
+                  data-dir={word.dir}
+                >
+                  <span class="mr-1 font-semibold text-foreground">{word.n}.</span>
+                  {word.clue}
+                  <span class="ml-1 whitespace-nowrap text-xs">({[...word.answer].length})</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
+    </div>
+  </div>
+</div>
+
+<script>
+  type Word = { n: number; dir: "across" | "down"; row: number; col: number; answer: string; clue: string }
+
+  const up = (value: string) => value.toLocaleUpperCase("tr-TR")
+
+  document.querySelectorAll<HTMLElement>(".crossword").forEach((root) => {
+    const words: Word[] = JSON.parse(root.dataset.words ?? "[]")
+    const storageKey = `bulmaca:${root.dataset.id}`
+    const status = root.querySelector<HTMLElement>(".cw-status")!
+    const inputs = new Map<string, HTMLInputElement>()
+    root.querySelectorAll<HTMLInputElement>(".cw-cell").forEach((input) => {
+      inputs.set(`${input.dataset.r}-${input.dataset.c}`, input)
+    })
+
+    const cellsOf = (word: Word) =>
+      [...word.answer].map((letter, i) => {
+        const r = word.dir === "across" ? word.row : word.row + i
+        const c = word.dir === "across" ? word.col + i : word.col
+        return { key: `${r}-${c}`, letter }
+      })
+    const solution = new Map<string, string>()
+    words.forEach((word) => cellsOf(word).forEach(({ key, letter }) => solution.set(key, letter)))
+    const wordsAt = (key: string) => words.filter((word) => cellsOf(word).some((cell) => cell.key === key))
+
+    let current: Word | null = null
+
+    function paint() {
+      const active = new Set(current ? cellsOf(current).map((cell) => cell.key) : [])
+      inputs.forEach((input, key) => {
+        input.parentElement!.classList.toggle("bg-accent-yellow/40", active.has(key))
+        input.parentElement!.classList.toggle("bg-white", !active.has(key))
+      })
+      root.querySelectorAll<HTMLElement>(".cw-clue").forEach((clue) => {
+        const on = current && Number(clue.dataset.n) === current.n && clue.dataset.dir === current.dir
+        clue.classList.toggle("bg-muted", !!on)
+        clue.classList.toggle("text-foreground", !!on)
+      })
+    }
+
+    function select(word: Word, focusFirstEmpty = false) {
+      current = word
+      paint()
+      if (focusFirstEmpty) {
+        const cells = cellsOf(word)
+        const target = cells.find((cell) => !inputs.get(cell.key)!.value) ?? cells[0]
+        inputs.get(target.key)!.focus()
+      }
+    }
+
+    function save() {
+      const state: Record<string, string> = {}
+      inputs.forEach((input, key) => {
+        if (input.value) state[key] = input.value
+      })
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(state))
+      } catch {}
+    }
+
+    function clearMarks() {
+      inputs.forEach((input) => input.classList.remove("text-red-600", "text-green-700"))
+      status.textContent = ""
+    }
+
+    function step(key: string, delta: number) {
+      if (!current) return
+      const cells = cellsOf(current)
+      const index = cells.findIndex((cell) => cell.key === key)
+      const next = cells[index + delta]
+      if (next) inputs.get(next.key)!.focus()
+    }
+
+    inputs.forEach((input, key) => {
+      input.addEventListener("focus", () => {
+        const options = wordsAt(key)
+        if (!current || !options.includes(current)) select(options[0])
+      })
+      let wasFocused = false
+      input.addEventListener("pointerdown", () => {
+        wasFocused = document.activeElement === input
+      })
+      input.addEventListener("click", () => {
+        const options = wordsAt(key)
+        if (wasFocused && current && options.length > 1 && options.includes(current)) {
+          select(options.find((word) => word !== current)!)
+        }
+      })
+      input.addEventListener("input", () => {
+        const value = up(input.value.trim()).slice(-1)
+        input.value = /\p{L}/u.test(value) ? value : ""
+        clearMarks()
+        save()
+        if (input.value) step(key, 1)
+      })
+      input.addEventListener("keydown", (event) => {
+        const [r, c] = key.split("-").map(Number)
+        const move = (dr: number, dc: number, dir: Word["dir"]) => {
+          event.preventDefault()
+          const target = inputs.get(`${r + dr}-${c + dc}`)
+          if (!target) return
+          const word = wordsAt(target.dataset.r + "-" + target.dataset.c).find((w) => w.dir === dir)
+          if (word) current = word
+          target.focus()
+          paint()
+        }
+        if (event.key === "Backspace" && !input.value) {
+          event.preventDefault()
+          step(key, -1)
+        } else if (event.key === "ArrowRight") move(0, 1, "across")
+        else if (event.key === "ArrowLeft") move(0, -1, "across")
+        else if (event.key === "ArrowDown") move(1, 0, "down")
+        else if (event.key === "ArrowUp") move(-1, 0, "down")
+      })
+    })
+
+    root.querySelectorAll<HTMLButtonElement>(".cw-clue").forEach((button) => {
+      button.addEventListener("click", () => {
+        const word = words.find((w) => w.n === Number(button.dataset.n) && w.dir === button.dataset.dir)
+        if (word) select(word, true)
+      })
+    })
+
+    root.querySelector('[data-action="check"]')?.addEventListener("click", () => {
+      let filled = 0
+      let wrong = 0
+      inputs.forEach((input, key) => {
+        input.classList.remove("text-red-600", "text-green-700")
+        if (!input.value) return
+        filled++
+        const ok = input.value === solution.get(key)
+        if (!ok) wrong++
+        input.classList.add(ok ? "text-green-700" : "text-red-600")
+      })
+      if (filled === solution.size && wrong === 0) status.textContent = "Tebrikler, bulmacanın hepsi doğru!"
+      else if (filled === 0) status.textContent = "Önce birkaç kare doldurun."
+      else status.textContent = `${filled} kareden ${filled - wrong} tanesi doğru${wrong ? `, ${wrong} tanesi yanlış` : ""}.`
+    })
+
+    root.querySelector('[data-action="reveal"]')?.addEventListener("click", () => {
+      clearMarks()
+      inputs.forEach((input, key) => (input.value = solution.get(key) ?? ""))
+      status.textContent = "Cevap anahtarı yerleştirildi."
+      save()
+    })
+
+    root.querySelector('[data-action="clear"]')?.addEventListener("click", () => {
+      clearMarks()
+      inputs.forEach((input) => (input.value = ""))
+      save()
+    })
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) ?? "{}") as Record<string, string>
+      Object.entries(saved).forEach(([key, value]) => {
+        const input = inputs.get(key)
+        if (input) input.value = value
+      })
+    } catch {}
+  })
+</script>

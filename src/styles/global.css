@@ -56,3 +56,66 @@
     @apply inline-block rounded-md px-2 py-0.5 text-sm font-semibold text-foreground;
   }
 }
+
+/* Dergi okuma görünümü */
+@layer components {
+  .dergi-prose {
+    @apply text-[1.0625rem] leading-8 text-foreground/90;
+  }
+
+  .dergi-prose > * + * {
+    @apply mt-6;
+  }
+
+  .dergi-prose h2 {
+    @apply mt-12 text-2xl font-semibold leading-snug tracking-tight text-foreground;
+  }
+
+  .dergi-prose h2 + * {
+    @apply mt-3;
+  }
+
+  .dergi-prose strong {
+    @apply font-semibold text-foreground;
+  }
+
+  .dergi-prose a {
+    @apply font-medium text-foreground underline decoration-primary decoration-2 hover:decoration-foreground;
+  }
+
+  .dergi-prose sup {
+    @apply text-[0.7em];
+  }
+
+  .dergi-prose figure {
+    @apply my-10;
+  }
+
+  .dergi-prose figure img {
+    @apply mx-auto h-auto w-full max-w-xl;
+  }
+
+  .dergi-prose figure.photo img {
+    @apply rounded-lg;
+  }
+
+  .dergi-prose figure.decor img {
+    @apply max-w-sm;
+  }
+
+  .dergi-prose figcaption {
+    @apply mt-3 text-center text-sm leading-6 text-muted-foreground;
+  }
+
+  .dergi-prose figure.decor figcaption {
+    @apply mt-1 italic;
+  }
+
+  .dergi-prose .signature {
+    @apply mt-10 text-base leading-7 text-muted-foreground;
+  }
+
+  .dergi-refs a {
+    @apply break-words underline decoration-foreground/30 hover:decoration-foreground;
+  }
+}

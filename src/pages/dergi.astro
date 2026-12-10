@@ -4,10 +4,20 @@ import Header from "@/components/Header.astro"
 import NumberTag from "@/components/NumberTag.astro"
 import PageHero from "@/components/PageHero.astro"
 import Layout from "@/layouts/Layout.astro"
+import { entryHref, getIssueByNumber, getIssueEntries, splitTitle } from "@/lib/dergi"
 import { getMagazines, issueHref, issueLabel, publishedMonth, shortIssueLabel, toRoman } from "@/lib/supabase"
 
 const [current, ...previous] = await getMagazines()
-const href = current ? issueHref(current) : null
+// Sayının çevrimiçi sürümü varsa "Dergiyi Oku" site içinde açılır; PDF indirme ayrı düğmede kalır.
+const online = current ? getIssueByNumber(current.issue_number) : undefined
+const onlineEntries = online ? await getIssueEntries(online) : []
+const storyHref = (title: string) => {
+  if (!online) return null
+  const entry = onlineEntries.find((item) => splitTitle(item.data.title).main === title)
+  return entry ? entryHref(online, entry) : null
+}
+const pdfHref = current ? issueHref(current) : null
+const href = online ? `/dergi/${online.slug}` : pdfHref
 const month = current ? publishedMonth(current) : null
 const paragraphs = (current?.description ?? "")
   .split(/\n\s*\n/)
@@ -32,8 +42,8 @@ const paragraphs = (current?.description ?? "")
             {current.cover_url && (
               <a
                 href={href ?? undefined}
-                target="_blank"
-                rel="noopener noreferrer"
+                target={online ? undefined : "_blank"}
+                rel={online ? undefined : "noopener noreferrer"}
                 class="mx-auto block w-full max-w-xs"
               >
                 <img
@@ -52,20 +62,33 @@ const paragraphs = (current?.description ?? "")
               {paragraphs.map((paragraph) => <p class="mt-4 text-muted-foreground">{paragraph}</p>)}
               {current.stories.length > 0 && (
                 <ol class="mt-8 grid gap-6 sm:grid-cols-3">
-                  {current.stories.map((story, index) => (
-                    <li class="card p-6">
-                      <NumberTag index={index}>{toRoman(index + 1)}</NumberTag>
-                      <p class="mt-3 font-semibold leading-snug text-foreground">{story.title}</p>
-                      {story.detail && <p class="mt-1 text-sm text-muted-foreground">{story.detail}</p>}
-                    </li>
-                  ))}
+                  {current.stories.map((story, index) => {
+                    const link = storyHref(story.title)
+                    return (
+                      <li>
+                        <a
+                          href={link ?? undefined}
+                          class={`card block h-full p-6 ${link ? "transition-shadow hover:shadow-md" : ""}`}
+                        >
+                          <NumberTag index={index}>{toRoman(index + 1)}</NumberTag>
+                          <p class="mt-3 font-semibold leading-snug text-foreground">{story.title}</p>
+                          {story.detail && <p class="mt-1 text-sm text-muted-foreground">{story.detail}</p>}
+                        </a>
+                      </li>
+                    )
+                  })}
                 </ol>
               )}
               {href && (
                 <div class="mt-10 flex flex-wrap items-center gap-4">
-                  <a href={href} target="_blank" rel="noopener noreferrer" class="button">
-                    Dergiyi Oku
-                  </a>
+                  {online ? (
+                    <a href={href} class="button">Dergiyi Oku</a>
+                  ) : (
+                    <a href={href} target="_blank" rel="noopener noreferrer" class="button">Dergiyi Oku</a>
+                  )}
+                  {online && pdfHref && (
+                    <a href={pdfHref} class="button-outline" download>PDF'i İndir</a>
+                  )}
                 </div>
               )}
               {previous.length > 0 && (

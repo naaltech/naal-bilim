@@ -1,0 +1,50 @@
+---
+import { youtubeId } from "@/lib/dergi"
+
+interface Props {
+  url: string
+  label: string
+}
+
+const { url, label } = Astro.props
+const id = youtubeId(url)
+---
+
+{id ? (
+  <div class="video-embed overflow-hidden rounded-lg border bg-black shadow-sm" data-video-id={id} data-title={label}>
+    <button type="button" class="group relative block aspect-video w-full" aria-label={`Videoyu oynat: ${label}`}>
+      <img
+        src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`}
+        alt=""
+        width="480"
+        height="360"
+        loading="lazy"
+        decoding="async"
+        class="h-full w-full object-cover opacity-90 transition-opacity group-hover:opacity-100"
+      />
+      <span class="absolute inset-0 flex items-center justify-center">
+        <span class="flex h-14 w-20 items-center justify-center rounded-xl bg-black/75 transition-colors group-hover:bg-red-600">
+          <svg viewBox="0 0 24 24" class="ml-1 h-7 w-7 fill-white" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+        </span>
+      </span>
+    </button>
+  </div>
+) : (
+  <a href={url} target="_blank" rel="noopener noreferrer" class="button-outline">{label}</a>
+)}
+
+<script>
+  // Video ancak tıklanınca yüklenir; sayfa açılışında YouTube'a istek gitmez.
+  document.querySelectorAll<HTMLElement>(".video-embed").forEach((wrapper) => {
+    const button = wrapper.querySelector("button")
+    button?.addEventListener("click", () => {
+      const iframe = document.createElement("iframe")
+      iframe.src = `https://www.youtube-nocookie.com/embed/${wrapper.dataset.videoId}?autoplay=1&rel=0`
+      iframe.title = wrapper.dataset.title ?? "Video"
+      iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+      iframe.allowFullscreen = true
+      iframe.className = "aspect-video w-full"
+      button.replaceWith(iframe)
+    })
+  })
+</script>

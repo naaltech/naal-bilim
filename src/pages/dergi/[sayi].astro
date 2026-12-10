@@ -1,0 +1,191 @@
+---
+import Footer from "@/components/Footer.astro"
+import Header from "@/components/Header.astro"
+import Layout from "@/layouts/Layout.astro"
+import {
+  ISSUES,
+  SECTIONS,
+  entryHref,
+  getIssueEntries,
+  joinAuthors,
+  sectionColor,
+  splitTitle,
+  type DergiEntry,
+  type Issue,
+} from "@/lib/dergi"
+import { toRoman } from "@/lib/supabase"
+
+export function getStaticPaths() {
+  return ISSUES.map((issue) => ({ params: { sayi: issue.slug }, props: { issue } }))
+}
+
+interface Props {
+  issue: Issue
+}
+
+const { issue } = Astro.props
+const entries = await getIssueEntries(issue)
+const first = entries[0]
+const onsoz = entries.find((entry) => entry.data.kind === "onsoz")
+const extras = entries.filter((entry) => entry.data.kind === "bilgi" || entry.data.kind === "kaynakca")
+const bySection = (section: string) =>
+  entries.filter((entry) => entry.data.section === section && entry.data.kind === "makale")
+const articleCount = entries.filter((entry) => entry.data.kind === "makale").length
+const puzzleCount = entries.filter((entry) => entry.data.kind === "bulmaca").length
+const onsozIntro = onsoz?.body?.split(/\n\s*\n/)[0]
+
+const extraText: Record<string, string> = {
+  bilgi: "Yazılardan derlenmiş 17 şaşırtıcı bilgi ve dayanakları.",
+  kaynakca: "Her yazının birincil kaynakları, özgün makaleleri ve görsel lisansları.",
+}
+
+function entryMeta(entry: DergiEntry) {
+  if (entry.data.kind === "bulmaca") return "Bulmaca"
+  return joinAuthors(entry.data.authors)
+}
+---
+
+<Layout
+  title={`Naal Bilim Sayı ${toRoman(issue.number)}: ${issue.title}`}
+  description={issue.description}
+  path={`/dergi/${issue.slug}`}
+>
+  <Header />
+
+  <main>
+    <section class="bg-gradient-to-b from-muted/70 to-transparent py-16">
+      <div class="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 md:grid-cols-[minmax(0,18rem)_1fr] lg:px-8">
+        <img
+          src={issue.cover}
+          alt={`Naal Bilim Sayı ${toRoman(issue.number)} kapağı`}
+          width="720"
+          height="1020"
+          decoding="async"
+          class="mx-auto h-auto w-full max-w-[16rem] rounded-lg border shadow-xl md:max-w-none"
+        />
+        <div>
+          <nav class="text-sm text-muted-foreground" aria-label="Konum">
+            <a href="/dergi" class="hover:text-foreground">Bilim Dergisi</a>
+            <span class="mx-1.5">/</span>
+            <span>Sayı {toRoman(issue.number)}</span>
+          </nav>
+          <h1 class="mt-4 text-4xl font-bold text-foreground md:text-5xl">Naal Bilim</h1>
+          <p class="mt-3 text-xl text-muted-foreground">
+            Sayı {toRoman(issue.number)} · {issue.title} · {issue.month}
+          </p>
+          <p class="mt-6 max-w-2xl text-muted-foreground">{issue.description}</p>
+          <dl class="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-sm">
+            <div><dt class="inline text-muted-foreground">Makale </dt><dd class="inline font-semibold">{articleCount}</dd></div>
+            <div><dt class="inline text-muted-foreground">Bulmaca </dt><dd class="inline font-semibold">{puzzleCount}</dd></div>
+            <div><dt class="inline text-muted-foreground">Basılı sayfa </dt><dd class="inline font-semibold">{issue.pageCount}</dd></div>
+          </dl>
+          <div class="mt-8 flex flex-wrap gap-4">
+            {first && <a href={entryHref(issue, first)} class="button">Okumaya Başla</a>}
+            <a href={issue.pdf} class="button-outline" download>PDF'i İndir</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {onsoz && (
+      <section class="py-12">
+        <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+          <p class="tag bg-muted">Önsöz</p>
+          <h2 class="mt-3 text-2xl font-semibold text-foreground">{onsoz.data.subtitle}</h2>
+          <p class="mt-4 leading-7 text-muted-foreground">{onsozIntro}</p>
+          <p class="mt-4 text-sm">
+            <a href={entryHref(issue, onsoz)} class="font-medium text-foreground underline decoration-primary decoration-2">
+              Önsözün devamı
+            </a>
+            <span class="text-muted-foreground"> · {joinAuthors(onsoz.data.authors)}, Editör</span>
+          </p>
+        </div>
+      </section>
+    )}
+
+    <section class="py-12" aria-labelledby="icindekiler">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <h2 id="icindekiler" class="text-3xl font-bold text-foreground">İçindekiler</h2>
+
+        {SECTIONS.map((section) => (
+          <div class="mt-12">
+            <h3 class="flex items-center gap-3 text-xl font-semibold text-foreground">
+              <span class={`h-3 w-3 rounded-full ${sectionColor[section]}`} aria-hidden="true" />
+              {section}
+            </h3>
+            <ul class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {bySection(section).map((entry) => {
+                const { main, sub } = splitTitle(entry.data.title)
+                return (
+                  <li>
+                    <a href={entryHref(issue, entry)} class="card group flex h-full flex-col overflow-hidden transition-shadow hover:shadow-md">
+                      {entry.data.image && (
+                        <div class="flex aspect-[16/10] items-center justify-center overflow-hidden border-b bg-white">
+                          <img
+                            src={entry.data.image}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            class={`h-full w-full transition-transform duration-300 group-hover:scale-[1.03] ${
+                              entry.data.kind === "bulmaca" ? "object-contain p-6" : "object-cover"
+                            }`}
+                          />
+                        </div>
+                      )}
+                      <div class="flex flex-1 flex-col p-5">
+                        <p class="text-xs text-muted-foreground">s. {entry.data.pages.split(" ")[0]}</p>
+                        <p class="mt-1 font-semibold leading-snug text-foreground group-hover:underline">{main}</p>
+                        {sub && <p class="mt-1 text-sm text-muted-foreground">{sub}</p>}
+                        <p class="mt-auto pt-4 text-sm text-muted-foreground">{entryMeta(entry)}</p>
+                      </div>
+                    </a>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        ))}
+
+        {extras.length > 0 && (
+          <div class="mt-12">
+            <h3 class="flex items-center gap-3 text-xl font-semibold text-foreground">
+              <span class="h-3 w-3 rounded-full bg-foreground/30" aria-hidden="true" />
+              Ekler
+            </h3>
+            <ul class="mt-6 grid gap-6 sm:grid-cols-2">
+              {extras.map((entry) => (
+                <li>
+                  <a href={entryHref(issue, entry)} class="card group block h-full p-6 transition-shadow hover:shadow-md">
+                    <p class="font-semibold text-foreground group-hover:underline">{entry.data.title}</p>
+                    <p class="mt-2 text-sm text-muted-foreground">{extraText[entry.data.kind]}</p>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </section>
+
+    <section class="py-12" aria-labelledby="kunye">
+      <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+        <div class="card p-8">
+          <h2 id="kunye" class="text-xl font-semibold text-foreground">Künye</h2>
+          <p class="mt-1 text-sm text-muted-foreground">
+            Naal Bilim · Nevzat Ayaz Anadolu Lisesi öğrenci bilim dergisi · Sayı {issue.number} · {issue.title} · {issue.month}
+          </p>
+          <dl class="mt-6 grid gap-x-8 gap-y-4 sm:grid-cols-[10rem_1fr]">
+            {issue.credits.map((credit) => (
+              <>
+                <dt class="text-sm text-muted-foreground">{credit.role}</dt>
+                <dd class="text-sm text-foreground">{credit.names.join(", ")}</dd>
+              </>
+            ))}
+          </dl>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
