@@ -5,13 +5,14 @@ import Icon from "@/components/Icon.astro"
 
 const navItems = [
   { href: "/#atolye", label: "Atölye" },
+  { href: "/laboratuvar", label: "Laboratuvar" },
   { href: "/dergi", label: "Dergi" },
   { href: "/#calistay", label: "Çalıştay" },
   { href: "/basvuru", label: "Başvuru" },
   { href: "/#instagram", label: "Instagram" },
 ]
 
-const pathname = Astro.url.pathname.replace(/\.html$/, "")
+const pathname = Astro.url.pathname.replace(/(\.html|\/)$/, "")
 ---
 
 <header class="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -21,7 +22,7 @@ const pathname = Astro.url.pathname.replace(/\.html$/, "")
       naalbilim
     </a>
 
-    <nav class="hidden items-center space-x-8 md:flex">
+    <nav class="hidden items-center space-x-1 lg:flex xl:space-x-6">
       {navItems.map((item) => (
         <a
           href={item.href}
@@ -37,7 +38,7 @@ const pathname = Astro.url.pathname.replace(/\.html$/, "")
     <button
       type="button"
       id="menu-button"
-      class="inline-flex items-center justify-center rounded-md p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:hidden"
+      class="inline-flex items-center justify-center rounded-md p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:hidden"
       aria-controls="mobile-menu"
       aria-expanded="false"
     >
@@ -47,7 +48,7 @@ const pathname = Astro.url.pathname.replace(/\.html$/, "")
     </button>
   </div>
 
-  <div id="mobile-menu" class="hidden space-y-1 border-t px-2 pb-3 pt-2 sm:px-3 md:hidden">
+  <div id="mobile-menu" class="hidden space-y-1 border-t px-2 pb-3 pt-2 sm:px-3 lg:hidden">
     {navItems.map((item) => (
       <a
         href={item.href}
