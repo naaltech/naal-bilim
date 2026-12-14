@@ -1,0 +1,130 @@
+---
+interface Props {slug:string}
+const {slug}=Astro.props
+const titles:Record<string,string>={
+  optogenetik:"Nöron",
+  "kuantum-biyolojisi":"Manyetik pusula",
+  bakteriyofajlar:"Bakteriyofaj",
+  "duzenleyici-t-hucreleri":"T hücresi",
+  icecube:"Buzdaki algılayıcılar",
+  "muonlar-ve-gorelilik":"Kronometre",
+  entropi:"Gaz molekülleri",
+  "2025-nobel-fizik":"Tünelleme",
+  "2026-nobel-kimya":"Ayna görüntüsü",
+  alphafold:"Protein sarmalı",
+  "haber-bosch":"Buğday başağı",
+  "lityum-iyon-pil":"Volta pili",
+}
+const series=(n:number)=>Array.from({length:n},(_,i)=>i)
+const blue="#5b86b0",rust="#b5533c",sage="#6c9a5e",ochre="#c98a3e"
+---
+{titles[slug] && (
+<button type="button" class="article-sketch" aria-label={titles[slug]+" çizimini tekrarla"} title="Yeniden çiz">
+  <svg viewBox="0 0 144 106" aria-hidden="true" fill="none" stroke="#4a2f1b" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+    {slug==="optogenetik" && <>
+      {series(6).map(i=><g transform={`rotate(${61*i+33} 51 52)`}>
+        <path d="M60 53 Q68 48 74 54 T94 51 M75 54 Q83 48 80 41 M87 54 L92 62 M83 48 L90 44"/>
+      </g>)}
+      <path fill="#f9eedc" d="M38 50Q26 36 43 41Q48 42 51 29Q54 44 68 42L64 52L71 65Q52 59 50 75Q43 60 30 64Z"/>
+      <circle cx="50" cy="53" r="6.5" stroke={rust}/>
+      <path d="M63 53C88 36 104 67 131 47 M116 54L126 64M128 48L132 39" stroke={blue} stroke-width="2.6"/>
+      <path d="M73 11L60 34M83 15L66 37M95 20L72 39" stroke={blue}/>
+    </>}
+    {slug==="kuantum-biyolojisi" && <>
+      <circle cx="72" cy="55" r="41"/><circle cx="72" cy="55" r="37"/>
+      <path d="M18 55H126 M72 6V101" stroke-width=".75"/>
+      {series(36).map(i=><path d={i%3?"M72 19v3":"M72 19v6"} transform={`rotate(${i*10} 72 55)`}/>)}
+      <g transform="rotate(31 72 55)"><path d="M72 21L65 55H79Z" fill={rust}/><path d="M65 55L72 89L79 55Z" fill="#fff"/></g>
+      <circle cx="72" cy="55" r="3" fill={blue}/>
+    </>}
+    {slug==="bakteriyofajlar" && <g transform="rotate(18 72 54)">
+      <path d="M72 6L92 17V40L72 51L52 40V17Z M52 17L72 30L92 17M72 30V51M52 40L72 6L92 40Z"/>
+      {series(6).map(i=><path d={`M65 ${53+i*3}l14 1`} stroke={rust}/>)}
+      {[-1,1].map(sign=><g transform={`translate(72 72) scale(${sign} 1)`}><path d="M0 0H9L25 -10L43 11 M0 0L21 1L29 20 M0 0L9 6L10 25"/></g>)}
+    </g>}
+    {slug==="duzenleyici-t-hucreleri" && <>
+      <path d="M34 51C29 34 45 18 60 18S89 8 105 32S111 75 96 83S55 98 43 79Q30 67 34 51Z" fill="#eff5e9" stroke={sage}/>
+      <path d="M54 36C75 15 106 39 88 60Q68 63 70 78Q44 84 43 55Z"/>
+      {series(8).map(i=><path d={`M${50+i*5} ${45-i*2}l-4 15`} stroke-width=".9"/>)}
+      {series(22).map(i=><path d="M72 13v-5m-3 -3l3 3 3 -3" transform={`rotate(${i*360/22} 72 53)`} stroke={sage}/>)}
+      {series(6).map(i=><circle cx={83+13*Math.sin(i*2)} cy={68+8*Math.cos(i*2)} r="2" stroke={rust}/>)}
+    </>}
+    {slug==="icecube" && <>
+      <path d="M23 24L68 6L122 22L78 41ZM23 24V78L78 99L122 78V22M78 41V99M68 6V61L23 78M68 61L122 78" stroke={blue}/>
+      {[34,51,68,85,103].map((x,i)=><g transform={`translate(${x} ${i<3?28+i*5:38-(i-2)*6})`}>
+        <path d="M0 0V53" stroke-width=".85"/>
+        {series(5).map(j=><circle cy={j*10+5} r="1.9" fill="#fff"/>)}
+      </g>)}
+      <path d="M10 93L131 9M120 10L131 9L125 20" stroke={ochre} stroke-width="2"/>
+    </>}
+    {slug==="muonlar-ve-gorelilik" && <>
+      <path d="M68 20V12H76V20M65 7H79V12H65ZM94 27L101 19L107 25L100 32"/>
+      <circle cx="72" cy="59" r="38"/><circle cx="72" cy="59" r="34"/>
+      {series(30).map(i=><path d={i%5?"M72 28v2":"M72 28v5"} transform={`rotate(${i*12} 72 59)`}/>)}
+      <path d="M72 39V59L95 48" stroke-width="2.6"/><path d="M66 65L90 36" stroke={rust}/>
+      <circle cx="72" cy="59" r="2.6" fill="#fff"/>
+      <path d="M14 44H29 M4 53H26 M12 63H23" stroke={blue}/>
+    </>}
+    {slug==="entropi" && <>
+      <path d="M14 21H130V86H14ZM14 86L22 92H135V27L130 21M130 86L135 92"/>
+      {series(20).map(i=><g transform={`translate(${26+i%5*22+4*Math.cos(i*6.8)} ${31+Math.floor(i/5)*15+3*Math.sin(i)}) rotate(${i*129})`}>
+        <circle r="3.6" stroke={i%3?rust:blue}/><path d="M-6 0h-4M-6 2h-2" stroke-width=".9"/>
+      </g>)}
+    </>}
+    {slug==="2025-nobel-fizik" && <>
+      <path d="M7 77H61V21H82V77H136M7 54H137"/>
+      {series(8).map(i=><path d={`M62 ${31+6*i}l18 -9`} stroke-width=".8"/>)}
+      <path d="M6 54q7 -50 14 0t14 0t14 0t14 0C67 39 73 49 82 54q7 -17 14 0t14 0t14 0t14 0" stroke={blue} stroke-width="2.4"/>
+      <path d="M30 90H111L104 86M111 90L104 94" stroke={rust}/>
+    </>}
+    {slug==="2026-nobel-kimya" && <>
+      <path d="M72 6V100" stroke={rust}/>
+      {[-1,1].map(sign=><g transform={`translate(72 53) scale(${sign} 1)`}>
+        <path d="M35 0L15 -19M35 0L58 -8M35 0L24 31"/>
+        <path d="M35 0L48 24L54 19Z" fill="#8b6b4a"/>
+        {[[35,0,8],[15,-19,6],[58,-8,5],[24,31,7],[51,21,5]].map(([x,y,r],i)=><circle cx={x} cy={y} r={r} fill={i===1?"#f3d9c9":"#fff"} stroke={i===1?rust:"#4a2f1b"}/>)}
+      </g>)}
+    </>}
+    {slug==="alphafold" && <g transform="rotate(-24 72 53)">
+      {series(4).map(i=><g transform={`translate(${15+i*26} 53)`}>
+        <path d="M0 3C7 -42 16 -42 23 0S42 42 49 0" stroke-width="2" stroke="#8b6b4a"/>
+        <path d="M-3 3C5 -48 19 -48 26 0S39 31 46 0"/>
+        {series(6).map(j=><path d={`M${16+j*1.5} ${-26+j*5}l5 -3`} stroke-width="1"/>)}
+      </g>)}
+    </g>}
+    {slug==="haber-bosch" && <>
+      {[[-16,14],[18,10]].map(([a,y])=><g transform={`translate(64 ${y}) rotate(${a} 0 80)`}>
+        <path d="M0 88Q0 57 0 0M0 72Q-5 57 -22 53Q-6 63 0 82" stroke={sage}/>
+        {series(6).map(i=>[-1,1].map(k=><g transform={`translate(0 ${14+i*8}) scale(${k} 1)`}>
+          <path d="M0 0Q11 -2 9 -14Q-2 -9 0 0Z" fill="#f8edcb"/><path d="M2 -3L12 -21" stroke={ochre} stroke-width="1"/>
+        </g>))}
+      </g>)}
+    </>}
+    {slug==="lityum-iyon-pil" && <>
+      <path d="M32 87Q70 101 112 87V94Q72 109 32 94ZM38 88V15H43V89M101 89V15H106V88"/>
+      {series(12).map(i=><g transform={`translate(72 ${84-i*5.5})`}><path d="M-21 -4V0A21 5 0 0 0 21 0V-4" fill={i%2?"#eac7a2":"#dbe5ee"}/><ellipse cy="-4" rx="21" ry="5" fill="#fff" stroke={i%2?rust:blue}/></g>)}
+      <path d="M40 16Q44 3 72 19M103 16Q124 0 132 29" stroke={rust}/>
+    </>}
+  </svg>
+</button>)}
+<style>
+ .article-sketch{float:right;width:clamp(105px,16vw,146px);margin:20px 0 4px 16px;border-radius:6px}
+ @media(max-width:600px){.article-sketch{width:78px;margin:3px 0 0 6px}}
+</style>
+<script>
+ const sketch=document.querySelector<HTMLButtonElement>(".article-sketch")
+ if(sketch){
+   const reduce=matchMedia("(prefers-reduced-motion: reduce)")
+   function draw(){
+     if(!sketch||reduce.matches)return
+     sketch.getAnimations({subtree:true}).forEach(a=>a.cancel())
+     const paths=sketch.querySelectorAll<SVGGeometryElement>("path,circle,ellipse")
+     paths.forEach((p,i)=>{
+       const length=p.getTotalLength()+1
+       p.animate([{strokeDasharray:String(length),strokeDashoffset:String(length),fillOpacity:0},{strokeDasharray:String(length),strokeDashoffset:"0",fillOpacity:1}],{delay:1800*i/paths.length,duration:650,fill:"backwards",easing:"ease-out"})
+     })
+   }
+   sketch.onclick=draw
+   draw()
+ }
+</script>

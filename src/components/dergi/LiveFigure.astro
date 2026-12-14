@@ -1,0 +1,104 @@
+---
+import {themes,type Theme} from "@/lib/dergi/themes"
+interface Props { slug:string }
+const {slug}=Astro.props
+const theme=themes[slug as Theme]
+const captions:Record<string,string>={
+  optogenetik:"Mavi ışık, ışığa duyarlı kanalları açar. Bu örnekte oluşan sinyal akson boyunca ilerler.",
+  biyoluminesans:"Parmağını veya imlecini sayfada gezdir. Suyun hareketiyle ışıldayan planktonları izle.",
+  "kutup-isiklari":"Güneş rüzgârının etkisini değiştir. Işık perdelerinin parlaklığını ve hareketini izle.",
+  "muonlar-ve-gorelilik":"Müonun hızını değiştir. Ortalama ömrünü iki referans sisteminde karşılaştır. Bir tam tur 10 µs sürer.",
+  entropi:"Bölmeyi kaldır. Karışım dengelendiğinde bile moleküller hareket etmeyi sürdürür.",
+  alphafold:"Ubikitin proteinini sürükleyerek çevir. Renkler, zincirin farklı bölümlerini ayırt etmeyi sağlar.",
+  "lityum-iyon-pil":"Şarj sırasında lityum iyonları grafite doğru ilerler. Pil kullanıldığında hareketin yönü tersine döner."
+}
+const actions:Record<string,string>={optogenetik:"Mavi ışık ver",entropi:"Bölmeyi kaldır","lityum-iyon-pil":"Şarj et",alphafold:"Başa dön"}
+const wind=slug==="kutup-isiklari"
+const speed=slug==="muonlar-ve-gorelilik"
+---
+{theme && (
+  <div data-theme={slug} hidden class="mb-8 border-y py-4">
+    <canvas aria-hidden="true"></canvas>
+    <div class="flex flex-wrap items-center gap-3">
+      <p class="flex-1 basis-64 text-sm leading-6 text-muted-foreground">{theme[3]}</p>
+      <button class="button-outline px-4" aria-pressed="true">Gündüze dön</button>
+    </div>
+  </div>
+)}
+{slug==="biyoluminesans" ? (
+  <div id="plankton" class="mb-8 flex flex-wrap items-center gap-4 border-y py-4">
+    <canvas aria-hidden="true"></canvas>
+    <p class="flex-1 basis-60 text-sm leading-6 text-muted-foreground">{captions[slug]}</p>
+    <button class="button-outline px-4" aria-pressed="true">Gündüze dön</button>
+  </div>
+) : captions[slug] && (
+  <figure data-live={slug} class="mb-10 border-b pb-6">
+    <canvas id={wind?"polar-sky":undefined} class="aspect-[680/300] w-full rounded-lg" role="img" aria-label={captions[slug]}></canvas>
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
+      {(wind||speed||slug==="alphafold") && (
+        <label class="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 font-medium">
+          {wind?"Güneş rüzgârı":speed?"Hız":"Döndür"}
+          <input type="range" min={slug==="alphafold"?"-180":"0"} max={speed?"999":wind?"100":"180"} value={speed?"995":wind?"54":"0"} class="h-10 min-w-24 flex-1 accent-emerald-600"/>
+        </label>
+      )}
+      <output class="font-medium tabular-nums" aria-live="off"></output>
+      {wind && <button class="button-outline px-4" aria-pressed="true">Gündüze dön</button>}
+      {slug==="optogenetik" && <button data-redraw class="button-outline px-4 motion-reduce:hidden">Yeniden çiz</button>}
+      {actions[slug] && <button class="button px-4">{actions[slug]}</button>}
+    </div>
+    <figcaption class="mt-2 text-sm leading-6 text-muted-foreground">
+      {captions[slug]}
+      {slug==="alphafold" && <span class="block">Deneysel yapı · <a class="underline" href="https://www.rcsb.org/structure/1UBQ">RCSB PDB 1UBQ</a> · Cα omurgası</span>}
+    </figcaption>
+  </figure>
+)}
+<style is:global>
+ #plankton canvas{position:fixed;inset:0;pointer-events:none;width:100%;height:100%;z-index:-1}
+ html:is(.sea,.polar,.night){--background:215 75% 7%;--foreground:192 67% 95%;--muted:210 65% 13%;--muted-foreground:197 40% 79%;--card:212 70% 10%;color-scheme:dark}
+ :is(.sea,.polar,.night) body{isolation:isolate;background:#051b30}
+ :is(.sea,.polar,.night) :is(main,footer) *{border-color:#ffffff30}
+ :is(.sea,.polar,.night) #plankton canvas{opacity:.67}
+ :is(.sea,.polar,.night) main :is(p,h1,h2,nav,summary,li){text-shadow:0 1px 4px #031221,0 0 8px #031221}
+ :is(.sea,.polar,.night) body>header img{filter:invert(1) hue-rotate(180deg)}
+ :is(.sea,.polar,.night) .tag{color:#091927}
+ :is(.sea,.polar,.night) article header{background:none}
+ :is(.sea,.polar,.night) #plankton button{border-color:#62e7ed;color:#96f9ff}
+ html:not(.sea) #plankton canvas{display:none}
+ @media(prefers-reduced-motion:no-preference){[data-live=optogenetik] canvas{cursor:pointer}}
+ [data-live=alphafold] canvas{cursor:grab;touch-action:none}
+ [data-live=alphafold] canvas:active{cursor:grabbing}
+ @media(prefers-reduced-motion:no-preference){html:has(#plankton){transition:background-color .6s,color .6s}}
+ .polar [data-live=kutup-isiklari]::before{content:"";display:block;aspect-ratio:680/300}
+ .polar #polar-sky{display:block;position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;opacity:.85;object-fit:cover}
+ :is(.polar,.night,.sea) .ink-figure img{filter:invert(1) hue-rotate(180deg)}
+ .ink-figure:disabled{cursor:default}
+ @media(prefers-reduced-motion:no-preference){
+   :is(.paper,.night) [data-theme] canvas, .sea #plankton canvas, .polar #polar-sky{animation:page-drift 15s ease-in-out infinite alternate}
+ }
+ @keyframes page-drift{from{transform:scale(1.025) translate(-.55%,.3%)}to{transform:scale(1.025) translate(.55%,-.3%)}}
+ :is(.polar,.night) .dergi-prose figcaption{margin-top:22px}
+ .polar [data-live] button{color:#a6ffe2;border-color:#76dab3}
+ .polar body{background:#030d22}
+ .polar [data-live] div{border-radius:6px;background:#031221bb;padding:0 8px}
+ .polar .dergi-prose{background:#031221b3}
+ .polar [data-live] figcaption{text-shadow:0 1px 4px #031221}
+ [data-theme] canvas{display:none}
+ :is(.night,.paper) [data-theme] canvas{display:block;position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+ :is(.night,.paper) [data-theme] button{border-color:var(--glow);color:var(--glow)}
+ html.night{--background:0 0% 0%;--muted:0 0% 8%;--card:0 0% 5%}
+ :is(.night,.paper) body{isolation:isolate;background:var(--depth)}
+ .paper [data-live] canvas,.paper .dergi-prose .ink-figure,.paper [data-theme] button{background:var(--depth)}
+ @media print{.paper body{background:white}}
+ article:has([data-theme],#plankton,#polar-sky) header{background:none}
+ .night main :is(h1,h2,strong){color:white}
+ :is(.night,.paper) #read-progress{background:var(--glow)}
+ @media print{.polar [data-live=kutup-isiklari]::before{display:none}[data-theme],#plankton,.polar .polar [data-live=kutup-isiklari]::before{content:"";display:block;aspect-ratio:680/300}html:is(.sea,.polar,.night){--foreground:0 0% 4%;--muted-foreground:0 0% 32%;--background:0 0% 100%;color-scheme:light}:is(.sea,.polar,.night) body{background:white}}
+</style>
+<script>
+ const backdrop=document.querySelector<HTMLElement>("[data-theme]")
+ if(backdrop)import("@/lib/dergi/backdrop").then(({mount})=>mount(backdrop))
+ const ocean=document.querySelector<HTMLElement>("#plankton")
+ const scene=document.querySelector<HTMLElement>("[data-live]")
+ if(ocean)import("@/lib/dergi/plankton").then(({mount})=>mount(ocean))
+ if(scene)import("@/lib/dergi/scenes").then(({mount})=>mount(scene))
+</script>

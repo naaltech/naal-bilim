@@ -119,3 +119,15 @@
     @apply break-words underline decoration-foreground/30 hover:decoration-foreground;
   }
 }
+
+.dergi-prose .ink-figure {
+  @apply relative mx-auto block w-full max-w-xl rounded-sm;
+}
+.dergi-prose figure.decor .ink-figure {
+  @apply max-w-sm;
+}
+.ink-figure > span {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}

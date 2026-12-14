@@ -32,7 +32,7 @@ Soluduğunuz havanın yaklaşık yüzde 78’i azottur. Yine de bitkiler bu azot
 
 ## Havayı gübreye çevirmek
 
-1909 yazında Alman kimyager Fritz Haber ve asistanı Robert Le Rossignol, laboratuvarda azotu hidrojenle birleştirip **amonyak** (NH3) elde ettiler: **N****2 + 3H****2** ⇌ **2NH****3**. Le Chatelier ilkesine göre yüksek basınç ürünü artırır, çünkü solda 4 mol gaz, sağda 2 mol gaz vardır. Tepkime ısı verdiği için düşük sıcaklık da verimi artırır; ancak çok soğukta tepkime fazla yavaştır. Bu yüzden iş, ince toz hâlinde demir katalizörle ve yüksek sıcaklıkta yürütülür. Bugün hâlâ kullanılan koşullar yaklaşık 200 atmosfer (20 MPa) ve 500 °C’dir.
+1909 yazında Alman kimyager Fritz Haber ve asistanı Robert Le Rossignol, laboratuvarda azotu hidrojenle birleştirip **amonyak** (NH3) elde ettiler: **N₂ + 3H₂ ⇌ 2NH₃**. Le Chatelier ilkesine göre yüksek basınç ürünü artırır, çünkü solda 4 mol gaz, sağda 2 mol gaz vardır. Tepkime ısı verdiği için düşük sıcaklık da verimi artırır; ancak çok soğukta tepkime fazla yavaştır. Bu yüzden iş, ince toz hâlinde demir katalizörle ve yüksek sıcaklıkta yürütülür. Bugün hâlâ kullanılan koşullar yaklaşık 200 atmosfer (20 MPa) ve 500 °C’dir.
 
 Laboratuvar başarısını fabrikaya taşıyan kişi, BASF şirketindeki kimyager ve mühendis Carl Bosch’tu. İlk endüstriyel amonyak 1913’te Almanya’daki Oppau tesisinde üretildi. Haber 1918’de, Bosch 1931’de Nobel Kimya Ödülü aldı.
 
