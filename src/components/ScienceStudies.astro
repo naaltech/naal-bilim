@@ -1,0 +1,22 @@
+---
+import EyeStudy from "./EyeStudy.astro"
+const subjects = ["Göz", "DNA", "Yörüngeler", "Nöron", "Orbitaller"]
+---
+<div id="studies" class="min-w-0">
+  <EyeStudy />
+  <canvas hidden width="1600" height="1248" tabindex="0" class="w-full touch-pan-y cursor-pointer"></canvas>
+  <div hidden data-choices>
+    <div class="flex justify-center gap-x-4 sm:gap-x-6" role="group" aria-label="Bilim çizimleri">
+      {subjects.map((name,i) => <button type="button" class="py-3 text-sm text-muted-foreground hover:text-foreground" aria-pressed={i===0 ? "true" : "false"}>{name}</button>)}
+    </div>
+    <p aria-live="polite" class="text-center text-sm text-muted-foreground"></p>
+  </div>
+</div>
+<style>
+  button[aria-pressed="true"] { color: hsl(var(--foreground)); font-weight: 600; text-decoration: underline; text-underline-offset: 6px; text-decoration-color: hsl(var(--primary)); text-decoration-thickness: 2px }
+  @media (max-width: 380px) { button {font-size: .78rem} [role="group"] {column-gap: .65rem} }
+</style>
+<script>
+  import { mountStudies } from "@/lib/studies"
+  mountStudies(document.querySelector<HTMLElement>("#studies")!)
+</script>
