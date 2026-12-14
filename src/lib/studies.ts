@@ -23,6 +23,10 @@ export function mountStudies(root: HTMLElement) {
     frame = 0,
     orbital = 0
   let seed = 1
+  let progress = 1
+  function stage(from: number, to: number) {
+    return Math.min(1, Math.max(0, (progress - from) / (to - from)))
+  }
   function random() {
     seed = (seed * 16807) % 2147483647
     return seed / 2147483647
@@ -38,9 +42,9 @@ export function mountStudies(root: HTMLElement) {
     ctx.lineTo(a, b)
     pen(color, w)
   }
-  function oval(x: number, y: number, r: number, h = r, color = ink, w = 1.5, fill = "") {
+  function oval(x: number, y: number, r: number, h = r, color = ink, w = 1.5, fill = "", fraction = 1) {
     ctx.beginPath()
-    ctx.ellipse(x, y, r, h, 0, 0, tau)
+    ctx.ellipse(x, y, r, h, 0, 0, tau * fraction)
     if (fill) {
       ctx.fillStyle = fill
       ctx.fill()
@@ -100,20 +104,27 @@ export function mountStudies(root: HTMLElement) {
     for (const front of [false, true]) {
       if (front) {
         for (let i = -12; i <= 12; i++) {
+          const start = 0.36 + (i + 12) * 0.021
+          const p = stage(start, start + 0.09)
+          if (!p) continue
           const a = point(i * 24, 0),
             b = point(i * 24, 1)
           const mx = (a.x + b.x) / 2,
             my = (a.y + b.y) / 2
+          ctx.save()
+          ctx.setLineDash([Math.hypot(a.x - mx, a.y - my) * p, 500])
           line(a.x, a.y, mx, my, red, 3)
-          line(mx, my, b.x, b.y, ink, 3)
+          line(b.x, b.y, mx, my, ink, 3)
           line(a.x + 4, a.y, mx + 4, my, red, 1)
-          line(mx + 4, my, b.x + 4, b.y, ink, 1)
+          line(b.x + 4, b.y, mx + 4, my, ink, 1)
+          ctx.restore()
         }
       }
       for (const strand of [0, 1]) {
+        const end = -300 + 600 * stage(strand * 0.17, 0.64 + strand * 0.17)
         let drawing = false
         ctx.beginPath()
-        for (let t = -300; t <= 300; t++) {
+        for (let t = -300; t <= end; t++) {
           const a = point(t, strand)
           if (a.z >= 0 !== front) {
             drawing = false
@@ -126,7 +137,7 @@ export function mountStudies(root: HTMLElement) {
         const w = front ? 16 : 11
         pen(front ? ink : "#88796b", w + 3.4)
         pen("white", w)
-        for (let t = -300; t <= 300; t += 3) {
+        for (let t = -300; t <= end - 1; t += 3) {
           const a = point(t, strand),
             b = point(t + 1, strand)
           if (a.z >= 0 !== front) continue
@@ -138,6 +149,7 @@ export function mountStudies(root: HTMLElement) {
         }
       }
     }
+    ctx.globalAlpha = stage(0.83, 1)
     for (const side of [-1, 1]) {
       for (const strand of [0, 1]) {
         const a = point(300 * side, strand)
@@ -151,6 +163,7 @@ export function mountStudies(root: HTMLElement) {
       }
     }
     ctx.restore()
+    ctx.globalAlpha = stage(0.83, 1)
     label("baz çifti", 550, 379)
     line(543, 372, 454, 328, red, 1.1)
   }
@@ -163,7 +176,8 @@ export function mountStudies(root: HTMLElement) {
     for (let i = 0; i < 52; i++) {
       const t = (i * tau) / 52
       const r = 46 + random() * 19
-      line(38 * cos(t), 38 * sin(t), r * cos(t), r * sin(t), ink, i % 5 === 0 ? 2 : 0.8)
+      if (i < 52 * stage(0, 0.22))
+        line(38 * cos(t), 38 * sin(t), r * cos(t), r * sin(t), ink, i % 5 === 0 ? 2 : 0.8)
     }
     hatch(0, 0, 34)
     oval(0, 0, 28, 28, red, 1.7, "#fffaf3")
@@ -175,10 +189,12 @@ export function mountStudies(root: HTMLElement) {
       const t = [0.4, 2.78, 4.9, 1.12][i] - (phase * 365.25) / periods[i]
       const x = r * cos(t),
         y = r * 0.68 * sin(t)
-      oval(0, 0, r, r * 0.68, ink, 1.5)
+      const arc = stage(0.08 + i * 0.14, 0.48 + i * 0.14)
+      oval(0, 0, r, r * 0.68, ink, 1.5, "", arc)
       ctx.setLineDash([1, 6])
-      oval(0, 0, r + 5, r * 0.68 + 4, pale, 1)
+      oval(0, 0, r + 5, r * 0.68 + 4, pale, 1, "", arc)
       ctx.setLineDash([])
+      if (arc < 1) continue
       const size = [7, 12, 14, 10][i]
       if (i === 2) line(0, 0, x, y, red, 1.5)
       hatch(x, y, size)
@@ -198,26 +214,39 @@ export function mountStudies(root: HTMLElement) {
       ctx.restore()
     }
     ctx.restore()
+    ctx.globalAlpha = stage(0.86, 1)
     label("Bir Dünya yılı", 519, 552, 19)
     label("≈ 365 gün", 546, 578, 19, red)
   }
   function neuron() {
     label("neurone · nöron", 40, 60, 25)
-    function branch(x: number, y: number, t: number, len: number, depth: number) {
+    function branch(x: number, y: number, t: number, len: number, depth: number, start: number) {
       const u = x + cos(t) * len,
         v = y + sin(t) * len
       ctx.beginPath()
       ctx.moveTo(x, y)
       ctx.quadraticCurveTo((x + u) / 2 + random() * 16 - 8, (y + v) / 2 + random() * 15 - 8, u, v)
-      pen(ink, depth * depth * 0.43 + 0.8)
+      const growth = stage(start, start + 0.085)
+      if (growth > 0) {
+        ctx.setLineDash([growth * (len + 8), 200])
+        pen(ink, depth * depth * 0.43 + 0.8)
+        ctx.setLineDash([])
+      }
       if (depth > 0) {
         for (const sign of [-1, 1])
-          branch(u, v, t + sign * (0.22 + random() * 0.63), len * (0.55 + 0.24 * random()), depth - 1)
-      } else oval(u, v, 1.7, 1.7, ink, 1, ink)
+          branch(
+            u,
+            v,
+            t + sign * (0.22 + random() * 0.63),
+            len * (0.55 + 0.24 * random()),
+            depth - 1,
+            start + 0.08,
+          )
+      } else if (growth === 1) oval(u, v, 1.7, 1.7, ink, 1, ink)
     }
-    for (let i = 0; i < 9; i++) branch(238, 310, 0.67 + i * 0.62, 65 + random() * 19, 4)
-    branch(639, 310, -0.43, 43, 3)
-    branch(639, 310, 0.62, 45, 3)
+    for (let i = 0; i < 9; i++) branch(238, 310, 0.67 + i * 0.62, 65 + random() * 19, 4, i * 0.02)
+    branch(639, 310, -0.43, 43, 3, 0.61)
+    branch(639, 310, 0.62, 45, 3, 0.64)
     hatch(238, 310, 50, 44)
     oval(238, 310, 23, 23, ink, 2, "white")
     oval(238, 310, 12, 12, ink, 1.8, red)
@@ -226,22 +255,25 @@ export function mountStudies(root: HTMLElement) {
         r = 27 + random() * 13
       oval(238 + r * cos(angle), 310 + r * sin(angle), 2, 1, ink, 1)
     }
-    line(279, 310, 641, 310, ink, 6)
-    line(279, 310, 641, 310, "white", 2)
+    const tip = 279 + 362 * stage(0.28, 0.62)
+    line(279, 310, tip, 310, ink, 6)
+    line(279, 310, tip, 310, "white", 2)
     for (let i = 0; i < 5; i++) {
+      if (progress < 0.43 + i * 0.067) break
       const x = 307 + i * 66
       ctx.beginPath()
       ctx.roundRect(x, 293, 54, 34, 13)
       ctx.fillStyle = "white"
       ctx.fill()
       pen()
-      for (let j = 9; j < 50; j += 5) {
+      for (let j = 9; j < 50 * stage(0.43 + i * 0.067, 0.52 + i * 0.067); j += 5) {
         ctx.beginPath()
         ctx.moveTo(x + j, 296)
         ctx.quadraticCurveTo(x + j - 10, 310, x + j, 324)
         pen(ink, 1)
       }
     }
+    ctx.globalAlpha = stage(0.78, 1)
     const x = 276 + phase * 368
     line(277, 310, x, 310, red, 3)
     oval(x, 310, 8, 8, red, 2, red)
@@ -275,8 +307,9 @@ export function mountStudies(root: HTMLElement) {
       for (let j = 0; j < 14; j++) {
         ctx.globalAlpha = 0.28 + j * 0.04
         const t = (j + 1) / 14
-        oval(center, 0, r, h * t, color, 1.2)
-        oval(center, 0, r * t, h, color, 1.1)
+        const start = j * 0.039 + i * 0.045
+        oval(center, 0, r, h * t, color, 1.2, "", stage(start, start + 0.24))
+        oval(center, 0, r * t, h, color, 1.1, "", stage(start + 0.1, start + 0.34))
       }
       ctx.globalAlpha = 0.72
       for (let j = 0; j < 900; j++) {
@@ -285,21 +318,35 @@ export function mountStudies(root: HTMLElement) {
         const px = center + r * f * cos(a),
           py = h * f * sin(a)
         ctx.fillStyle = color
-        ctx.fillRect(px, py, 1.7, 1.7)
+        if (j < 900 * stage(0.48, 1)) ctx.fillRect(px, py, 1.7, 1.7)
       }
       ctx.restore()
     }
     oval(0, 0, 6, 6, ink, 1, ink)
     ctx.restore()
+    ctx.globalAlpha = stage(0.8, 1)
     label("çekirdek", 478, 125)
     line(478, 130, 404, 300, ink, 1)
     label("olasılık bulutu", 490, 513, 19)
   }
   function render() {
     if (!page) return
+    ctx.save()
     paper()
     const draw = [dna, planets, neuron, orbitals][page - 1]
     draw()
+    ctx.restore()
+  }
+  function illustrate() {
+    cancelAnimationFrame(frame)
+    const start = performance.now()
+    function trace(now: number) {
+      progress = reduced.matches ? 1 : Math.min(1, (now - start) / 3000)
+      render()
+      if (progress < 1) frame = requestAnimationFrame(trace)
+      else if (page === 3) animate(1)
+    }
+    trace(start)
   }
   function animate(amount: number) {
     cancelAnimationFrame(frame)
@@ -324,15 +371,14 @@ export function mountStudies(root: HTMLElement) {
     buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === page)))
     hint.textContent = hints[page]
     canvas.setAttribute("aria-label", buttons[index].textContent + " · " + hints[page])
-    if (page === 1 || page === 2) animate(page === 1 ? 1.2 : 0.55)
-    else if (page === 3) animate(1)
-    else render()
+    if (page) illustrate()
   }
   function activate(direction = 1) {
+    progress = 1
     if (page === 4) {
       orbital = (orbital + direction + 3) % 3
       hint.textContent = ["1s", "2p", "3d"][orbital] + " orbitalini görüyorsun. Değiştirmek için dokun."
-      render()
+      illustrate()
     } else animate(page === 3 ? 1 : direction * (page === 1 ? Math.PI / 2 : 0.8))
   }
   let origin = 0,
@@ -341,6 +387,10 @@ export function mountStudies(root: HTMLElement) {
     if (!event.isPrimary) return
     canvas.setPointerCapture(event.pointerId)
     cancelAnimationFrame(frame)
+    if (progress < 1) {
+      progress = 1
+      render()
+    }
     origin = event.clientX
     initial = phase
   })

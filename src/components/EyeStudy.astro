@@ -72,6 +72,7 @@
       <circle r="92" fill="none" stroke="#39291e" stroke-opacity=".4"/>
     </g>
     <rect x="82" y="240" width="500" height="139" fill="transparent" data-light/>
+    <circle data-handle cx="172" cy="307" r="48" fill="transparent"/>
     <g fill="transparent">
       <rect data-action="atoms" role="button" tabindex="0" aria-label="Ayna görüntüsü olan molekülleri hareket ettir" x="115" y="440" width="225" height="118"/>
       <rect data-action="compass" role="button" tabindex="0" aria-label="Pusula iğnesini hareket ettir" x="652" y="6" width="100" height="110"/>
@@ -83,8 +84,9 @@
 <style>
   svg:focus:not(:focus-visible) { outline: none }
   svg { cursor: zoom-in; touch-action: pan-y }
-  [data-light] { cursor: grab; touch-action: none }
-  [data-light]:active { cursor: grabbing }
+  [data-handle], [data-light] { cursor: grab; touch-action: none }
+  .drawing [data-light] { touch-action: pan-y }
+  [data-handle]:active, [data-light]:active { cursor: grabbing }
   [data-action] { cursor: pointer }
   [data-study], .active { display: none }
   .moving .active { display: inline }
@@ -169,15 +171,16 @@
       loupe.setAttribute("transform",`translate(${Math.max(100,Math.min(700,u))} ${Math.max(100,Math.min(524,v))})`)
       detail.setAttribute("transform",`scale(2.2) translate(${-u} ${-v})`)
     } else if (dragging || (event.pointerType==="mouse" && u<300 && v>230 && v<384)) {
-
       illuminate(u,v)
     }
   }
   svg.addEventListener("pointerdown", event => {
     if (!event.isPrimary || (event.target as Element).hasAttribute("data-action")) return
 
+    if (svg.classList.contains("drawing") && event.pointerType === "touch" && !(event.target as Element).matches("[data-handle]")) return
+    finishDrawing()
     svg.setPointerCapture(event.pointerId)
-    dragging = event.target === svg.querySelector("[data-light]")
+    dragging = (event.target as Element).matches("[data-light], [data-handle]")
     inspecting = !dragging
     if (inspecting) reset()
     move(event)
@@ -189,6 +192,7 @@
   })
   svg.addEventListener("pointerleave", () => { if (!dragging && !inspecting && !svg.classList.contains("drawing")) reset() })
   svg.addEventListener("keydown", event => {
+    finishDrawing()
     if (event.key === "Escape") return reset()
     if (!event.key.startsWith("Arrow")) return
     event.preventDefault()
@@ -199,50 +203,93 @@
   svg.addEventListener("blur", reset)
   const strokes = [...svg.querySelectorAll<SVGPathElement>("[data-trace] path")]
   const light = svg.querySelector<SVGGElement>("[data-rays]")!
-  let progress = 0
+  const figure = svg.closest("figure")!
+  const section = svg.closest("section")!
+  const row = section.firstElementChild as HTMLElement
+  const studies = svg.closest<HTMLElement>("#studies")!
+  const space = document.createElement("div")
+  space.setAttribute("aria-hidden","true")
+  section.append(space)
   let frame = 0
+  let pin = 0
+  let progress = -1
+  let manual = false
+  let played = false
+
   function finishDrawing() {
     if (!svg.classList.contains("drawing")) return
-    cancelAnimationFrame(frame)
-    window.removeEventListener("scroll", schedule)
-    window.removeEventListener("resize", schedule)
+    manual = true
     svg.classList.remove("drawing")
     light.style.clipPath = ""
     light.style.visibility = ""
     reset()
   }
+
+  function measure() {
+    const off = reduced.matches || figure.hidden
+    row.style.position = off ? "" : "sticky"
+    space.style.height = off ? "0px" : "clamp(580px, 110svh, 1150px)"
+    const rect = studies.getBoundingClientRect()
+    const offset = rect.top - row.getBoundingClientRect().top
+    pin = Math.max(72, (innerHeight - rect.height + 64) / 2) - offset
+    row.style.top = pin + "px"
+    schedule()
+  }
+
+  const clamp = (value:number) => Math.min(1, Math.max(0,value))
   function draw() {
     frame = 0
-    const box = svg.getBoundingClientRect()
-    if (reduced.matches || !box.height) return finishDrawing()
-    const visible = (innerHeight - box.top) / Math.min(innerHeight, box.height)
-    const target = Math.min(1, Math.max(0, (visible - .38) / .52))
-    if (target <= progress) return
-    progress = Math.min(target, progress + .013)
-    strokes.forEach((stroke, i) => {
-      const amount = Math.min(1, Math.max(0, (progress - i*.09) / .4))
+    if (figure.hidden) return
+    if (reduced.matches) return finishDrawing()
+    const start = section.getBoundingClientRect().top + parseFloat(getComputedStyle(section).paddingTop)
+    const distance = space.offsetHeight
+    // İlk çizgi sayfayla birlikte gelir. Devamı yalnızca kaydırma mesafesini izler.
+    const lead = Math.min(200, innerHeight*.2)
+    const next = clamp((pin - start + lead) / (distance + lead))
+    if (next === progress) return
+    progress = next
+    if (manual && progress > 0 && progress < 1) return
+    manual = false
+    if (progress === 1) {
+      finishDrawing()
+      manual = false
+      if (!played) {
+        play("atoms")
+        played = true
+      }
+      return
+    }
+    if (!svg.classList.contains("drawing")) {
+      illuminate(172,307)
+      svg.classList.add("drawing")
+    }
+    const ranges = [[0,.32],[.23,.48],[.39,.57],[.55,.7],[.65,.75]]
+    strokes.forEach((stroke,i) => {
+      const [from,to] = ranges[i]
+      const amount = clamp((progress-from)/(to-from))
       stroke.style.strokeDasharray = "1 1"
       stroke.style.strokeDashoffset = String(-amount)
     })
-    if (progress > .72) {
-      light.style.visibility = "visible"
-      light.style.clipPath = `inset(0 ${100*(1-progress)/.28}% 0 0)`
-    }
-    if (progress >= 1) {
-      finishDrawing()
-      play("atoms")
-    } else if (progress < target) schedule()
+    light.style.visibility = progress > .74 ? "visible" : "hidden"
+    light.style.clipPath = `inset(0 ${100*(1-clamp((progress-.74)/.26))}% 0 0)`
   }
   function schedule() {
     if (!frame) frame = requestAnimationFrame(draw)
   }
-  if (!reduced.matches) {
-    illuminate(172,307)
-    svg.classList.add("drawing")
-    window.addEventListener("scroll", schedule, {passive:true})
-    window.addEventListener("resize", schedule)
-    svg.addEventListener("pointerdown", finishDrawing, {once:true, capture:true})
-    svg.addEventListener("keydown", finishDrawing, {once:true, capture:true})
-    schedule()
-  }
+  svg.addEventListener("click", finishDrawing)
+  window.addEventListener("scroll", schedule, {passive:true})
+  window.addEventListener("resize", measure)
+  reduced.addEventListener("change", measure)
+  // Konu değiştiğinde çizimi aynı ekran konumunda tut.
+  let savedOffset = 0
+  new MutationObserver(() => {
+    const before = row.getBoundingClientRect().top
+    measure()
+    const shift = row.getBoundingClientRect().top - before
+    if (figure.hidden) savedOffset = Math.max(0,-shift)
+    const delta = figure.hidden ? shift : shift + Math.min(savedOffset,space.offsetHeight)
+    if (Math.abs(delta) > 1) window.scrollBy({top:delta,behavior:"instant"})
+  }).observe(figure, {attributes:true,attributeFilter:["hidden"]})
+  new ResizeObserver(measure).observe(row)
+  measure()
 </script>
