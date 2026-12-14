@@ -1,13 +1,15 @@
 ---
+import BlackHole from "@/components/BlackHole.astro"
 import Header from "@/components/Header.astro"
 import Layout from "@/layouts/Layout.astro"
 ---
 
-<Layout>
+<Layout title="404 · Sayfa bulunamadı | NAAL Bilim" path="/404">
   <Header />
-  <main class="mx-auto flex min-h-[70vh] max-w-7xl flex-col items-center justify-center px-4 text-center sm:px-6 lg:px-8">
+  <main class="mx-auto flex min-h-[76vh] max-w-7xl flex-col items-center justify-center px-4 py-10 text-center sm:px-6 lg:px-8">
     <p class="tag bg-accent-yellow">Sayfa bulunamadı</p>
-    <h1 class="mb-8 mt-4 text-4xl font-bold text-foreground md:text-5xl">Bu sayfa defterde yok.</h1>
+    <BlackHole />
+    <h1 class="mb-7 text-3xl font-bold tracking-tight text-foreground sm:text-4xl md:text-5xl"><span class="sr-only">404. </span>Bu sayfa kara deliğe düştü.</h1>
     <a href="/" class="button">Ana sayfaya dön</a>
   </main>
 </Layout>
