@@ -1,0 +1,99 @@
+<div id="opening-logo" class="relative mx-auto mb-10 w-full max-w-xs sm:max-w-md">
+  <img src="/naalbilim.webp" alt="Bilim Kulübü logosu" width="576" height="420"
+    fetchpriority="high" decoding="async" class="h-auto w-full" />
+  <svg aria-hidden="true" viewBox="0 0 864 630" class="pointer-events-none absolute inset-0 w-full" opacity="0">
+    <defs>
+      <clipPath id="atom-ink">
+        <path d="M528 166H636V289H552L538 226Z"/>
+      </clipPath>
+    </defs>
+    <g clip-path="url(#atom-ink)" data-atom>
+      <rect x="528" y="166" width="108" height="124" fill="black"/>
+      <g fill="none" stroke="white" stroke-width="6" stroke-linecap="round">
+        <path data-orbit d="M538.5 182.5 C551 176 618 258 606 273 C593 289 512 184 538.5 182.5Z"/>
+        <path data-orbit d="M616.5 195 C628 209 548 277 529 260 C513 244 600 180 616.5 195Z"/>
+        <path data-orbit d="M572.5 276 C545 318 551 177 578 173 C601 169 583 263 572.5 276Z"/>
+        <ellipse cx="569" cy="228" rx="57" ry="14.5" transform="rotate(9 569 228)"/>
+        <circle cx="572.5" cy="228" r="13" fill="black" stroke-width="5"/>
+      </g>
+      <circle cx="572.5" cy="228" r="7" fill="white"/>
+      <circle cx="572.5" cy="228" r="4" fill="#ffc34b"/>
+      {["#a8dfdb","#e47874","#66bed7"].map(color=>
+        <circle data-electron r="6.9" fill={color} stroke="white" stroke-width="6"/>
+      )}
+    </g>
+    <g fill="none" stroke="white" stroke-width="2.5">
+      <circle data-rise cx="324" cy="294" r="4.5"/>
+      <circle data-rise cx="340" cy="297" r="6"/>
+      <circle data-rise cx="319" cy="280" r="3.5"/>
+      <circle data-rise cx="431" cy="284" r="4.7"/>
+      <circle data-rise cx="379" cy="265" r="3.3"/>
+    </g>
+    <g data-question>
+      <path d="M395 110C395 96 418 96 418 109C418 118 407 117 407 124" fill="none" stroke="#5dcae3" stroke-width="6.5" stroke-linecap="round"/>
+    </g>
+  </svg>
+</div>
+
+<script>
+  const logo = document.querySelector<HTMLElement>("#opening-logo")!
+  const image = logo.querySelector("img")!
+  const layer = logo.querySelector("svg")!
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)")
+  const quote = logo.parentElement!.querySelectorAll<HTMLElement>("[data-quote]")
+
+  async function open() {
+    if (reduced.matches || location.hash) return
+    quote.forEach(line=>line.style.opacity="0")
+    try {
+      await image.decode()
+      if (reduced.matches || logo.getBoundingClientRect().bottom < 0) return
+      const orbits = [...layer.querySelectorAll<SVGPathElement>("[data-orbit]")].map(path=>({path,length:path.getTotalLength()}))
+      const electrons = [...layer.querySelectorAll<SVGCircleElement>("[data-electron]")]
+      const bubbles = [...layer.querySelectorAll<SVGCircleElement>("[data-rise]")]
+      const question = layer.querySelector<SVGGElement>("[data-question]")!
+      const atom = layer.querySelector<SVGGElement>("[data-atom]")!
+      const clamp = (t:number)=>Math.min(1,Math.max(0,t))
+      const start = performance.now()
+      await new Promise<void>(resolve=>{
+        function tick(now:number) {
+          const ms = now-start
+          if (ms>=1500 || reduced.matches) return resolve()
+          const turn = (1-Math.cos(Math.PI*clamp(ms/1200)))/2
+          atom.style.opacity=String(clamp(ms/90)*clamp((1320-ms)/130))
+          electrons.forEach((electron,i)=>{
+            const {path,length}=orbits[i]
+            const p=path.getPointAtLength(turn*length)
+            electron.setAttribute("transform",`translate(${p.x} ${p.y})`)
+          })
+          bubbles.forEach((bubble,i)=>{
+            const t=clamp((ms-[135,360,665,295,600][i])/570)
+            const distance=[49,41,35,38,18][i]
+            bubble.style.opacity=String(Math.sin(Math.PI*t))
+            bubble.setAttribute("transform",`translate(${Math.sin(t*7)*2} ${-distance*t})`)
+          })
+          const q=clamp((ms-370)/950)
+          const bounce=1-Math.cos(q*13)*Math.exp(-q*5)
+          question.style.opacity=String(clamp(q*9)*clamp((1-q)*5))
+          question.setAttribute("transform",`translate(407 130) scale(1 ${bounce}) translate(-407 -130)`)
+          quote.forEach((line,i)=>{
+            const t=clamp((ms-500-i*160)/840)
+            const eased=1-(1-t)**3
+            line.style.opacity=String(eased)
+            line.style.transform=`translateY(${(1-eased)*7}px)`
+          })
+          layer.style.opacity="1"
+          requestAnimationFrame(tick)
+        }
+        requestAnimationFrame(tick)
+      })
+    } finally {
+      layer.style.opacity="0"
+      quote.forEach(line=>{
+        line.style.removeProperty("opacity")
+        line.style.removeProperty("transform")
+      })
+    }
+  }
+  open().catch(()=>{})
+</script>

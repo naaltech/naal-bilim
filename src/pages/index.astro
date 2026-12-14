@@ -1,4 +1,6 @@
 ---
+import ActivityDrawing from "@/components/ActivityDrawing.astro"
+import OpeningLogo from "@/components/OpeningLogo.astro"
 import ScienceStudies from "@/components/ScienceStudies.astro"
 import arrowTopRightOnSquare from "heroicons/24/outline/arrow-top-right-on-square.svg?raw"
 import Footer from "@/components/Footer.astro"
@@ -54,20 +56,13 @@ const instagramAccounts = splitList(club?.instagram ?? "naalbilim").map(instagra
   <main>
     <section class="bg-gradient-to-b from-muted/70 to-transparent py-20">
       <div class="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
-        <img
-          src="/naalbilim.webp"
-          alt="Bilim Kulübü logosu"
-          width="576"
-          height="420"
-          decoding="async"
-          class="mx-auto mb-10 h-auto w-full max-w-xs sm:max-w-md"
-        />
+        <OpeningLogo />
         <h1 class="mb-6 text-4xl font-bold text-foreground md:text-6xl">
           Nevzat Ayaz Anadolu Lisesi
           <span class="block text-muted-foreground">Bilim Kulübü</span>
         </h1>
-        <p class="mx-auto mb-2 max-w-3xl text-xl text-muted-foreground">“Tüm bilginin sınavı deneydir.” — Richard Feynman</p>
-        <p lang="en" class="mx-auto mb-8 max-w-3xl text-sm text-muted-foreground">“The test of all knowledge is experiment.”</p>
+        <p data-quote class="mx-auto mb-2 max-w-3xl text-xl text-muted-foreground">“Tüm bilginin sınavı deneydir.” — Richard Feynman</p>
+        <p data-quote lang="en" class="mx-auto mb-8 max-w-3xl text-sm text-muted-foreground">“The test of all knowledge is experiment.”</p>
         <div class="mx-auto flex max-w-md flex-col items-center justify-center gap-3 sm:max-w-none sm:flex-row sm:gap-4">
           <a href="/basvuru" class="button w-full sm:w-auto">Başvuru Yap</a>
           <a href="mailto:bilim@naal.org.tr" class="button-outline w-full sm:w-auto">İletişim</a>
@@ -87,13 +82,14 @@ const instagramAccounts = splitList(club?.instagram ?? "naalbilim").map(instagra
       </div>
     </section>
 
-    <section class="bg-muted/60 py-16">
+    <section id="etkinlikler" class="scroll-mt-16 bg-muted/60 py-16">
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionTitle>Neler Yapıyoruz?</SectionTitle>
         <ol class="flex flex-wrap justify-center gap-6">
           {activities.map((activity, index) => (
-            <li class="card w-full p-6 md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">
-              <NumberTag index={index}>{activity.numeral}</NumberTag>
+            <li class="card relative w-full p-6 transition-colors hover:border-foreground/40 focus-within:border-foreground/40 md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">
+              <div class="min-h-12 xl:min-h-16"><NumberTag index={index}>{activity.numeral}</NumberTag></div>
+              <ActivityDrawing index={index} title={activity.title} />
               <h3 class="mb-2 mt-3 text-lg font-semibold text-foreground">
                 {activity.href ? (
                   <a href={activity.href} class="hover:underline">{activity.title}</a>

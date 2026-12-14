@@ -1,3 +1,4 @@
+import { createInspector, type Detail } from "./study-details"
 const ink = "#33251e"
 const red = "#983b2b"
 const pale = "#aa9e92"
@@ -8,11 +9,17 @@ export function mountStudies(root: HTMLElement) {
   const canvas = root.querySelector("canvas")!
   const ctx = canvas.getContext("2d")!
   const eye = root.querySelector<HTMLElement>("#eye-study")!
-  const buttons = [...root.querySelectorAll("button")]
+  const buttons = [...root.querySelectorAll("[data-choices] button")]
+  const inspect = createInspector(root)
+  const points: Detail[] = []
+  function mark(name: Detail["name"], x: number, y: number) {
+    const p = ctx.getTransform().transformPoint({ x, y })
+    points.push({ name, x: p.x / 2, y: p.y / 2 })
+  }
   const hint = root.querySelector("p")!
   const reduced = matchMedia("(prefers-reduced-motion: reduce)")
   const hints = [
-    "Işığı sürükle veya ayrıntılara basılı tut.",
+    "Işığı sürükle. Bilgi almak için kırmızı işaretlere dokun.",
     "Sarmalı döndürmek için kaydır.",
     "Zamanı ilerletmek için yatay kaydır.",
     "Sinir iletimini başlatmak için dokun.",
@@ -104,7 +111,7 @@ export function mountStudies(root: HTMLElement) {
     for (const front of [false, true]) {
       if (front) {
         for (let i = -12; i <= 12; i++) {
-          const start = 0.36 + (i + 12) * 0.021
+          const start = 0.48 + (i + 12) * 0.015
           const p = stage(start, start + 0.09)
           if (!p) continue
           const a = point(i * 24, 0),
@@ -113,15 +120,15 @@ export function mountStudies(root: HTMLElement) {
             my = (a.y + b.y) / 2
           ctx.save()
           ctx.setLineDash([Math.hypot(a.x - mx, a.y - my) * p, 500])
-          line(a.x, a.y, mx, my, red, 3)
-          line(b.x, b.y, mx, my, ink, 3)
+          line(a.x, a.y, mx, my, red, 1.8)
+          line(b.x, b.y, mx, my, ink, 1.8)
           line(a.x + 4, a.y, mx + 4, my, red, 1)
           line(b.x + 4, b.y, mx + 4, my, ink, 1)
           ctx.restore()
         }
       }
       for (const strand of [0, 1]) {
-        const end = -300 + 600 * stage(strand * 0.17, 0.64 + strand * 0.17)
+        const end = -300 + 600 * stage(strand * 0.17, 0.45 + strand * 0.17)
         let drawing = false
         ctx.beginPath()
         for (let t = -300; t <= end; t++) {
@@ -135,9 +142,10 @@ export function mountStudies(root: HTMLElement) {
           drawing = true
         }
         const w = front ? 16 : 11
-        pen(front ? ink : "#88796b", w + 3.4)
+        pen(front ? ink : "#88796b", w + 2.5)
         pen("white", w)
-        for (let t = -300; t <= end - 1; t += 3) {
+        const shading = -300 + 600 * stage(0.54 + strand * 0.08, 0.89 + strand * 0.08)
+        for (let t = -300; t <= shading - 1; t += 3) {
           const a = point(t, strand),
             b = point(t + 1, strand)
           if (a.z >= 0 !== front) continue
@@ -149,6 +157,9 @@ export function mountStudies(root: HTMLElement) {
         }
       }
     }
+    const backbone = point(-177, 0)
+    mark("Şeker-fosfat omurgası", backbone.x, backbone.y)
+    mark("Baz çifti", 96, 0)
     ctx.globalAlpha = stage(0.83, 1)
     for (const side of [-1, 1]) {
       for (const strand of [0, 1]) {
@@ -179,24 +190,31 @@ export function mountStudies(root: HTMLElement) {
       if (i < 52 * stage(0, 0.22))
         line(38 * cos(t), 38 * sin(t), r * cos(t), r * sin(t), ink, i % 5 === 0 ? 2 : 0.8)
     }
-    hatch(0, 0, 34)
-    oval(0, 0, 28, 28, red, 1.7, "#fffaf3")
+    mark("Güneş", 0, 0)
+    oval(0, 0, 34, 34, ink, 1.5, "", stage(0, 0.13))
+    oval(0, 0, 28, 28, red, 1.7, "", stage(0.04, 0.18))
 
-    const names = ["Merkür", "Venüs", "Dünya", "Mars"]
+    const names = ["Merkür", "Venüs", "Dünya", "Mars"] as const
     const periods = [88, 224.7, 365.25, 687]
     for (let i = 0; i < 4; i++) {
       const r = [87, 151, 212, 320][i]
       const t = [0.4, 2.78, 4.9, 1.12][i] - (phase * 365.25) / periods[i]
       const x = r * cos(t),
         y = r * 0.68 * sin(t)
-      const arc = stage(0.08 + i * 0.14, 0.48 + i * 0.14)
+      const arc = stage(0.07 + i * 0.135, 0.39 + i * 0.135)
       oval(0, 0, r, r * 0.68, ink, 1.5, "", arc)
       ctx.setLineDash([1, 6])
-      oval(0, 0, r + 5, r * 0.68 + 4, pale, 1, "", arc)
+      oval(0, 0, r + 5, r * 0.68 + 4, pale, 1, "", stage(0.26 + i * 0.135, 0.52 + i * 0.135))
       ctx.setLineDash([])
       if (arc < 1) continue
       const size = [7, 12, 14, 10][i]
-      if (i === 2) line(0, 0, x, y, red, 1.5)
+      const detail = stage(0.4 + i * 0.135, 0.56 + i * 0.135)
+      if (i === 2) line(0, 0, x * detail, y * detail, red, 1.5)
+      if (detail < 1) {
+        oval(x, y, size, size, ink, 1.5, "", detail)
+        continue
+      }
+      mark(names[i], x, y)
       hatch(x, y, size)
       ctx.save()
       ctx.translate(x, y)
@@ -220,16 +238,28 @@ export function mountStudies(root: HTMLElement) {
   }
   function neuron() {
     label("neurone · nöron", 40, 60, 25)
+    mark("Hücre çekirdeği", 238, 310)
+    mark("Miyelin kılıf", 464, 310)
+    mark("Akson ucu", 639, 310)
     function branch(x: number, y: number, t: number, len: number, depth: number, start: number) {
       const u = x + cos(t) * len,
         v = y + sin(t) * len
       ctx.beginPath()
       ctx.moveTo(x, y)
       ctx.quadraticCurveTo((x + u) / 2 + random() * 16 - 8, (y + v) / 2 + random() * 15 - 8, u, v)
-      const growth = stage(start, start + 0.085)
+      const growth = stage(start, start + 0.038)
       if (growth > 0) {
         ctx.setLineDash([growth * (len + 8), 200])
-        pen(ink, depth * depth * 0.43 + 0.8)
+        pen(ink, depth * 0.23 + 0.9)
+        if (depth >= 2) {
+          ctx.save()
+          ctx.translate(-sin(t) * (depth - 1), cos(t) * (depth - 1))
+          ctx.beginPath()
+          ctx.moveTo(x, y)
+          ctx.lineTo(u, v)
+          pen(ink, 0.85)
+          ctx.restore()
+        }
         ctx.setLineDash([])
       }
       if (depth > 0) {
@@ -240,33 +270,37 @@ export function mountStudies(root: HTMLElement) {
             t + sign * (0.22 + random() * 0.63),
             len * (0.55 + 0.24 * random()),
             depth - 1,
-            start + 0.08,
+            start + (sign === 1 ? 0.041 : 0.026),
           )
       } else if (growth === 1) oval(u, v, 1.7, 1.7, ink, 1, ink)
     }
-    for (let i = 0; i < 9; i++) branch(238, 310, 0.67 + i * 0.62, 65 + random() * 19, 4, i * 0.02)
-    branch(639, 310, -0.43, 43, 3, 0.61)
-    branch(639, 310, 0.62, 45, 3, 0.64)
-    hatch(238, 310, 50, 44)
-    oval(238, 310, 23, 23, ink, 2, "white")
-    oval(238, 310, 12, 12, ink, 1.8, red)
+    for (let i = 0; i < 9; i++) branch(238, 310, 0.67 + i * 0.62, 65 + random() * 19, 4, 0.1 + i * 0.046)
+    branch(639, 310, -0.43, 43, 3, 0.73)
+    branch(639, 310, 0.62, 45, 3, 0.8)
+    oval(238, 310, 50, 44, ink, 1.6, "white", stage(0, 0.13))
+    oval(238, 310, 45, 40, ink, 0.8, "", stage(0.06, 0.19))
+    oval(238, 310, 23, 23, ink, 1.5, "white", stage(0.1, 0.19))
+    oval(238, 310, 12, 12, red, 1.5, "", stage(0.14, 0.23))
     for (let i = 0; i < 50; i++) {
       const angle = random() * tau,
         r = 27 + random() * 13
-      oval(238 + r * cos(angle), 310 + r * sin(angle), 2, 1, ink, 1)
+      if (i < 50 * stage(0.6, 0.93)) oval(238 + r * cos(angle), 310 + r * sin(angle), 2, 1, ink, 1)
     }
-    const tip = 279 + 362 * stage(0.28, 0.62)
-    line(279, 310, tip, 310, ink, 6)
-    line(279, 310, tip, 310, "white", 2)
+    const tip = 288 + 352 * stage(0.47, 0.74)
+    line(288, 308, tip, 308, ink, 1.5)
+    line(288, 312, 288 + 352 * stage(0.55, 0.82), 312, ink, 1.2)
     for (let i = 0; i < 5; i++) {
-      if (progress < 0.43 + i * 0.067) break
+      const start = 0.56 + i * 0.065
+      if (progress < start) break
       const x = 307 + i * 66
       ctx.beginPath()
       ctx.roundRect(x, 293, 54, 34, 13)
       ctx.fillStyle = "white"
       ctx.fill()
+      ctx.setLineDash([155 * stage(start, start + 0.07), 250])
       pen()
-      for (let j = 9; j < 50 * stage(0.43 + i * 0.067, 0.52 + i * 0.067); j += 5) {
+      ctx.setLineDash([])
+      for (let j = 9; j < 50 * stage(start + 0.07, start + 0.16); j += 5) {
         ctx.beginPath()
         ctx.moveTo(x + j, 296)
         ctx.quadraticCurveTo(x + j - 10, 310, x + j, 324)
@@ -274,10 +308,12 @@ export function mountStudies(root: HTMLElement) {
       }
     }
     ctx.globalAlpha = stage(0.78, 1)
-    const x = 276 + phase * 368
-    line(277, 310, x, 310, red, 3)
-    oval(x, 310, 8, 8, red, 2, red)
-    oval(x, 310, 15, 15, red, 1)
+    if (phase > 0) {
+      const x = 276 + phase * 368
+      line(277, 310, x, 310, red, 3)
+      oval(x, 310, 8, 8, red, 2, red)
+      oval(x, 310, 15, 15, red, 1)
+    }
     label("dendrit", 84, 128)
     line(131, 135, 157, 182, ink, 1)
     label("miyelin kılıf", 437, 223)
@@ -296,6 +332,8 @@ export function mountStudies(root: HTMLElement) {
     ctx.save()
     ctx.translate(400, 308)
     ctx.rotate(-0.32)
+    mark("Atom çekirdeği", 0, 0)
+    mark(orbital === 0 ? "Olasılık bulutu" : "Orbital lobu", 119, 0)
     const count = [1, 2, 4][orbital]
     for (let i = 0; i < count; i++) {
       ctx.save()
@@ -332,19 +370,21 @@ export function mountStudies(root: HTMLElement) {
   function render() {
     if (!page) return
     ctx.save()
+    points.length = 0
     paper()
     const draw = [dna, planets, neuron, orbitals][page - 1]
     draw()
     ctx.restore()
+    if (progress === 1) inspect(points)
   }
   function illustrate() {
     cancelAnimationFrame(frame)
+    inspect([])
     const start = performance.now()
     function trace(now: number) {
       progress = reduced.matches ? 1 : Math.min(1, (now - start) / 3000)
       render()
       if (progress < 1) frame = requestAnimationFrame(trace)
-      else if (page === 3) animate(1)
     }
     trace(start)
   }
@@ -372,6 +412,13 @@ export function mountStudies(root: HTMLElement) {
     hint.textContent = hints[page]
     canvas.setAttribute("aria-label", buttons[index].textContent + " · " + hints[page])
     if (page) illustrate()
+    else {
+      inspect([
+        { x: 367, y: 307, name: "Mercek" },
+        { x: 550, y: 307, name: "Retina" },
+        { x: 594, y: 481, name: "Buz kristali" },
+      ])
+    }
   }
   function activate(direction = 1) {
     progress = 1
@@ -408,7 +455,12 @@ export function mountStudies(root: HTMLElement) {
       activate(event.key === "ArrowLeft" ? -1 : 1)
     }
   })
-  buttons.forEach((button, i) => button.addEventListener("click", () => select(i)))
+  buttons.forEach((button, i) =>
+    button.addEventListener("click", () => {
+      select(i)
+      if (i === 0) eye.dispatchEvent(new Event("replay"))
+    }),
+  )
   root.querySelector<HTMLElement>("[data-choices]")!.hidden = false
   select(0)
 }

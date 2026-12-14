@@ -3,8 +3,15 @@ import EyeStudy from "./EyeStudy.astro"
 const subjects = ["Göz", "DNA", "Yörüngeler", "Nöron", "Orbitaller"]
 ---
 <div id="studies" class="min-w-0">
-  <EyeStudy />
-  <canvas hidden width="1600" height="1248" tabindex="0" class="w-full touch-pan-y cursor-pointer"></canvas>
+  <div class="relative" data-plate>
+    <EyeStudy />
+    <canvas hidden width="1600" height="1248" tabindex="0" class="w-full touch-pan-y cursor-pointer"></canvas>
+    <div data-marks></div>
+    <div id="study-note" role="tooltip" hidden class="absolute z-10 rounded-lg border bg-white px-4 py-3 text-sm shadow-md">
+      <strong class="block font-semibold"></strong>
+      <span class="mt-1 block text-muted-foreground"></span>
+    </div>
+  </div>
   <div hidden data-choices>
     <div class="flex justify-center gap-x-4 sm:gap-x-6" role="group" aria-label="Bilim çizimleri">
       {subjects.map((name,i) => <button type="button" class="py-3 text-sm text-muted-foreground hover:text-foreground" aria-pressed={i===0 ? "true" : "false"}>{name}</button>)}
@@ -13,6 +20,24 @@ const subjects = ["Göz", "DNA", "Yörüngeler", "Nöron", "Orbitaller"]
   </div>
 </div>
 <style>
+  [data-marks] :global(button) {
+    position:absolute; width:38px; height:38px; transform:translate(-50%,-50%);
+    display:grid; place-items:center; border-radius:50%; cursor:help;
+  }
+  [data-marks] :global(button)::after {
+    content:""; width:14px; height:14px; border:1.5px solid #933723; border-radius:50%;
+    background:radial-gradient(circle,#933723 2px,white 2.5px,white 3px,transparent 4px);
+    box-shadow:0 0 0 2px white, inset 0 0 0 1px white;
+  }
+  [data-marks] :global(button:hover)::after, [data-marks] :global(button:focus-visible)::after { transform:scale(1.3) }
+  [data-plate]:has(.drawing) [data-marks] { visibility:hidden }
+  #study-note { width:min(256px,94%); pointer-events:none }
+  #study-note::after {
+    content:""; position:absolute; width:12px; height:12px; left:var(--tip);
+    transform:translateX(-50%) rotate(45deg); background:white;
+    border:solid hsl(var(--foreground) / .15); border-width:0 1px 1px 0; bottom:-7px;
+  }
+  #study-note.below::after { top:-7px; bottom:auto; border-width:1px 0 0 1px }
   button[aria-pressed="true"] { color: hsl(var(--foreground)); font-weight: 600; text-decoration: underline; text-underline-offset: 6px; text-decoration-color: hsl(var(--primary)); text-decoration-thickness: 2px }
   @media (max-width: 380px) { button {font-size: .78rem} [role="group"] {column-gap: .65rem} }
 </style>

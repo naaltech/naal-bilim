@@ -1,0 +1,172 @@
+---
+interface Props { index: number; title: string }
+const {index, title} = Astro.props
+const hatch = `tarama-${index}`
+const shade = `url(#${hatch})`
+const angles = (n:number) => Array.from({length:n},(_,i)=>i*360/n)
+const wheels = [
+  {x:69,y:66,n:16,angle:0},
+  {x:129,y:41,n:10,angle:18},
+]
+function teeth(n:number) {
+  const path = angles(n).flatMap(angle => [-.31,-.2,.2,.31].map((fraction,j)=>{
+    const t=(angle+fraction*360/n)*Math.PI/180
+    const r=n*2.5+(j===0||j===3?-2.7:2.7)
+    return [r*Math.cos(t),r*Math.sin(t)].map(v=>v.toFixed(2)).join(" ")
+  }))
+  return "M"+path.join("L")+"Z"
+}
+---
+<button class="sketch" type="button" aria-label={title+" çizimini oynat"} data-sketch>
+  <svg viewBox="0 0 180 120" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <defs>
+      <pattern id={hatch} width="5" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+        <path d="M1 0V6M3 0V6" stroke-width=".8"/>
+      </pattern>
+    </defs>
+    <g opacity=".46" stroke-width=".9">
+      <circle cx="90" cy="60" r="52"/>
+      <path d="M12 60H169M90 2V118M35 14L147 106" stroke-dasharray="4 5"/>
+      <path d="M28 100H157M33 105H62"/>
+    </g>
+    {index===0 && <>
+      <path d="M86 80V97L63 102V106H117V102L94 97V80Z" fill={shade}/>
+      <path d="M60 46V58A30 26 0 0 0 120 58V46H115V58A25 21 0 0 1 65 58V46Z" fill="white"/>
+      <rect x="70" y="13" width="40" height="60" rx="18" fill="white" stroke-width="2.5"/>
+      <rect x="74" y="17" width="32" height="52" rx="15" fill={shade}/>
+      <path d="M88 16V69H92V16ZM76 26H104M74 34H106M74 42H106M74 50H106M75 58H105" stroke-width="4" stroke="white"/>
+      <path d="M87 18V68M93 18V68M78 26H86M94 26H102M75 34H86M94 34H105M75 42H86M94 42H105M75 50H86M94 50H105M78 58H86M94 58H102"/>
+      {[62,118].map(x=><circle cx={x} cy="49" r="4" fill={shade}/>)}
+      <g class="rust">
+        {[-1,1].map(side=><g transform={`translate(90 45) scale(${side} 1)`}>
+          {[0,1,2].map(i=><path data-wave={i} d={`M${37+i*9} ${-9-i*7}q${8+i*6} ${9+i*7} 0 ${18+i*14}`}/>)}
+        </g>)}
+      </g>
+    </>}
+    {index===1 && <>
+      <path d="M16 85C2 51 59 82 49 47S130 82 151 26Q158 10 167 18" stroke-dasharray="3 5" class="rust" data-route/>
+      <path class="rust" d="M161 12L172 23M172 12L161 23"/>
+      <g transform="translate(84 65) rotate(-19)">
+        <circle cy="-49" r="8"/><circle cy="-49" r="5"/>
+        <circle r="43" fill={shade}/><circle r="39" fill="white"/>
+        {angles(40).map((angle,i)=><path transform={`rotate(${angle})`} d={i%5?"M0 -37v3":"M0 -37v7"} stroke-width="1"/>)}
+        <path d="M-29 0H29M0 -29V29M-18 -18L18 18M-18 18L18 -18" stroke-width="1"/>
+        <g data-needle>
+          <path d="M0 -32L7 0L0 32L-7 0Z" fill="white"/>
+          <path d="M0 -32L7 0H-7Z" fill="#993c2a"/>
+          <path d="M0 0V31L-7 0Z" fill={shade}/>
+          <circle r="3" fill="white"/>
+        </g>
+      </g>
+      <path class="rust" d="M129 77Q158 66 158 44M152 50L158 44L163 52"/>
+    </>}
+    {index===2 && <>
+      <path d="M16 88L162 27" stroke-dasharray="3 4" stroke-width="1"/>
+      {wheels.map(({x,y,n,angle},i)=><g transform={`translate(${x} ${y}) rotate(${angle-22.62})`}>
+        <g data-wheel={i}>
+          <path d={teeth(n)} fill={shade}/>
+          <circle r={n*1.86} fill="white"/>
+          {angles(i?5:8).map(t=><path transform={`rotate(${t})`} d={`M-2 0V${-n*1.8}H2V0`} fill={shade} stroke-width="1.2"/>)}
+          <circle r={i?7:10} fill="white"/>
+          <circle r={i?3:5} class="rust"/>
+        </g>
+      </g>)}
+      <path class="rust" d="M21 60Q25 26 58 18M50 15L58 18L53 26M129 76Q153 77 161 53M153 58L161 53L164 62"/>
+    </>}
+    {index===3 && <>
+      <path data-beam d="M120 65L172 43V98L120 77Z" stroke="#993c2a" fill="#993c2a" fill-opacity=".07" stroke-width="1.1"/>
+      <path d="M43 98L58 76H78L99 98H91L68 83L51 98Z" fill={shade}/>
+      <path d="M35 52H103V87H35Z" fill="white"/>
+      <path d="M39 56H98V83H39ZM103 63H112L124 57V83L112 77H103Z" fill={shade}/>
+      <path d="M112 63V77M119 60V80M44 61H93V78H44Z" fill="white"/>
+      <path d="M50 65H71M50 69H71M50 73H71"/>
+      <circle cx="86" cy="69" r="5" class="rust"/>
+      {[46,91].map(x=><g transform={`translate(${x} 32)`}>
+        <g data-reel>
+          <circle r="21" fill="white"/><circle r="18" fill={shade}/>
+          {angles(6).map(a=><circle transform={`rotate(${a})`} cy="-11" r="4.8" fill="white" stroke-width="1.2"/>)}
+          <circle r="3.5" fill="white"/>
+        </g>
+      </g>)}
+    </>}
+    {index===4 && <>
+      <path d="M18 39L86 30L152 23L166 85L94 101L15 88Z" fill={shade}/>
+      <path d="M24 37L87 41L151 25L160 81L94 96L20 84Z" fill="white"/>
+      <path d="M90 40Q59 20 26 30L24 79Q62 73 94 94Q121 74 156 76L149 21Q112 22 90 40L94 94Z" fill="white"/>
+      <path d="M34 39Q59 34 77 45M34 45Q59 40 72 49M33 66L51 67M33 71L46 72M104 67L145 58M104 73L146 64" stroke-width="1.2"/>
+      <path d="M39 58H81M63 49V75M105 49L140 36" stroke-width=".9"/>
+      <circle cx="64" cy="61" r="10" fill={shade}/>
+      <ellipse cx="122" cy="43" rx="20" ry="7" class="rust" transform="rotate(-32 122 43)"/>
+      <circle cx="122" cy="43" r="4" fill={shade}/>
+      <path d="M94 94Q118 68 148 65L145 15Q112 16 90 40Z" fill="white" data-page/>
+    </>}
+  </svg>
+</button>
+<style>
+  .sketch { position:absolute; right:12px; top:8px; width:clamp(102px,10vw,136px); color:#38291f; border-radius:6px }
+  .rust { stroke:#993c2a }
+  [data-page] {opacity:0; transform-origin:92px 66px}
+  [data-wave] {transform-box:fill-box;transform-origin:center}
+  @media(max-width: 400px){.sketch{width:98px;top:11px}}
+</style>
+<script>
+  const sketches = [...document.querySelectorAll<HTMLButtonElement>("[data-sketch]")]
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)")
+  const observer = new IntersectionObserver(entries => {
+    let order = 0
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue
+      const sketch = entry.target
+      observer.unobserve(sketch)
+      if (reduced.matches) continue
+      const paths = [...sketch.querySelectorAll<SVGGeometryElement>("svg :is(path,ellipse,circle,rect):not(defs *,[data-page])")]
+      const delay = order++ * 215
+      paths.forEach((path,i) => {
+        const length = path.getTotalLength()
+        const start = delay + i / paths.length * 1150
+        path.animate([
+          {strokeDasharray:`${length} ${length}`,strokeDashoffset:String(length),fillOpacity:0,opacity:0},
+          {opacity:1,offset:.06},
+          {strokeDasharray:`${length} ${length}`,strokeDashoffset:"0",fillOpacity:0.01,offset:.8},
+          {strokeDashoffset:"0"},
+        ],{duration:Math.min(760,320+length),delay:start,fill:"backwards",easing:"ease-out"})
+      })
+    }
+  },{threshold:.3})
+  for(const sketch of sketches) {
+    const card = sketch.closest("li")!
+    const run = () => {
+      if(reduced.matches)return
+      observer.unobserve(sketch)
+      sketch.getAnimations({subtree:true}).forEach(a=>a.cancel())
+      function motion(selector:string, frames:Keyframe[], duration=1250) {
+        sketch.querySelectorAll(selector).forEach(node=>node.animate(frames,{duration,easing:"ease-in-out"}))
+      }
+      sketch.querySelectorAll<SVGElement>("[data-wave]").forEach(wave=>{
+        wave.animate([{opacity:.15,transform:"scaleY(.4)"},{opacity:1,transform:"scaleY(1.25)"},{opacity:1,transform:"scaleY(1)"}],
+          {duration:560,delay:Number(wave.dataset.wave)*100,iterations:2,easing:"ease-out"})
+      })
+      motion("[data-needle]",[0,104,-32,14,-5,0].map(a=>({transform:`rotate(${a}deg)`})),1500)
+      motion("[data-route]",[{strokeDashoffset:"88"},{strokeDashoffset:"0"}],1500)
+      motion('[data-wheel="0"]',[{transform:"rotate(0deg)"},{transform:"rotate(112.5deg)"}],1500)
+      motion('[data-wheel="1"]',[{transform:"rotate(0deg)"},{transform:"rotate(-180deg)"}],1500)
+      motion("[data-reel]",[{transform:"rotate(0deg)"},{transform:"rotate(360deg)"}],1600)
+      motion("[data-beam]",[.07,.36,.2,.38,.07].map(fillOpacity=>({fillOpacity})))
+      motion("[data-page]",[
+        {transform:"scaleX(1)",opacity:0},
+        {transform:"scaleX(.94) skewY(-6deg)",opacity:1,offset:.13},
+        {transform:"scaleX(.05) skewY(-18deg)",opacity:1,offset:.48},
+        {transform:"scaleX(-.98) skewY(12deg)",opacity:1,offset:.84},
+        {transform:"scaleX(-1) skewY(16deg)",opacity:0},
+      ],1150)
+    }
+    card.addEventListener("pointerenter",event=>{if(event.pointerType==="mouse")run()})
+    card.addEventListener("click",event=>{
+      if(!(event.target as Element).closest("a"))run()
+    })
+    observer.observe(sketch)
+  }
+  reduced.addEventListener("change",()=>{
+    if(reduced.matches) sketches.forEach(sketch=>sketch.getAnimations({subtree:true}).forEach(a=>a.cancel()))
+  })
+</script>
