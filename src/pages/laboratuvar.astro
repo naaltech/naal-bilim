@@ -14,7 +14,7 @@ import { experiments } from "@/lib/experiments"
   <div class="grid items-start gap-4 lg:grid-cols-[15rem_1fr] lg:gap-8">
     <aside class="hidden lg:grid gap-1" aria-label="Deneyler">
       {experiments.map((experiment,i)=>{
-        const number = ['I','II','III','IV','V','VI','VII','VIII'][i]
+        const number = ['I','II','III','IV','V','VI','VII','VIII','IX'][i]
         const style = "flex items-center gap-3 rounded-lg p-3 font-medium hover:bg-muted aria-pressed:bg-muted"
         return "href" in experiment
           ? <a href={experiment.href} class={style}><NumberTag index={i}>{number}</NumberTag>{experiment.name}<Icon svg={arrowsOut} class="ml-auto h-4 w-4 text-muted-foreground" /></a>

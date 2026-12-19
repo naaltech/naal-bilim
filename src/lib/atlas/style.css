@@ -1058,3 +1058,7 @@ button,
 canvas {
   -webkit-tap-highlight-color: transparent;
 }
+
+.light .experiment {
+  background: var(--yellow);
+}

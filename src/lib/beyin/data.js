@@ -277,6 +277,7 @@ export const modes = [
   },
   {
     name: "Orta kesit",
+    hideSlider: true,
     left: [12, 13, 14, 16],
     right: [8, 15, 19, 17],
     eye: [0, 0, 1],
@@ -285,6 +286,10 @@ export const modes = [
   },
   {
     name: "Derin yapılar",
+    hideSlider: true,
+    hideColor: true,
+    labelWidth: 69,
+    labelHeight: 60,
     left: [12, 11, 14, 10],
     right: [8, 9, 16, 17],
     eye: [-0.35, 0.16, 1],

@@ -1,0 +1,17 @@
+---
+import Atlas from "@/layouts/Atlas.astro"
+import mark from "@/assets/goz/goz.svg?url"
+---
+<Atlas
+  name="İnsan gözü"
+  number="IX"
+  description="Üç boyutlu insan gözünü döndür. Gözün tabakalarını, göz bebeğinin ışığa tepkisini ve ışığın retinaya yolculuğunu incele."
+  mark={mark}
+  slider="Işık şiddeti"
+  tool="Işık şiddetini değiştir"
+  colors="Yapıları renklendir"
+  light>
+  <script>
+    import "@/lib/goz/main"
+  </script>
+</Atlas>
