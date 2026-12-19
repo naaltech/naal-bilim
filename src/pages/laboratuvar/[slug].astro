@@ -1,13 +1,17 @@
 ---
 import Atlas from "@/layouts/Atlas.astro"
 import { topics } from "@/lib/topics"
-import mark from "heroicons/24/outline/cube-transparent.svg?url"
 import "@/lib/specimen/style.css"
 
 export function getStaticPaths() {
   return topics.map(([slug, , , description]) => ({ params: { slug }, props: { description } }))
 }
 const { description } = Astro.props
+const marks = import.meta.glob<string>("/src/assets/specimens/marks/*.svg", {
+  query: "?inline", import: "default", eager: true,
+})
+const mark = marks[`/src/assets/specimens/marks/${Astro.params.slug}.svg`]
+if (!mark) throw new Error(`Modelin yükleme çizimi eksik: ${Astro.params.slug}`)
 ---
 <Atlas specimen {description} {mark} slider="Süre" tool="Zaman" colors="Yapıları renklendir">
   <section id="sequence" data-slug={Astro.params.slug} aria-label="Modeli incele">
