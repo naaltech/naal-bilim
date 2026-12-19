@@ -26,6 +26,17 @@ test.before(async () => {
   }
 })
 
+test("Her konuya özgü bir yükleme çizimi var", async () => {
+  const marks = new Set()
+  for (const [slug] of topics) {
+    const path = new URL(`../src/assets/specimens/marks/${slug}.svg`, import.meta.url)
+    const svg = (await readFile(path, "utf8")).trim()
+    assert.match(svg, /^<svg\b/, slug)
+    assert.ok(!marks.has(svg), slug)
+    marks.add(svg)
+  }
+})
+
 test("Her modelin tek bir yolu ve galeri resmi var", async () => {
   assert.equal(new Set(atlases.map((m) => m.href)).size, atlases.length)
   for (const { slug } of atlases)
