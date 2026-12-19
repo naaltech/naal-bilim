@@ -24,7 +24,12 @@ function controls(models, views) {
     time = t
     models[current].advance(t)
     range.value = Math.round(t * 1000)
-    out.textContent = "%" + Math.round(t * 100)
+    const view = views[current]
+    const caption = view.caption?.(t)
+    if (caption) section.querySelector("p").textContent = caption
+    const value = "%" + Math.round(t * 100)
+    out.textContent = value
+    range.setAttribute("aria-valuetext", caption || value)
   }
   function changed(mode, focus) {
     section.hidden = !!focus

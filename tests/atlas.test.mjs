@@ -95,6 +95,10 @@ for (const [slug, name] of topics) {
       }))
       let moved = false
       for (const progress of [0, 0.23, 0.5, 0.78, 1]) {
+        if (view.caption) {
+          const caption = view.caption(progress)
+          assert.ok(caption.length > 0 && !/undefined|NaN|Infinity/.test(caption), label)
+        }
         advance(progress)
         scene.updateMatrixWorld(true)
         for (const [k, m] of objects.entries()) {
