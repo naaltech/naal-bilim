@@ -230,6 +230,78 @@ export const topics = [
     "Ekoloji",
     "Habitat parçalanmasının, erozyonun ve su kirliliğinin etkilerini incele.",
   ],
+  [
+    "ribozom",
+    "Ribozom",
+    "Hücre ve bitki biyolojisi",
+    "Ribozomun iki alt birimini ayır, taşıyıcı RNA ile haberci RNA’nın buluştuğu bölgeyi incele.",
+  ],
+  [
+    "retikulum",
+    "Endoplazmik retikulum",
+    "Hücre ve bitki biyolojisi",
+    "Çekirdek zarfından granüllü keseciklere ve düz kanalcıklara yaklaş.",
+  ],
+  [
+    "golgi",
+    "Golgi aygıtı",
+    "Hücre ve bitki biyolojisi",
+    "Proteinlerin Golgi içindeki değişimini ve farklı hedeflere taşınmasını izle.",
+  ],
+  [
+    "lizozom",
+    "Lizozom ve geri dönüşüm",
+    "Hücre ve bitki biyolojisi",
+    "Hücre içi sindirimi, otofajiyi ve parçalanma ürünlerinin geri kazanılmasını incele.",
+  ],
+  [
+    "virus-dongusu",
+    "Virüslerin çoğalması",
+    "Canlı çeşitliliği",
+    "Bir bakteriyofajın yaşam döngüsünü ve konak hücre ile ilişkisini izle.",
+  ],
+  [
+    "su",
+    "Suyun özellikleri",
+    "Moleküller ve enerji",
+    "Kılcallık, yüzey gerilimi, buz ve ısı alışverişini incele.",
+  ],
+  [
+    "tepkimeler",
+    "Dehidrasyon ve hidroliz",
+    "Moleküller ve enerji",
+    "Küçük moleküller birleşirken veya ayrılırken bağlara ve suya ne olduğunu izle.",
+  ],
+  [
+    "protein",
+    "Protein yapısı",
+    "Moleküller ve enerji",
+    "Amino asit dizisinden hemoglobinin dört zincirli yapısına geç.",
+  ],
+  [
+    "lipit",
+    "Yağlar ve fosfolipitler",
+    "Moleküller ve enerji",
+    "Trigliserit oluşumunu, doymuş ve doymamış zincirleri, fosfolipitleri ve steroitleri karşılaştır.",
+  ],
+  [
+    "enzim-hizi",
+    "Enzim etkinliği",
+    "Moleküller ve enerji",
+    "Sıcaklık, pH, derişim ve yüzey alanı değişirken tepkime hızını incele.",
+  ],
+  [
+    "ayirac",
+    "Besin ayıraçları",
+    "Moleküller ve enerji",
+    "Farklı besin moleküllerinin renk tepkilerini kontrol örnekleriyle karşılaştır.",
+  ],
+  [
+    "fotosentez-hizi",
+    "Fotosentez hızı",
+    "Hücre ve bitki biyolojisi",
+    "Işık, su, sıcaklık ve karbondioksit değiştikçe fotosentezin nasıl sınırlandığını izle.",
+  ],
 ] as const
 
 const originals = [
