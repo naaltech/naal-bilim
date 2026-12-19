@@ -5,7 +5,7 @@ import { Scene, MeshBasicMaterial } from "three"
 import { topics, atlases } from "../src/lib/topics.ts"
 import { buildView } from "../src/lib/specimen/geometry.js"
 import { measure } from "../src/lib/specimen/framing.js"
-import { connections } from "../src/lib/specimen/connections.js"
+import { connections, links } from "../src/lib/specimen/connections.js"
 
 // Tarayıcıdaki URL tabanlı anatomik veri yüklemesini ağ kullanmadan sına.
 const files = new Map()
@@ -27,6 +27,16 @@ test("Her modelin tek bir yolu ve galeri resmi var", async () => {
   assert.equal(new Set(atlases.map((m) => m.href)).size, atlases.length)
   for (const { slug } of atlases)
     await access(new URL("../src/assets/specimens/" + slug + ".webp", import.meta.url))
+  assert.deepEqual(new Set(Object.keys(links)), new Set(files.keys()))
+  for (const [slug, related] of Object.entries(links)) {
+    assert.ok(related.length && !related.includes(slug), slug)
+    assert.equal(new Set(related).size, related.length, slug)
+    for (const target of related)
+      assert.ok(
+        atlases.some((m) => m.slug === target),
+        slug + " → " + target,
+      )
+  }
   for (const [slug, targets] of Object.entries(connections)) {
     for (const [id, link] of Object.entries(targets)) {
       assert.ok(

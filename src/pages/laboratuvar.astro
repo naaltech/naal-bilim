@@ -13,7 +13,7 @@ const covers = import.meta.glob<string>("/src/assets/specimens/*.webp", {
 })
 const categories = [...new Set(atlases.map(model => model.category))]
 ---
-<Layout title="Sanal Laboratuvar | NAAL Bilim" description="Duyu organlarından hücrelere, insan anatomisinden fotosenteze üç boyutlu biyoloji modellerini incele." path="/laboratuvar">
+<Layout title="Sanal Laboratuvar | NAAL Bilim" description="Moleküllerden hücrelere, insan anatomisinden ekosistemlere üç boyutlu biyoloji modellerini incele." path="/laboratuvar">
 <Header />
 <main id="modeller" class="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
   <h1 class="py-7 text-center text-3xl font-bold sm:py-8 md:text-5xl">Sanal Laboratuvar</h1>
@@ -28,7 +28,7 @@ const categories = [...new Set(atlases.map(model => model.category))]
     </div>
     <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
       {atlases.map((model, index) =>
-        <a class="card flex flex-col p-3 hover:border-foreground/40 sm:p-4" href={model.href} data-topic={model.category}>
+        <a id={model.slug} class="card scroll-mt-20 flex flex-col p-3 hover:border-foreground/40 sm:p-4" href={model.href} data-topic={model.category}>
           <div class="flex items-center justify-between">
             <NumberTag index={index}>{toRoman(index + 1)}</NumberTag>
             <Icon svg={arrowsOut} class="h-4 w-4 text-muted-foreground" />

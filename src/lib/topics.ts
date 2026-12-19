@@ -138,6 +138,98 @@ export const topics = [
     "Hücre ve bitki biyolojisi",
     "Kökten yaprağa, yaprağın içinden kloroplasta yaklaş ve fotosentezi incele.",
   ],
+  [
+    "bitki-hucresi",
+    "Bitki hücresi",
+    "Hücre ve bitki biyolojisi",
+    "Çeperden kofula yaklaş. Plastitleri ve plazmolizi incele.",
+  ],
+  [
+    "zar",
+    "Zardan madde geçişleri",
+    "Hücre ve bitki biyolojisi",
+    "Basit difüzyon, aktif taşıma ve kesecikle taşımayı karşılaştır.",
+  ],
+  [
+    "prokaryot",
+    "Bakteriler ve arkeler",
+    "Canlı çeşitliliği",
+    "Bakterinin iç yapısını incele ve arke zarıyla karşılaştır.",
+  ],
+  [
+    "virus",
+    "Virüsler",
+    "Canlı çeşitliliği",
+    "Bakteriyofajın ve zarflı bir virüsün dış örtüsünü ve kalıtsal maddesini incele.",
+  ],
+  [
+    "protistler",
+    "Protistler",
+    "Canlı çeşitliliği",
+    "Öglena, paramesyum ve amibin hareket ve beslenme yapılarını karşılaştır.",
+  ],
+  ["mantar", "Mantarlar", "Canlı çeşitliliği", "Şapkalı mantardan hif ağına, küften maya hücresine yaklaş."],
+  [
+    "cicek",
+    "Bitkilerde çeşitlilik",
+    "Canlı çeşitliliği",
+    "Çiçek, kozalak, eğrelti ve kara yosununda üremeye katılan yapıları incele.",
+  ],
+  [
+    "omurgasiz",
+    "Omurgasızlar",
+    "Canlı çeşitliliği",
+    "Farklı hayvan gruplarının vücut planlarını ve hareket yapılarını karşılaştır.",
+  ],
+  [
+    "omurgali",
+    "Omurgalılar",
+    "Canlı çeşitliliği",
+    "Omurgalıların solunum ve beslenme yapılarını karşılaştır.",
+  ],
+  [
+    "bilesenler",
+    "Temel bileşenler",
+    "Moleküller ve enerji",
+    "Su, karbohidrat, yağ ve proteinlerin yapı taşlarına yaklaş.",
+  ],
+  [
+    "enzim",
+    "Enzimler",
+    "Moleküller ve enerji",
+    "Aktif merkezde substratın bağlanışını ve ürünlerin ayrılışını izle.",
+  ],
+  [
+    "atp",
+    "ATP ve enerji",
+    "Moleküller ve enerji",
+    "ATP molekülünü döndür. Hidroliz ile yeniden sentezi karşılaştır.",
+  ],
+  [
+    "sentez",
+    "Fotosentez ve kemosentez",
+    "Moleküller ve enerji",
+    "Tilakoit zarından karbonun bağlanmasına ve kemosenteze geç.",
+  ],
+  [
+    "solunum",
+    "Hücresel solunum",
+    "Moleküller ve enerji",
+    "Glikolizden mitokondriye ilerle. Fermantasyon yollarını karşılaştır.",
+  ],
+  ["ekosistem", "Ekosistem", "Ekoloji", "Besin ağını, canlıların ilişkilerini ve süksesyonu gözlemle."],
+  [
+    "donguler",
+    "Madde döngüleri",
+    "Ekoloji",
+    "Suyun, karbonun ve azotun canlılarla çevre arasındaki hareketini izle.",
+  ],
+  [
+    "cevre",
+    "Habitat ve çevre",
+    "Ekoloji",
+    "Habitat parçalanmasının, erozyonun ve su kirliliğinin etkilerini incele.",
+  ],
 ] as const
 
 const originals = [
