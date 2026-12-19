@@ -258,7 +258,8 @@ function valvePlate(ctx) {
       }
       const g = grid(16, 36, (u, v) => cusp(u, v, 0))
       const position = g.attributes.position
-      const closed = position.array.slice(),
+      g.setAttribute("rest", position.clone())
+      const closed = g.attributes.rest.array,
         delta = closed.slice()
       for (let i = 0; i < position.count; i++) {
         const point = cusp(Math.floor(i / 37) / 16, (i % 37) / 36, 1)

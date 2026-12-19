@@ -21,7 +21,7 @@ function skeletal(ctx) {
   for (const y of [-21, 0, 21]) {
     cylinder(ctx, 1, 0, y, 0, 10, 116, y === 0 ? 0xef9581 : 0xe88575, g)
     for (let i = -8; i <= 8; i++) {
-      cylinder(ctx, 2, 6.7 * i, y, 0, 10.075, 3.7, 0xd4695c, g)
+      cylinder(ctx, 2, 6.7 * i, y, 0, 10.075, 3.7, 0xd4695c, g).userData.fiberAxis = 0
       ring(2, [i * 6.7 + 3.35, y, 0], 10, 0.23, 0xa85559, [0, Math.PI / 2, 0], g)
     }
     series(14, (_, u) => {

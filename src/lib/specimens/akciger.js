@@ -106,7 +106,7 @@ function thorax(ctx) {
       z = 42 * (v - 0.5) * 2 * Math.sqrt(1 - a * a)
     return [x, -50 - 13 * a * a - 0.011 * z * z + 5 * sin(4 * a) ** 2 - 1 * a, z]
   }
-  ctx.mesh(12, grid(84, 40, dome), 0xc67456, diaphragm)
+  ctx.mesh(12, grid(84, 40, dome), 0xc67456, diaphragm).userData.fiberAxis = 2
   for (let i = 1; i < 42; i++)
     ctx.tube(
       12,

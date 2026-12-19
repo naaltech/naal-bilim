@@ -1,5 +1,6 @@
 import * as T from "three"
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js"
+import { finishIndex, finishes } from "../atlas/surfaces.js"
 
 const sphere = new Map()
 function globe(radius) {
@@ -10,7 +11,7 @@ function globe(radius) {
 
 // Enine kesitin yarıçapını eğri boyunca ayrı ayrı belirle. Çap değişirken
 // uçlardaki üçgenler gövdenin normalini bozmasın diye kapakları ayır.
-function vessel(points, radius) {
+function vessel(points, radius, follow) {
   const path = new T.CatmullRomCurve3(points.map((p) => new T.Vector3(...p)))
   const radii = Array.isArray(radius) ? radius : [radius, radius]
   const radiusAt = (u) => {
@@ -24,12 +25,21 @@ function vessel(points, radius) {
   const p = geometry.attributes.position
   const positions = Array.from(p.array),
     index = Array.from(geometry.index.array)
+  // Tüpü uzunluğu boyunca aç. Doku bükülen damarın yönünü izler, dikişte kesilmez.
+  const length = path.getLength()
+  const rest = follow ? new Float32Array(positions.length + 6 * (sides + 2)) : null
   const v = new T.Vector3()
   for (let i = 0; i <= n; i++) {
     const mid = path.getPointAt(i / n),
       r = radiusAt(i / n)
     for (let j = 0; j <= sides; j++) {
       const k = i * (sides + 1) + j
+      if (rest) {
+        const angle = (j * 2 * Math.PI) / sides
+        rest[k * 3] = (i * length) / n
+        rest[k * 3 + 1] = r * Math.cos(angle)
+        rest[k * 3 + 2] = r * Math.sin(angle)
+      }
       v.fromBufferAttribute(p, k)
         .sub(mid)
         .multiplyScalar(r)
@@ -40,12 +50,17 @@ function vessel(points, radius) {
       const k = positions.length / 3
       positions.push(...mid.toArray())
       const offset = i * (sides + 1) * 3
+      if (rest) {
+        rest[k * 3] = i ? length : 0
+        rest.set(rest.subarray(offset, offset + 3 * (sides + 1)), (k + 1) * 3)
+      }
       positions.push(...positions.slice(offset, offset + 3 * (sides + 1)))
       for (let j = 1; j <= sides; j++) index.push(k, k + j + (i ? 1 : 0), k + j + (i ? 0 : 1))
     }
   }
   geometry.setIndex(index)
   geometry.setAttribute("position", new T.Float32BufferAttribute(positions, 3))
+  if (rest) geometry.setAttribute("rest", new T.BufferAttribute(rest, 3))
   geometry.deleteAttribute("normal")
   geometry.deleteAttribute("uv")
   geometry.computeVertexNormals()
@@ -60,7 +75,7 @@ function vessel(points, radius) {
   return geometry
 }
 
-export function buildView(view, mode, scene, material) {
+export function buildView(view, mode, scene, material, slug) {
   const objects = [],
     pins = new Map(),
     steps = []
@@ -72,10 +87,15 @@ export function buildView(view, mode, scene, material) {
   function mesh(id, geometry, color, parent) {
     if (!geometry.attributes.normal) geometry.computeVertexNormals()
     if (!geometry.boundingBox) geometry.computeBoundingBox()
+    if (!geometry.attributes.rest) geometry.setAttribute("rest", geometry.attributes.position)
     const m = new T.Mesh(geometry, material)
+    const frame = new T.Vector4()
+    const surface = finishIndex(slug, id)
     const pigment = new T.Color(color).convertLinearToSRGB()
-    m.userData = { id, mode, decorative: !id, pigment }
+    m.userData = { id, mode, decorative: !id, pigment, frame, surface }
     m.onBeforeRender = () => {
+      material.uniforms.frame.value.copy(frame)
+      material.uniforms.surface.value = m.userData.surface
       material.uniforms.pigment.value.copy(pigment)
       material.uniforms.part.value = id
       material.uniformsNeedUpdate = true
@@ -102,7 +122,8 @@ export function buildView(view, mode, scene, material) {
     return pose(mesh(id, new T.TorusGeometry(r, a, 12, r < 3 ? 32 : 80), c, parent), p, rot)
   }
   function tube(id, points, r, c, parent) {
-    return mesh(id, vessel(points, r), c, parent)
+    const follow = finishes[finishIndex(slug, id)] !== "water"
+    return mesh(id, vessel(points, r, follow), c, parent)
   }
   view.draw({
     ball,
@@ -114,6 +135,17 @@ export function buildView(view, mode, scene, material) {
     animate: (fn) => steps.push(fn),
     pin: (id, p) => pins.set(id, new T.Vector3(...p)),
   })
+  // Başlangıçtaki ölçeği koru. Kasılıp uzayan dokunun lifleri de onunla hareket etsin.
+  const scale = new T.Vector3(),
+    size = new T.Vector3()
+  for (const m of objects) {
+    m.getWorldScale(scale)
+    scale.set(Math.abs(scale.x) || 1, Math.abs(scale.y) || 1, Math.abs(scale.z) || 1)
+    m.geometry.boundingBox.getSize(size).multiply(scale)
+    const tube = m.geometry.type === "TubeGeometry"
+    const axis = tube || (size.x >= size.y && size.x >= size.z) ? 0 : size.y >= size.z ? 1 : 2
+    m.userData.frame.set(scale.x, scale.y, scale.z, m.userData.fiberAxis ?? axis)
+  }
   const advance = (t) => steps.forEach((fn) => fn(t))
   advance(0)
   return { objects, pins, advance }

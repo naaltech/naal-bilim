@@ -3,6 +3,9 @@ import assert from "node:assert/strict"
 import { readFile, access } from "node:fs/promises"
 import { Scene, MeshBasicMaterial } from "three"
 import { topics, atlases } from "../src/lib/topics.ts"
+import { sheet } from "../src/lib/specimens/biyoloji/forms.js"
+import { surfaces, finishes, finishIndex } from "../src/lib/atlas/surfaces.js"
+import { grainVolume } from "../src/lib/atlas/grain.js"
 import { buildView } from "../src/lib/specimen/geometry.js"
 import { measure } from "../src/lib/specimen/framing.js"
 import { connections, links } from "../src/lib/specimen/connections.js"
@@ -58,6 +61,37 @@ test("Her modelin tek bir yolu ve galeri resmi var", async () => {
   }
 })
 
+test("Özgün beyin ve göz çizimleri dışındaki bütün yapılara doku atanmış", () => {
+  const slugs = atlases.map((m) => m.slug).filter((slug) => !["beyin", "goz"].includes(slug))
+  assert.deepEqual(new Set(Object.keys(surfaces)), new Set(slugs))
+  for (const [slug, { parts, base }] of Object.entries(surfaces)) {
+    assert.ok(finishes.includes(base), slug)
+    assert.equal(finishIndex(slug, 0), 0)
+    const model = files.get(slug)
+    for (const [id, name] of Object.entries(parts)) {
+      assert.ok(finishes.includes(name), slug + " / " + name)
+      if (model && +id)
+        assert.ok(
+          model.parts.some(([key]) => key === +id),
+          slug + " / " + id,
+        )
+    }
+  }
+})
+
+test("Yaprak ve su gibi düz yüzeylerde bütün üçgenler aynı yöne bakar", () => {
+  const geometry = sheet(8, 6, (x, y) => [x, y, 0])
+  const { normal } = geometry.attributes
+  for (let i = 0; i < normal.count; i++) assert.equal(normal.getZ(i), normal.getZ(0))
+  assert.equal(Math.abs(normal.getZ(0)), 1)
+})
+
+test("Doku hacmi her açılışta aynı gözenek ve lifleri verir", () => {
+  const { data, width, height, depth } = grainVolume().image
+  assert.equal(data.length, width * height * depth * 4)
+  assert.deepEqual(data, grainVolume().image.data)
+})
+
 for (const [slug, name] of topics) {
   test(name, () => {
     const { parts, views, sources } = files.get(slug)
@@ -68,13 +102,18 @@ for (const [slug, name] of topics) {
     assert.equal(new Set(views.map((v) => v.hash)).size, views.length)
     for (const [i, view] of views.entries()) {
       const scene = new Scene()
-      const model = buildView(view, i, scene, new MeshBasicMaterial())
+      const model = buildView(view, i, scene, new MeshBasicMaterial(), slug)
       const { objects, advance } = model
       const label = slug + "#" + view.hash
       assert.equal(new Set(view.labels).size, view.labels.length, label)
       assert.ok(objects.length, label)
       for (const m of objects) {
         const id = m.userData.id
+        const { rest, position } = m.geometry.attributes
+        assert.equal(rest.count, position.count, label)
+        assert.ok(finishes[m.userData.surface], label)
+        assert.ok(m.userData.frame.toArray().every(Number.isFinite), label)
+        if (rest !== position) assert.ok(rest.array.every(Number.isFinite), label)
         if (!id) continue
         assert.ok(ids.has(id), label + " / " + id)
         seen.add(id)
@@ -91,6 +130,7 @@ for (const [slug, name] of topics) {
       assert.ok(spec.center.every(Number.isFinite) && spec.labelWidth > 0 && spec.labelHeight > 0, label)
       const initial = objects.map((m) => ({
         transform: m.matrixWorld.clone(),
+        version: m.geometry.attributes.rest.version,
         points: view.motion ? m.geometry.attributes.position.array.slice() : null,
       }))
       let moved = false
@@ -103,6 +143,7 @@ for (const [slug, name] of topics) {
         scene.updateMatrixWorld(true)
         for (const [k, m] of objects.entries()) {
           assert.ok(m.matrixWorld.elements.every(Number.isFinite), label)
+          assert.equal(m.geometry.attributes.rest.version, initial[k].version, label)
           if (view.motion && !moved) {
             const { transform, points } = initial[k]
             moved =

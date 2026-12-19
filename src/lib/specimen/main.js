@@ -142,7 +142,7 @@ function init({ parts: entries, views, sources }) {
       timeline.changed(mode, focus)
     },
     anatomy(scene, material) {
-      modes.forEach((v, i) => models.push(buildView(v, i, scene, material)))
+      modes.forEach((v, i) => models.push(buildView(v, i, scene, material, slug)))
       scene.updateMatrixWorld(true)
       modes.forEach((v, i) => measure(v, models[i], mobile))
       return models.flatMap((m) => m.objects)

@@ -31,10 +31,12 @@ function muscleBody(ctx, index, id, distal, parent) {
   }
   const segments = []
   geom.translate(-elbow.x, -elbow.y, -elbow.z)
+  const rest = p.clone()
   for (const [i, faces] of triangles.entries()) {
     if (!faces.length) continue
     const part = new T.BufferGeometry()
     part.setAttribute("position", p)
+    part.setAttribute("rest", rest)
     part.boundingBox = new T.Box3()
     for (const v of faces) part.boundingBox.expandByPoint(origin.fromBufferAttribute(p, v))
     part.setIndex(faces)
