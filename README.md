@@ -35,3 +35,5 @@ Tarayıcınızda [http://localhost:3000](http://localhost:3000) adresini açın.
 ## Lisans
 
 GPLv3
+
+`src/assets/beyin` içindeki beyin modeli, [FreeSurfer fsaverage](https://www.templateflow.org/templates/fsaverage/) verilerinden uyarlanmış, değiştirilmiş bir sürümdür. Bu veriler için [FreeSurfer lisansı](public/beyin/FreeSurfer.txt) geçerlidir.

@@ -56,4 +56,8 @@ export const experiments = [
       ["Seçilim şiddeti", 0, 50, 20, "%"],
     ],
   },
+  {
+    name: "İnsan beyni",
+    href: "/laboratuvar/beyin",
+  },
 ] as const
