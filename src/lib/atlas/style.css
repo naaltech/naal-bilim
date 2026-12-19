@@ -541,6 +541,21 @@ h2 {
 dialog h2 {
   margin: 0 32px 18px 0;
 }
+.info-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+#show-license {
+  color: var(--active);
+  font-size: 14px;
+  font-weight: 550;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 32px;
+}
 dialog p,
 #detail p {
   font-weight: 425;

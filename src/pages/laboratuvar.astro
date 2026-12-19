@@ -7,6 +7,7 @@ import Footer from "@/components/Footer.astro"
 import NumberTag from "@/components/NumberTag.astro"
 import Layout from "@/layouts/Layout.astro"
 import { toRoman } from "@/lib/supabase"
+import { bodyParts, ccBy, gpl, lung } from "@/lib/atlas/license"
 import { atlases, disciplines } from "@/lib/topics"
 
 const covers = import.meta.glob<string>("/src/assets/specimens/*.webp", {
@@ -78,7 +79,20 @@ const fold = (text: string) =>
       <p id="oneri" class="mt-3 flex flex-wrap justify-center gap-2 text-sm text-muted-foreground"></p>
     </div>
   </section>
-  <details class="mt-8 text-sm leading-relaxed text-muted-foreground">
+  <section class="mt-8 border-t pt-6 text-sm leading-relaxed text-muted-foreground" aria-labelledby="lisans">
+    <h2 id="lisans" class="font-semibold text-foreground">Lisans ve Atıf</h2>
+    <p class="mt-2">
+      NAAL Bilim’in özgün 3B modellerini, görsellerini ve eğitim metinlerini{" "}
+      <a class="underline" href={ccBy}>CC BY 4.0</a> kapsamında ticari amaçlar dâhil kullanabilir ve uyarlayabilirsin.
+      Paylaşırken NAAL Bilim’e atıf yap, lisans bağlantısını ekle ve varsa değişikliklerini belirt. Mümkünse modele de bağlantı ver.
+      Hazır atıf metnini her modelin <strong>Kullanım ve kaynaklar</strong> menüsünden kopyalayabilirsin.
+    </p>
+    <p class="mt-2">
+      Simülasyonların kaynak kodu <a class="underline" href={gpl}>GPLv3</a> ile lisanslıdır.
+      Kitap çizimleri ve üçüncü taraf verileri kendi kullanım koşullarına tabidir.
+    </p>
+  </section>
+  <details class="mt-3 text-sm leading-relaxed text-muted-foreground">
     <summary class="cursor-pointer font-medium">Model kaynakları</summary>
     <p class="mt-3">Kimya modelleri, Türkiye Yüzyılı Maarif Modeli'ne göre hazırlanan 9, 10 ve 11. sınıf ders kitaplarındaki konuları izler. Her modelin ilgili ünite ve sayfalarına bilgi menüsünden ulaşabilirsin. Simülasyonlardaki sayılar ders kitaplarındaki bağıntılarla hesaplanır, boyutlar ve süreler şematiktir.</p>
     <ul class="mt-2 list-disc pl-5">
@@ -86,10 +100,11 @@ const fold = (text: string) =>
     </ul>
     <p class="mt-3">Anatomi modellerinde ve önizlemelerinde kullanılan bazı yüzeyler sadeleştirildi, ölçeklendi ve renklendirildi.</p>
     <ul class="mt-2 list-disc pl-5">
-      <li><a class="underline" href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html">BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International</a></li>
-      <li><a class="underline" href="https://doi.org/10.48539/HBM787.FWXN.723">Kristen Browne ve Heidi Schlehlein · HuBMAP, 3D Reference Organ for Lung, Male v1.2 (2022)</a></li>
+      {[bodyParts, lung].map(([label, href]) => (
+        <li><a class="underline" href={href}>{label}</a> · <a class="underline" href={ccBy}>CC BY 4.0</a></li>
+      ))}
+      <li>Beyin ve göz modellerinde kullanılan <a class="underline" href="https://www.templateflow.org/templates/fsaverage/">fsaverage</a> verileri uyarlandı. Bu veriler için <a class="underline" href="/beyin/FreeSurfer.txt">FreeSurfer lisansı</a> geçerlidir.</li>
     </ul>
-    <a class="mt-2 inline-block underline" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0 lisans koşulları</a>
   </details>
   <script is:inline define:vars={{ names: Object.fromEntries(disciplines.map(d => [d.slug, d.name])), first }}>
     // Sayfa çizilmeden önce çalışır; adres çubuğundaki alan doğrudan açılır.

@@ -524,16 +524,46 @@ export function atlas(config) {
     $("#prev").onclick = () => plates((i + count - 1) % count)
   }
   $("#plates").onclick = () => plates(0)
-  $("#info").onclick = () =>
+  $("#info").onclick = () => {
     dialog(
       "Kullanım ve kaynaklar",
-      `<div class="cap">${config.title} · ${order.length} yapı</div>
+      `<div class="info-heading">
+  <div class="cap">${config.title} · ${order.length} yapı</div>
+  <button id="show-license" aria-controls="license-title">Lisans ve Atıf ↓</button>
+</div>
 <p>Modeli döndürmek için sürükle. Tekerlekle veya iki parmağınla yakınlaştır. Sağ tuşla ya da iki parmakla sürükleyerek kaydır.</p>
 ${config.instructions}
 <p><b>1–${modes.length}</b> görünümü değiştirir. <b>Yön tuşları</b> döndürür. <b>+ / −</b> yakınlaştırır ve uzaklaştırır. <b>0</b> kamerayı sıfırlar. <b>Esc</b> seçimi kapatır.</p>
+${$("#model-license").innerHTML}
 <div class="cap">Model ve kaynaklar</div>
 ${config.sources}`,
     )
+    $("#show-license").onclick = () => {
+      const heading = $("#license-title")
+      heading.focus({ preventScroll: true })
+      heading.scrollIntoView({ block: "start" })
+    }
+    const citation = $("#citation")
+    const status = $("#copy-status")
+    $("#copy-citation").onclick = async () => {
+      status.textContent = ""
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(citation.textContent)
+        } else {
+          // Yerel HTTP önizlemesinde Pano API’si kullanılamaz.
+          window.getSelection().selectAllChildren(citation)
+          if (!document.execCommand("copy")) throw new Error()
+          window.getSelection().removeAllRanges()
+        }
+        status.textContent = "Atıf kopyalandı."
+      } catch {
+        if (!citation.isConnected || !sheet.open) return
+        window.getSelection().selectAllChildren(citation)
+        status.textContent = "Panoya erişilemedi. Seçili metni kopyalayabilirsin."
+      }
+    }
+  }
   window.addEventListener("keydown", (e) => {
     if (sheet.open || !ready || e.altKey || e.ctrlKey || e.metaKey) return
     if (e.key === "Escape" && (focus || split)) view(mode)
