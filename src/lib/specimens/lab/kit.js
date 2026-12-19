@@ -179,6 +179,8 @@ export function trace(c, id, points, r, color, parent) {
 // Yüksekliği zamana göre değişen yüzey (su yüzeyi, zar).
 export function surface(c, id, nx, nz, w, d, height, color, parent) {
   const geo = sheet(nx, nz, (u, v) => [(u - 0.5) * w, height((u - 0.5) * w, (v - 0.5) * d, 0), (v - 0.5) * d])
+  // Doku dalgalanan yüzeyle kaymasın diye ilk biçim ayrı tutulur.
+  geo.setAttribute("rest", geo.attributes.position.clone())
   const m = c.mesh(id, geo, color, parent)
   const attr = geo.attributes.position
   m.wave = (t) => {
