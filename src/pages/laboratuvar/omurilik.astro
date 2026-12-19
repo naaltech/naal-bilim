@@ -1,0 +1,15 @@
+---
+import Atlas from "@/layouts/Atlas.astro"
+import mark from "@/assets/omurilik/omurilik.svg?url"
+---
+<Atlas
+  description="Omuriliği enine kesitte incele. Diz kapağı ve el çekme reflekslerinde impulsun izlediği yolları karşılaştır."
+  mark={mark}
+  slider="Zarları ayır"
+  tool="Omurilik zarlarını ayır"
+  colors="Yapıları renklendir"
+>
+  <script>
+    import "@/lib/omurilik/main"
+  </script>
+</Atlas>

@@ -1,0 +1,15 @@
+---
+import Atlas from "@/layouts/Atlas.astro"
+import mark from "@/assets/noron/noron.svg?url"
+---
+<Atlas
+  description="Bir nöronu üç boyutlu incele. İmpulsun aksonda ilerleyişini ve sinapsta iletinin diğer hücreye geçişini izle."
+  mark={mark}
+  slider="Uyarı şiddeti"
+  tool="Uyarı şiddetini değiştir"
+  colors="Yapıları renklendir"
+>
+  <script>
+    import "@/lib/noron/main"
+  </script>
+</Atlas>

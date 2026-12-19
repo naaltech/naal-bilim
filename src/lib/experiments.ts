@@ -64,4 +64,16 @@ export const experiments = [
     name: "İnsan gözü",
     href: "/laboratuvar/goz",
   },
+  {
+    name: "İnsan kulağı",
+    href: "/laboratuvar/kulak",
+  },
+  {
+    name: "Nöron ve sinaps",
+    href: "/laboratuvar/noron",
+  },
+  {
+    name: "Omurilik ve refleks yayı",
+    href: "/laboratuvar/omurilik",
+  },
 ] as const
