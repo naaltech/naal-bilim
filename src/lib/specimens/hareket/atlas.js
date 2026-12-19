@@ -1,11 +1,9 @@
 import * as T from "three"
+import { bodyParts, ccBy } from "../../atlas/license.ts"
 
 export const references = [
-  [
-    "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
-    "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html",
-  ],
-  ["CC BY 4.0 · Lisans koşulları", "https://creativecommons.org/licenses/by/4.0/"],
+  bodyParts,
+  ["CC BY 4.0 · Lisans koşulları", ccBy],
   [
     "BodyParts3D 4.0 · Seçili yüzeyler sadeleştirildi, yeniden ölçeklendi ve renklendirildi.",
     "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html",

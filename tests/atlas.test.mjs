@@ -2,6 +2,7 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import { readFile, access } from "node:fs/promises"
 import { Scene, MeshBasicMaterial } from "three"
+import { modelCitation } from "../src/lib/atlas/license.ts"
 import { topics, atlases } from "../src/lib/topics.ts"
 import { sheet } from "../src/lib/specimens/biyoloji/forms.js"
 import { surfaces, finishes, finishIndex } from "../src/lib/atlas/surfaces.js"
@@ -23,6 +24,23 @@ test.before(async () => {
       files.set(slug, (await import("../src/lib/specimens/" + slug + ".js")).default)
   } finally {
     globalThis.fetch = fetch
+  }
+})
+
+test("Model atıfları kalıcı bağlantıyı ve kullanılan dış verilerin kaynaklarını içerir", () => {
+  for (const { slug, name, href } of atlases) {
+    const url = new URL(href, "https://bilim.naal.org.tr")
+    const text = modelCitation(slug, name, url)
+    for (const part of [name, "NAAL Bilim", url.href, "CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"])
+      assert.ok(text.includes(part), slug + " / " + part)
+
+    const sources = files.get(slug)?.sources ?? []
+    for (const key of ["BodyParts3D", "HuBMAP", "RCSB PDB"]) {
+      const source = sources.find((s) => Array.isArray(s) && s[0].includes(key))
+      assert.equal(text.includes(key), !!source, slug + " / " + key)
+      if (source) assert.ok(text.includes(source[1]), slug + " / " + source[1])
+    }
+    assert.equal(text.includes("/beyin/FreeSurfer.txt"), ["goz", "beyin"].includes(slug), slug)
   }
 })
 

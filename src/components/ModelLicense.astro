@@ -1,0 +1,83 @@
+---
+import copy from "heroicons/24/outline/clipboard-document.svg?raw"
+import { ccBy, gpl, modelCitation } from "@/lib/atlas/license"
+
+interface Props {
+  slug: string
+  name: string
+  url: URL
+}
+const { slug, name, url } = Astro.props
+---
+<template id="model-license">
+  <section class="license" aria-labelledby="license-title">
+    <h3 class="cap" id="license-title" tabindex="-1">Lisans ve Atıf</h3>
+    <p>
+      NAAL Bilim’in bu modele ait özgün görsellerini, 3B tasarımını ve açıklamalarını{" "}
+      <a href={ccBy} target="_blank" rel="noopener">CC BY 4.0</a> kapsamında kullanabilir ve uyarlayabilirsin.
+      Paylaşırken kaynak göster, lisans bağlantısını ekle ve yaptığın değişiklikleri belirt.
+    </p>
+    <blockquote id="citation">{modelCitation(slug, name, url)}</blockquote>
+    <div class="copy-row">
+      <button type="button" class="action" id="copy-citation">
+        <Fragment set:html={copy} />Atfı kopyala
+      </button>
+      <span role="status" id="copy-status"></span>
+    </div>
+    <p class="terms">
+      Kaynak kodu <a href={gpl} target="_blank" rel="noopener">GPLv3</a> ile lisanslıdır.
+      Dış kaynaklardan alınan içerikler kendi kullanım koşullarına tabidir.{" "}
+      {(slug === "beyin" || slug === "goz") && <span>
+        FreeSurfer verilerini dağıtırken <a href="/beyin/FreeSurfer.txt" target="_blank" rel="noopener">lisans metnini</a> de ekle.
+      </span>}
+    </p>
+  </section>
+</template>
+
+<style>
+  .license {
+    margin: 20px 0;
+    padding: 18px 0;
+    border-block: 1px solid var(--line);
+  }
+  #license-title {
+    scroll-margin-top: 22px;
+  }
+  .license p {
+    margin: 10px 0;
+  }
+  .license a {
+    display: inline;
+    margin: 0;
+  }
+  blockquote {
+    margin: 12px 0;
+    padding: 12px 14px;
+    background: var(--muted);
+    border-radius: 6px;
+    font-size: 14px;
+    line-height: 1.55;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+  @media (max-width: 420px) {
+    blockquote {
+      font-size: 13px;
+      padding: 12px;
+    }
+  }
+  .copy-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    color: var(--active);
+    font-size: 14px;
+  }
+  .license .terms {
+    margin: 12px 0 0;
+    color: var(--soft);
+    font-size: 13px;
+  }
+</style>

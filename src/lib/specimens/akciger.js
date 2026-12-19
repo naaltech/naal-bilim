@@ -1,3 +1,4 @@
+import { ccBy, lung } from "../atlas/license.ts"
 import { red, blue, ivory, amber, grid, path, PI, sin, cos, tau, travel } from "./organ/shape.js"
 import { readAtlas } from "./hareket/atlas.js"
 
@@ -283,11 +284,8 @@ function diffusion(ctx) {
 
 export default {
   sources: [
-    [
-      "Kristen Browne ve Heidi Schlehlein · HuBMAP, 3D Reference Organ for Lung, Male v1.2 (2022)",
-      "https://doi.org/10.48539/HBM787.FWXN.723",
-    ],
-    ["CC BY 4.0 · Lisans koşulları", "https://creativecommons.org/licenses/by/4.0/"],
+    lung,
+    ["CC BY 4.0 · Lisans koşulları", ccBy],
     "Akciğerler, bronş ağacı ve gırtlak NLM Visible Human Male verilerinden hazırlanan HuBMAP modelinden uyarlandı. Yüzeyler sadeleştirildi, yeniden ölçeklendi ve renklendirildi. Diyafram, solunum hareketi ve mikroskobik görünümler şematiktir.",
     [
       "Akciğer damarları ve segmentlerin sınıflandırılması",

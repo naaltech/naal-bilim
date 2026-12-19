@@ -1,4 +1,6 @@
 ---
+import { gpl } from "@/lib/atlas/license"
+
 const pages = [
   { href: "/", label: "Ana Sayfa" },
   { href: "/laboratuvar", label: "Laboratuvar" },
@@ -47,8 +49,8 @@ const pages = [
     </div>
     <div class="mt-6 border-t pt-6 text-center text-sm text-muted-foreground">
       <p class="mb-2">
-        © {new Date().getFullYear()} Nevzat Ayaz Anadolu Lisesi Bilim Kulübü. | Bu proje{" "}
-        <a href="https://raw.githubusercontent.com/naaltech/naal-bilim/refs/heads/main/LICENSE" target="_blank" rel="noopener noreferrer" class="underline hover:text-foreground">GPLv3</a>{" "}
+        © {new Date().getFullYear()} Nevzat Ayaz Anadolu Lisesi Bilim Kulübü. | Sitenin kaynak kodu{" "}
+        <a href={gpl} target="_blank" rel="noopener noreferrer" class="underline hover:text-foreground">GPLv3</a>{" "}
         ile lisanslanmıştır.
       </p>
       <div class="flex items-center justify-center gap-4 text-xs">
