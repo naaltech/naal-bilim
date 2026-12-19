@@ -1,5 +1,6 @@
 // Ad, bağlantı ve bölüm sırası hem laboratuvar hem de tam sayfa modeller için ortak.
-export const topics = [
+// Kimya kayıtlarının beşinci alanı, konunun işlendiği Maarif Modeli sınıfıdır.
+const biology = [
   [
     "deri",
     "Deri ve dokunma",
@@ -304,16 +305,75 @@ export const topics = [
   ],
 ] as const
 
-const originals = [
-  ["beyin", "İnsan beyni"],
-  ["goz", "İnsan gözü"],
-  ["kulak", "İnsan kulağı"],
-  ["noron", "Nöron ve sinaps"],
-  ["omurilik", "Omurilik ve refleks yayı"],
+const chemistry = [
+  ["atom-modelleri", "Atom modelleri", "Atom ve periyodik sistem", "Dalton'dan Bohr'a atom modellerini ve Rutherford'un altın levha deneyini incele.", "9. sınıf"],
+  ["orbitaller", "Orbitaller ve elektron dizilimi", "Atom ve periyodik sistem", "s, p ve d orbitallerinin biçimini gör. Elektronları orbitallere sırasıyla yerleştir.", "9. sınıf"],
+  ["periyodik-tablo", "Periyodik tablo", "Atom ve periyodik sistem", "Blokları, element sınıflarını ve elektron diziliminden periyot ile grup bulmayı incele.", "9. sınıf"],
+  ["periyodik-ozellikler", "Periyodik özellikler", "Atom ve periyodik sistem", "Atom yarıçapı, iyonlaşma enerjisi ve elektronegatifliğin tablodaki değişimini sütunlarla karşılaştır.", "9. sınıf"],
+  ["metalik-bag", "Metalik bağ", "Kimyasal etkileşimler", "Elektron denizini, metallerin elektrik iletkenliğini ve dövülebilirliğini incele.", "9. sınıf"],
+  ["iyonik-bag", "İyonik bağ", "Kimyasal etkileşimler", "Sodyumdan klora elektron aktarımını, NaCl kristal örgüsünü ve iyonik katıların kırılganlığını gör.", "9. sınıf"],
+  ["kovalent-bag", "Kovalent bağ ve molekül geometrisi", "Kimyasal etkileşimler", "H₂ bağının oluşumunu, polar ve apolar bağları, molekül biçimlerini ve dipolleri incele.", "9. sınıf"],
+  ["etkilesimler", "Moleküller arası etkileşimler", "Kimyasal etkileşimler", "Dipol–dipol, hidrojen bağı, London kuvvetleri ve iyon–dipol etkileşimlerini karşılaştır.", "9. sınıf"],
+  ["katilar", "Katılar", "Maddenin hâlleri", "Kristal ve amorf katıların erimesini, iyonik, moleküler, kovalent ağ ve metalik kristalleri incele.", "9. sınıf"],
+  ["sivilar", "Sıvılar", "Maddenin hâlleri", "Buhar basıncı, kaynama, viskozite ve kılcallığı deneylerle gözlemle.", "9. sınıf"],
+  ["nanoparcacik", "Nanoparçacıklar", "Sürdürülebilirlik", "Parçacık küçüldükçe yüzey alanının nasıl arttığını ve altın nanoparçacıkların renklerini gör.", "9. sınıf"],
+  ["tepkime-turleri", "Kimyasal tepkime türleri", "Tepkimeler ve hesaplamalar", "Çökelme, yükseltgenme–indirgenme, asit–baz ve yanma tepkimelerini tanecik düzeyinde izle.", "10. sınıf"],
+  ["mol", "Mol kavramı", "Tepkimeler ve hesaplamalar", "Bir mol maddenin kütlesini, tanecik sayısını ve gazların molar hacmini karşılaştır.", "10. sınıf"],
+  ["denklestirme", "Denkleştirme ve hesaplamalar", "Tepkimeler ve hesaplamalar", "Atomların tepkimede korunduğunu gör, kütlenin korunumunu ve sınırlayıcı bileşeni incele.", "10. sınıf"],
+  ["kinetik-teori", "Kinetik teori ve difüzyon", "Maddenin hâlleri", "Gaz taneciklerinin sıcaklıkla hızlanmasını ve Graham yasasını NH₃–HCl deneyiyle gör.", "10. sınıf"],
+  ["gaz-yasalari", "Gaz yasaları", "Maddenin hâlleri", "Boyle, Charles, Gay-Lussac ve Avogadro yasalarını piston, ısıtıcı ve grafiklerle incele.", "10. sınıf"],
+  ["cozunme", "Çözünme süreci", "Çözeltiler", "Tuzun iyonik, şekerin moleküler çözünmesini ve benzer benzeri çözer ilkesini izle.", "10. sınıf"],
+  ["cozunurluk", "Çözünürlük", "Çözeltiler", "Çözünürlük eğrilerini, doymuşluğu ve gazların çözünürlüğüne basıncın etkisini incele.", "10. sınıf"],
+  ["derisim", "Derişim", "Çözeltiler", "Molarite hesapla, çözeltiyi seyrelt ve milyonda bir kısmın (ppm) ne kadar küçük olduğunu gör.", "10. sınıf"],
+  ["koligatif", "Koligatif özellikler", "Çözeltiler", "Tuzlu suyun kaynama noktasının yükseldiğini, donma noktasının düştüğünü grafiklerle karşılaştır.", "10. sınıf"],
+  ["atmosfer", "Atmosferdeki tepkimeler", "Sürdürülebilirlik", "Ozon tabakasının incelmesini, sera etkisini ve asit yağmurunu tepkimeleriyle incele.", "10. sınıf"],
+  ["entalpi", "Tepkime entalpisi", "Enerji ve hız", "Ekzotermik ve endotermik tepkimelerin enerji diyagramlarını ve Hess yasasını incele.", "11. sınıf"],
+  ["bag-enerjisi", "Bağ enerjisi", "Enerji ve hız", "Bağların kırılıp oluşmasından tepkime entalpisini hesapla, bağ sağlamlıklarını karşılaştır.", "11. sınıf"],
+  ["carpisma", "Çarpışma teorisi", "Enerji ve hız", "Etkin çarpışma için gereken yönelimi, enerji dağılımını ve aktifleşmiş kompleksi gör.", "11. sınıf"],
+  ["tepkime-hizi", "Tepkime hızı", "Enerji ve hız", "Derişim, gaz hacmi ve renk değişimiyle tepkime hızını ölç.", "11. sınıf"],
+  ["hiz-faktorleri", "Hıza etki eden faktörler", "Enerji ve hız", "Sıcaklık, derişim, katalizör ve yüzey alanının tepkime hızına etkisini karşılaştır.", "11. sınıf"],
+  ["denge", "Kimyasal denge", "Kimyasal denge", "N₂O₄ ⇌ 2 NO₂ dengesinin kurulmasını, hızların eşitlenmesini ve denge sabitini izle.", "11. sınıf"],
+  ["le-chatelier", "Le Chatelier ilkesi", "Kimyasal denge", "Derişim, sıcaklık ve basınç değişince dengenin hangi yöne kaydığını gör.", "11. sınıf"],
+  ["asit-baz", "Asitler ve bazlar", "Kimyasal denge", "Suyun otoiyonlaşmasını, kuvvetli ve zayıf asitleri ve pH ölçeğini incele.", "11. sınıf"],
+  ["titrasyon", "Titrasyon", "Kimyasal denge", "Kuvvetli ve zayıf asitleri bazla titre et, pH eğrisini ve belirtecin renk değişimini izle.", "11. sınıf"],
+  ["cozunurluk-dengesi", "Çözünürlük dengesi", "Kimyasal denge", "Az çözünen AgCl'nin doygun çözeltisini, Ksp'yi ve ortak iyon etkisini incele.", "11. sınıf"],
+  ["yesil-hidrojen", "Yeşil hidrojen", "Sürdürülebilirlik", "Güneş enerjisiyle suyu elektroliz et, hidrojeni yakıt pilinde elektriğe dönüştür.", "11. sınıf"],
+  ["mikroplastik", "Mikroplastik ve nanoteknoloji", "Sürdürülebilirlik", "Plastiğin mikro ve nano boyuta parçalanmasını, biyobirikimi ve lotus etkisini gör.", "11. sınıf"],
 ] as const
-export const atlases = [...originals, ...topics].map(([slug, name, category]) => ({
-  slug,
-  name,
-  category: category ?? "Duyu ve sinir sistemi",
-  href: "/laboratuvar/" + slug,
+
+export const topics = [...biology, ...chemistry]
+
+export const disciplines = [
+  { slug: "kimya", name: "Kimya" },
+  { slug: "biyoloji", name: "Biyoloji" },
+] as const
+export type Discipline = (typeof disciplines)[number]["slug"]
+
+const originals = [
+  ["beyin", "İnsan beyni", "Duyu ve sinir sistemi", "İnsan beynini döndür, yakınlaştır ve yarım küreleri ayır."],
+  ["goz", "İnsan gözü", "Duyu ve sinir sistemi", "Gözün tabakalarını, göz bebeğinin ışığa tepkisini ve ışığın retinaya yolculuğunu incele."],
+  ["kulak", "İnsan kulağı", "Duyu ve sinir sistemi", "Kulak zarından salyangoza sesin yolunu izle. Kemikçikleri ve dengeyi incele."],
+  ["noron", "Nöron ve sinaps", "Duyu ve sinir sistemi", "İmpulsun aksonda ilerleyişini ve sinapsta iletinin diğer hücreye geçişini izle."],
+  ["omurilik", "Omurilik ve refleks yayı", "Duyu ve sinir sistemi", "Omuriliği enine kesitte incele. Reflekslerde impulsun izlediği yolları karşılaştır."],
+] as const
+
+type Row = readonly [string, string, string, string, string?]
+const tag = (discipline: Discipline, rows: readonly Row[]) =>
+  rows.map(([slug, name, category, description, grade]) => ({
+    slug,
+    name,
+    category,
+    description,
+    grade: grade ?? "",
+    discipline,
+    href: "/laboratuvar/" + slug,
+  }))
+const entries = [
+  ...tag("kimya", chemistry),
+  ...tag("biyoloji", [...originals, ...biology]),
+]
+// Numaralar her alanda I'den başlar.
+export const atlases = entries.map((entry) => ({
+  ...entry,
+  number: entries.filter((e) => e.discipline === entry.discipline).indexOf(entry) + 1,
 }))

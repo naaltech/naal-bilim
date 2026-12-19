@@ -56,7 +56,7 @@ function controls(models, views) {
         ctx.dialog(
           "İlgili modeller",
           items.map((e) => '<a class="spec-link" href="' + e.href + '">' + e.name + " →</a>").join("") +
-            '<a class="spec-link" href="/laboratuvar">Bütün modeller →</a>',
+            '<a class="spec-link" href="' + document.querySelector("#back").getAttribute("href") + '">Bütün modeller →</a>',
         )
       }
       play.onclick = () => {
