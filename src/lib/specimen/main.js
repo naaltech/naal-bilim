@@ -1,6 +1,6 @@
 import { atlas } from "@/lib/atlas/main"
 import { atlases } from "@/lib/topics"
-import { connections } from "./connections"
+import { connections, links } from "./connections"
 import { engraving } from "./ink"
 import { buildView } from "./geometry"
 import { frame, measure } from "./framing"
@@ -8,31 +8,6 @@ import { frame, measure } from "./framing"
 const section = document.querySelector("#sequence")
 const slug = section.dataset.slug
 const modules = import.meta.glob("../specimens/*.js")
-const links = {
-  deri: ["omurilik", "noron", "burun"],
-  burun: ["dil", "beyin", "deri"],
-  dil: ["burun", "sindirim", "deri"],
-  cevresel: ["omurilik", "otonom", "beyin"],
-  otonom: ["cevresel", "kalp", "goz"],
-  hayvanlar: ["noron", "cevresel", "beyin"],
-  iskelet: ["kemik", "eklem", "kol"],
-  kemik: ["kemik-dokusu", "iskelet", "kikirdak"],
-  "kemik-dokusu": ["kemik", "iskelet", "hucre"],
-  kikirdak: ["eklem", "kemik", "kulak"],
-  eklem: ["kikirdak", "omurilik", "iskelet"],
-  kas: ["kasilma", "kol", "kalp"],
-  kasilma: ["kas", "kol", "noron"],
-  kol: ["kasilma", "iskelet", "eklem"],
-  kalp: ["akciger", "kas", "otonom"],
-  akciger: ["kalp", "burun", "hucre"],
-  bobrek: ["kalp", "endokrin", "hucre"],
-  sindirim: ["dil", "endokrin", "kalp"],
-  endokrin: ["beyin", "bobrek", "sindirim"],
-  hucre: ["dna", "bolunme", "bitki"],
-  dna: ["hucre", "bolunme", "bitki"],
-  bolunme: ["dna", "hucre", "bitki"],
-  bitki: ["hucre", "dna", "bolunme"],
-}
 function controls(models, views) {
   const play = section.querySelector("button"),
     range = section.querySelector("input"),
