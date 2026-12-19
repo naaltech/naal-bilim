@@ -344,8 +344,8 @@ const chemistry = [
 export const topics = [...biology, ...chemistry]
 
 export const disciplines = [
-  { slug: "kimya", name: "Kimya" },
   { slug: "biyoloji", name: "Biyoloji" },
+  { slug: "kimya", name: "Kimya" },
 ] as const
 export type Discipline = (typeof disciplines)[number]["slug"]
 
