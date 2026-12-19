@@ -1,3 +1,4 @@
+import { marble as closeup } from "./lab/bench.js"
 import { crate, glass, liquid, flame, thermometer, chart, arrow, dashed, palette, seeded, bounce, mix, ease, span, clamp, exp, sqrt, sin, cos, tau, loop, num, int, show, place } from "./lab/kit.js"
 import { energy } from "./lab/energy.js"
 const { rust, blue, gold, ink, steel, green, red, plum, sky, white, aqua, cream, jade } = palette
@@ -102,6 +103,7 @@ function surface(c) {
 export default {
   sources: ["Kimya 11 · MEB ders kitabı · 1. tema, 1.2.3–1.2.4. Tepkime Hızına Etki Eden Faktörler ve Hız Denklemi, s. 70–99"],
   parts: [
+    ...closeup.parts,
     [1, "Soğuk kap", "25 °C", "Sıcaklık", "Tanecikler yavaş hareket eder, az sayıda etkin çarpışma olur.", "Sıcaklık artınca hız sabiti (k) büyür."],
     [2, "A tanecikleri", "Tepken", "Sıcaklık", "B ile etkin çarpışma yapınca AB oluşur.", "A + B → AB"],
     [3, "B tanecikleri", "Tepken", "Sıcaklık", "Kutuda gelişigüzel hareket eder.", "Hız = k[A][B]"],
@@ -121,6 +123,7 @@ export default {
     [17, "CO₂ kabarcıkları", "Gaz çıkışı", "Yüzey alanı", "Kabarcık sayısı tepkime hızını gösterir.", "Toz hâlindeki ilaçlar daha hızlı etki eder."],
   ],
   views: [
+    closeup.view,
     {
       name: "Sıcaklık",
       hash: "sicaklik",

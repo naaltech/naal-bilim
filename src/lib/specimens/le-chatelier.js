@@ -1,3 +1,4 @@
+import { compression as closeup } from "./lab/gases.js"
 import { chart, glass, liquid, cylinder, thermometer, flame, crate, compound, tint, palette, seeded, bounce, mix, ease, span, clamp, exp, sin, cos, tau, PI, loop, num, int, show, place } from "./lab/kit.js"
 const { rust, blue, gold, ink, steel, green, red, plum, sky, white, brown, cream, aqua } = palette
 
@@ -80,6 +81,7 @@ function pressure(c) {
 export default {
   sources: ["Kimya 11 · MEB ders kitabı · 2. tema, 2.1.5. Dengeye Etki Eden Faktörler (Le Chatelier İlkesi), s. 157–178"],
   parts: [
+    ...closeup.parts,
     [1, "Derişim–zaman grafiği", "Dengeye H₂ eklenmesi", "Derişim", "Eklenen maddenin derişimi bir anda artar.", "Dengeye dışarıdan etki edilirse sistem bu etkiyi azaltacak yöne kayar."],
     [2, "[H₂]", "Eklenen madde", "Derişim", "Eklenen H₂'nin bir kısmı harcanır.", "Denge ürünler yönüne kayar."],
     [3, "[N₂]", "Tepken", "Derişim", "H₂ ile birlikte harcandığı için azalır.", "N₂(g) + 3 H₂(g) ⇌ 2 NH₃(g)"],
@@ -96,6 +98,7 @@ export default {
     [14, "N₂O₄ molekülleri", "Renksiz", "Basınç", "Yeni dengede sayıları artar.", "Kc değişmez; yalnızca denge konumu değişir."],
   ],
   views: [
+    closeup.view,
     {
       name: "Derişim",
       hash: "derisim",

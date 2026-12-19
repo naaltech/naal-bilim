@@ -1,5 +1,7 @@
-import { place, palette, num, span, ease, clamp, mix, sin, cos, PI, tau, loop, seeded, show, line, exp } from "./lab/kit.js"
-const { rust, blue, gold, ink, steel, jade, plum, cream, red, sky, white, iris, aqua } = palette
+import { finish } from "./lab/materials.js"
+import { carbon as closeup } from "./lab/structure.js"
+import { place, palette, span, ease, clamp, mix, sin, cos, PI, tau, loop, seeded, show, line } from "./lab/kit.js"
+const { rust, gold, ink, steel, red, sky } = palette
 
 // Dalton: içi dolu, bölünemez küreler. Aynı elementin atomları özdeştir.
 function dalton(c) {
@@ -7,8 +9,8 @@ function dalton(c) {
   loop(5, (u, i) => c.ball(2, [-20 + 10 * i, -8, 0], 5.4, rust))
   // İki farklı atom sabit oranda birleşerek bileşik oluşturur.
   const pair = place(c, [0, -26, 0])
-  c.ball(3, [-3.4, 0, 0], 4, ink, null, pair)
-  c.ball(3, [4, 0, 0], 5.4, rust, null, pair)
+  for (const x of [-7.3, 7.3]) c.ball(3, [x, -5.7, 0], 4, ink, null, pair)
+  c.ball(3, [0, 0, 0], 5.4, rust, null, pair)
   c.animate((t) => {
     pair.position.x = mix(-24, 0, ease(span(t, 0, 0.6)))
     pair.rotation.z = tau * t * 0.25
@@ -16,16 +18,17 @@ function dalton(c) {
 }
 // Thomson: pozitif yüklü küre içine gömülü elektronlar (üzümlü kek).
 function thomson(c) {
-  const body = c.ball(4, [0, 0, -4], 22, rust)
-  body.scale.z = 4
+  finish(c.ball(4, [0, 0, 0], 22, rust), "orbital", 0.35)
   const rand = seeded(11)
   const items = loop(14, () => {
     const a = rand() * tau,
       r = 4 + rand() * 15
-    return { a, r, m: c.ball(5, [0, 0, 0], 2.2, sky) }
+    return { a, r, z: (rand() - 0.5) * Math.sqrt(400 - r * r) * 1.6, m: c.ball(5, [0, 0, 0], 2.2, sky) }
   })
   c.animate((t) => {
-    items.forEach(({ a, r, m }, i) => m.position.set(r * cos(a) + 0.8 * sin(tau * 3 * t + i), r * sin(a) + 0.8 * cos(tau * 3 * t + i), 2))
+    items.forEach(({ a, r, z, m }, i) =>
+      m.position.set(r * cos(a) + 0.8 * sin(tau * 3 * t + i), r * sin(a) + 0.8 * cos(tau * 3 * t + i), z),
+    )
   })
 }
 // Rutherford: alfa tanecikleri altın levhaya gönderilir; çoğu sapmadan geçer.
@@ -58,8 +61,14 @@ function bohr(c) {
   radii.forEach((r) => c.ring(11, [0, 0, 0], r, 0.28, steel))
   const e = c.ball(12, [0, 0, 0], 1.6, sky)
   const photon = place(c, [0, 0, 0])
-  c.tube(13, line(80, (u) => [-10 + 20 * u, 3 * sin(u * 24), 0]), 0.4, gold, photon)
-  c.ball(13, [10, 0, 0], 1, gold, null, photon)
+  c.tube(
+    13,
+    line(80, (u) => [-10 + 20 * u, 3 * sin(u * 24), 0]),
+    0.4,
+    red,
+    photon,
+  )
+  c.ball(13, [10, 0, 0], 1, red, null, photon)
   c.animate((t) => {
     // 0–0,4: 3. düzeyde döner; 0,4–0,55: 2. düzeye iner; sonra 2. düzeyde döner ve foton uzaklaşır.
     const r = t < 0.4 ? radii[2] : t < 0.55 ? mix(radii[2], radii[1], ease(span(t, 0.4, 0.55))) : radii[1]
@@ -74,6 +83,7 @@ function bohr(c) {
 export default {
   sources: ["Kimya 9 · MEB ders kitabı · 1. tema, 1.2.1. Atom Teorileri ve Atomun Yapısı, s. 46–53"],
   parts: [
+    ...closeup.parts,
     [1, "Hidrojen atomları", "Dalton", "Dalton", "Aynı elementin bütün atomları özdeştir.", "Dalton atomu içi dolu, bölünemez bir küre olarak düşündü (1803)."],
     [2, "Oksijen atomları", "Dalton", "Dalton", "Farklı elementlerin atomlarının kütlesi ve boyutu farklıdır.", "Atomlar yoktan var edilemez, var olan atom yok edilemez."],
     [3, "Bileşik", "Sabit oran", "Dalton", "Farklı atomlar belirli oranlarda birleşerek bileşik oluşturur.", "Su molekülünde hidrojen ve oksijen her zaman aynı oranda bulunur."],
@@ -89,6 +99,7 @@ export default {
     [13, "Foton", "Işık", "Bohr", "Yayılan ışığın enerjisi iki düzey arasındaki enerji farkına eşittir.", "Hidrojenin n = 3 → 2 geçişi kırmızı ışıktır (656 nm)."],
   ],
   views: [
+    closeup.view,
     {
       name: "Dalton",
       hash: "dalton",
@@ -120,7 +131,10 @@ export default {
       eye: [0.2, 0.5, 1],
       samples: [0.9],
       draw: rutherford,
-      caption: (t) => (t < 0.5 ? "Alfa tanecikleri levhaya ilerliyor." : "Taneciklerin çoğu sapmadan geçti, çok azı geri döndü: atomun merkezinde küçük ve yoğun bir çekirdek var."),
+      caption: (t) =>
+        t < 0.5
+          ? "Alfa tanecikleri levhaya ilerliyor."
+          : "Taneciklerin çoğu sapmadan geçti, çok azı geri döndü: atomun merkezinde küçük ve yoğun bir çekirdek var.",
     },
     {
       name: "Bohr",
@@ -131,7 +145,12 @@ export default {
       eye: [0, 0, 1],
       samples: [0.8],
       draw: bohr,
-      caption: (t) => (t < 0.4 ? "Elektron n = 3 düzeyinde." : t < 0.55 ? "Elektron n = 3'ten n = 2'ye iniyor." : "Elektron n = 2 düzeyinde; aradaki enerji ışık olarak yayıldı."),
+      caption: (t) =>
+        t < 0.4
+          ? "Elektron n = 3 düzeyinde."
+          : t < 0.55
+            ? "Elektron n = 3'ten n = 2'ye iniyor."
+            : "Elektron n = 2 düzeyinde; aradaki enerji ışık olarak yayıldı.",
     },
   ],
 }

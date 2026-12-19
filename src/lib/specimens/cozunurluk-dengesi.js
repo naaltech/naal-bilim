@@ -1,3 +1,4 @@
+import { interfaceStudy as closeup } from "./lab/bench.js"
 import { glass, liquid, chart, palette, seeded, bounce, mix, ease, span, clamp, sin, cos, tau, loop, num, sci, show, place } from "./lab/kit.js"
 const { rust, blue, gold, ink, steel, green, red, plum, sky, white, aqua, cream, iris } = palette
 
@@ -62,6 +63,7 @@ function common(c) {
 export default {
   sources: ["Kimya 11 · MEB ders kitabı · 2. tema, 2.3. Sulu Çözelti Dengeleri: Çözünürlük Çarpımı ve Ortak İyon Etkisi, s. 246–261"],
   parts: [
+    ...closeup.parts,
     [1, "Gümüş klorür katısı", "AgCl(k)", "Doygun çözelti", "Suda çok az çözünen bir tuzdur.", "Katı maddenin derişimi denge bağıntısına yazılmaz."],
     [2, "Gümüş iyonları", "Ag⁺(suda)", "Doygun çözelti", "Katıdan ayrılan ve katıya geri dönen iyonlar.", "Ksp = [Ag⁺][Cl⁻] = 1,8 × 10⁻¹⁰"],
     [3, "Klorür iyonları", "Cl⁻(suda)", "Doygun çözelti", "Çözünme ve çökelme hızları eşittir.", "Çözünürlük s = √Ksp = 1,34 × 10⁻⁵ M"],
@@ -71,6 +73,7 @@ export default {
     [7, "Bağıl çözünürlük", "s / s₀", "Ortak iyon etkisi", "Saf sudaki çözünürlüğe oranıdır.", "Ortak iyon içeren çözeltide tuz daha az çözünür."],
   ],
   views: [
+    closeup.view,
     {
       name: "Doygun çözelti",
       hash: "doygun",

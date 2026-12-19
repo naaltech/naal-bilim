@@ -1,5 +1,6 @@
-import { glass, liquid, cylinder, chart, dashed, tint, place, palette, seeded, mix, ease, span, clamp, sin, tau, loop, num, show, log10 } from "./lab/kit.js"
-const { rust, blue, gold, ink, steel, green, red, plum, sky, white, aqua, cream, pink } = palette
+import { lathe, stamp, finish } from "./lab/materials.js"
+import { glass, liquid, cylinder, chart, dashed, tint, place, palette, clamp, tau, loop, num, show, log10 } from "./lab/kit.js"
+const { rust, blue, gold, ink, steel, plum, sky, white } = palette
 
 // 25 mL 0,1 M asit, 0,1 M NaOH ile titre edilir. V: eklenen baz (0–50 mL).
 const V = (t) => 50 * t
@@ -10,37 +11,140 @@ function strongPH(v) {
 }
 const Ka = 1.8e-5
 function weakPH(v) {
-  if (v < 1e-6) return 0.5 * (-log10(Ka) - log10(0.1))
-  if (v < 25) return -log10(Ka) + log10(v / (25 - v))
-  if (Math.abs(v - 25) < 1e-9) {
-    const C = 2.5 / 50
-    return 14 + log10(Math.sqrt((1e-14 / Ka) * C))
+  // İlk damlalarda tampon yaklaşımı geçerli değil. Elektriksel nötrlük
+  // koşulunu bütün eğri boyunca çözerek pH değerini sürekli tut.
+  const total = 25 + v
+  const sodium = (0.1 * v) / total
+  const acetate = 2.5 / total
+  let lo = 0,
+    hi = 14
+  for (let i = 0; i < 36; i++) {
+    const ph = (lo + hi) / 2
+    const h = 10 ** -ph
+    if (h + sodium > 1e-14 / h + (acetate * Ka) / (Ka + h)) lo = ph
+    else hi = ph
   }
-  return 14 + log10((0.1 * v - 2.5) / (25 + v))
+  return (lo + hi) / 2
 }
 // Fenolftalein pH 8,2–10 arasında renksizden pembeye döner.
 const pinkness = (p) => clamp((p - 8.2) / 1.8)
 function rig(c, ph, color, curveId) {
   // Büret
-  c.box(0, [-44, -30, 0], [20, 1.4, 14], ink)
+  c.box(0, [-39, -29.3, 0], [34, 2, 25], ink)
+  c.box(0, [-34, -28.2, 0], [22, 0.32, 22], white)
+  for (const y of [10, 26]) {
+    finish(cylinder(c, 1, [-50, y - 1, 0], 1.7, 2, ink), "alloy")
+    c.tube(
+      1,
+      [
+        [-50, y, 0],
+        [-36, y, 0],
+      ],
+      0.56,
+      steel,
+    )
+    c.ring(1, [-34, y, 0], 2.4, 0.55, ink, [Math.PI / 2, 0, 0])
+    c.tube(
+      1,
+      [
+        [-50, y, 0],
+        [-50, y, 3],
+      ],
+      0.45,
+      gold,
+    )
+    c.ball(1, [-50, y, 3], 0.92, ink)
+  }
   c.box(0, [-50, 4, 0], [1.4, 68, 1.4], steel)
-  c.box(0, [-44, 22, 0], [12, 1.2, 1.2], steel)
+
   const tube = place(c, [-34, 4, 0])
-  glass(c, 1, [0, 0, 0], 2.2, 36, blue, tube, 6, 0.16)
+  glass(c, 1, [0, 0, 0], 2.2, 36, blue, tube, 40, 0.16)
   const base = liquid(c, 2, [0, 0, 0], 2, 36, sky, tube)
   cylinder(c, 1, [0, -6, 0], 0.6, 6, steel, tube, 12)
-  c.box(1, [0, -1, 0], [4, 1, 1], gold, null, tube)
+  c.tube(
+    1,
+    [
+      [-3, -1, 0],
+      [3, -1, 0],
+    ],
+    0.77,
+    gold,
+    tube,
+  )
+  c.box(1, [3, -1, 0], [0.8, 3.7, 1.4], rust, null, tube)
+  lathe(
+    c,
+    1,
+    [
+      [0.2, -8],
+      [0.6, -6],
+      [0.6, -2],
+      [2.2, 0],
+    ],
+    blue,
+    tube,
+    "glass",
+    0.55,
+  )
+  for (let j = 0; j <= 5; j++) stamp(c, 1, String(j * 10), [0.65, 36 - (j + 0.5) * 6, 2.23], 1.48, tube)
   const drop = c.ball(2, [-34, -6, 0], 0.7, sky)
   // Erlen: tepeden geniş tabana koni
   const flask = place(c, [-34, -28, 0])
   c.ring(3, [0, 0, 0], 10, 0.5, blue, [Math.PI / 2, 0, 0], flask)
   c.ring(3, [0, 16, 0], 2.6, 0.4, blue, [Math.PI / 2, 0, 0], flask)
   c.ring(3, [0, 22, 0], 2.6, 0.4, blue, [Math.PI / 2, 0, 0], flask)
-  loop(10, (u) => {
+  loop(2, (u) => {
     const a = u * tau
-    c.tube(3, [[10 * Math.cos(a), 0, 10 * Math.sin(a)], [2.6 * Math.cos(a), 16, 2.6 * Math.sin(a)], [2.6 * Math.cos(a), 22, 2.6 * Math.sin(a)]], 0.3, blue, flask)
+    c.tube(
+      3,
+      [
+        [10 * Math.cos(a), 0, 10 * Math.sin(a)],
+        [2.6 * Math.cos(a), 16, 2.6 * Math.sin(a)],
+        [2.6 * Math.cos(a), 22, 2.6 * Math.sin(a)],
+      ],
+      0.3,
+      blue,
+      flask,
+    )
   })
-  const sol = cylinder(c, 4, [0, 0.3, 0], 9.6, 9, white, flask, 40, 5.4)
+  lathe(
+    c,
+    3,
+    [
+      [0, 0],
+      [10, 0],
+      [9.9, 0.6],
+      [2.6, 16],
+      [2.6, 22],
+    ],
+    sky,
+    flask,
+  )
+  for (let i = 1; i < 7; i++) {
+    const y = i * 2,
+      r = 10 - 0.45 * y
+    c.tube(
+      3,
+      [
+        [-r * 0.6, y, r * 0.82],
+        [-r * 0.38, y, r * 0.95],
+      ],
+      0.1,
+      ink,
+      flask,
+    )
+  }
+  const sol = finish(cylinder(c, 4, [0, 0.3, 0], 9.5, 1, sky, flask, 64, 9.5), "solution", 0.55)
+  const rim = c.ring(4, [0, 0, 0], 1, 0.025, blue, [Math.PI / 2, 0, 0], flask)
+  const coords = sol.geometry.attributes.position
+  sol.geometry.setAttribute("rest", coords.clone())
+  const original = sol.geometry.attributes.rest
+  stamp(c, 5, "pH", [-12, 23, 0], 3.5)
+  stamp(c, 5, "NaOH (mL)", [28, -33, 0], 3.2)
+  for (let i = 0; i <= 2; i++) {
+    stamp(c, 5, String(i * 25), [-8 + 27 * i, -29, 0], 2.6)
+    if (i) stamp(c, 5, String(7 * i), [-11, -26 + i * 25, 0], 2.6)
+  }
   const g = chart(c, 5, [-8, -26, 0], 54, 50)
   g.plot(curveId, (u) => ph(50 * u) / 14, color, 0.5, 200)
   dashed(c, 0, g.at(0, 0.5), g.at(1, 0.5), ink, 0.2)
@@ -48,10 +152,24 @@ function rig(c, ph, color, curveId) {
   return (t) => {
     const v = V(t),
       p = ph(v)
-    base.level(36 * (1 - v / 55))
-    drop.position.y = -6 - ((t * 40) % 1) * 9
+    base.level(33 - v * 0.6)
+    // Kesik koninin hacmi arttıkça yüzey daralır.
+    const radius = Math.cbrt(9.5 ** 3 - ((9.5 ** 3 - 4.1 ** 3) * (25 + v)) / 75)
+    const height = (9.5 - radius) / 0.46
+    sol.scale.y = height
+    for (let i = 0; i < coords.count; i++)
+      if (original.getY(i) > 0.5) {
+        coords.setX(i, (original.getX(i) * radius) / 9.5)
+        coords.setZ(i, (original.getZ(i) * radius) / 9.5)
+      }
+    coords.needsUpdate = true
+    sol.geometry.computeVertexNormals()
+    sol.geometry.boundsTree?.refit()
+    rim.position.y = height + 0.3
+    rim.scale.setScalar(radius)
+    drop.position.y = -4 - ((t * 40) % 1) * (23.7 - height)
     show(drop, t > 0.01 && t < 0.99, 0.7)
-    tint(sol, 0xf4f1ea, 0xe0528f, pinkness(p))
+    tint(sol, 0xd9f1f6, 0xe0528f, pinkness(p))
     dot.move(t, p / 14)
   }
 }
@@ -80,10 +198,11 @@ export default {
       labels: [1, 3, 4, 5, 6],
       hint: "25 mL 0,1 M HCl'ye baz ekle.",
       motion: "Eklenen baz",
-      eye: [0, 0, 1],
+      eye: [0.09, 0.19, 1],
       samples: [0.5],
       draw: strong,
-      caption: (t) => num(V(t), 1) + " mL NaOH · pH = " + num(strongPH(V(t)), 2) + (Math.abs(V(t) - 25) < 0.6 ? " · eşdeğerlik noktası" : ""),
+      caption: (t) =>
+        num(V(t), 1) + " mL NaOH · pH = " + num(strongPH(V(t)), 2) + (Math.abs(V(t) - 25) < 1e-6 ? " · eşdeğerlik noktası" : ""),
     },
     {
       name: "Zayıf asit",
@@ -91,10 +210,14 @@ export default {
       labels: [1, 2, 3, 7, 8],
       hint: "25 mL 0,1 M CH₃COOH'ye baz ekle.",
       motion: "Eklenen baz",
-      eye: [0, 0, 1],
+      eye: [0.09, 0.19, 1],
       samples: [0.5],
       draw: weak,
-      caption: (t) => num(V(t), 1) + " mL NaOH · pH = " + num(weakPH(V(t)), 2) + (Math.abs(V(t) - 12.5) < 0.6 ? " · pH = pKa = 4,74" : Math.abs(V(t) - 25) < 0.6 ? " · eşdeğerlik noktası pH 8,72" : ""),
+      caption: (t) =>
+        num(V(t), 1) +
+        " mL NaOH · pH = " +
+        num(weakPH(V(t)), 2) +
+        (Math.abs(V(t) - 12.5) < 1e-6 ? " · pH = pKa = 4,74" : Math.abs(V(t) - 25) < 1e-6 ? " · eşdeğerlik noktası pH 8,72" : ""),
     },
   ],
 }

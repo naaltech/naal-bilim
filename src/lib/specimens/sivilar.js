@@ -1,3 +1,4 @@
+import { capillary as closeup } from "./lab/bench.js"
 import { glass, liquid, block, crate, cylinder, flame, thermometer, chart, place, palette, seeded, bounce, ease, span, mix, clamp, sin, cos, exp, tau, loop, num, int, show } from "./lab/kit.js"
 const { rust, blue, gold, ink, steel, aqua, sky, cream, brown, white, lime } = palette
 
@@ -85,6 +86,7 @@ function capillary(c) {
 export default {
   sources: ["Kimya 9 · MEB ders kitabı · 2. tema, 2.2.3. Sıvılar ve Özellikleri, s. 166–211"],
   parts: [
+    ...closeup.parts,
     [1, "Sıvı", "Su", "Buhar basıncı", "Yüzeydeki yeterli enerjili moleküller sıvıdan ayrılır.", "Buharlaşma her sıcaklıkta olur."],
     [2, "Buhar molekülleri", "Gaz hâli", "Buhar basıncı", "Kapalı kapta birikir; bir kısmı yeniden sıvıya döner.", "Buharlaşma ve yoğuşma hızları eşitlenince denge kurulur."],
     [3, "Manometre", "Basınç ölçer", "Buhar basıncı", "Kollar arasındaki sıvı farkı buhar basıncını gösterir.", "Suyun 25 °C'deki denge buhar basıncı 23,8 mmHg'dir."],
@@ -102,6 +104,7 @@ export default {
     [15, "Kılcal boru", "İnce cam boru", "Kılcallık", "Boru inceldikçe yükselme ya da alçalma artar.", "Yüzey gerilimi de moleküller arası etkileşimden kaynaklanır."],
   ],
   views: [
+    closeup.view,
     {
       name: "Buhar basıncı",
       hash: "buhar",

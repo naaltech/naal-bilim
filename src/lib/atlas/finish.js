@@ -50,7 +50,38 @@ vec3 surfaceColor(vec3 color, int kind, vec3 point, vec3 axis, vec3 along, vec3 
   vec3 pigment=vec3(.94,1.,1.14);
   vec3 accent=vec3(0.);
   vec3 fiber=along+vec3(0.,wash.x+.21*fleck.x,wash.y+.18*fleck.y);
-  if(kind==BONE){
+  // Kimya atlası. Tarama nesnenin yerel koordinatlarını, ışık ise kamerayı izler.
+  if(kind==ATOMIC || kind==ORBITAL){
+    bool cloud=kind==ORBITAL;
+    float speck=paint(q*(cloud?2.3:3.6)).b;
+    float bloom=pow(max(0.,dot(N,normalize(vec3(.61,-.49,.42)))),4.);
+    detail=.084*fleck.y+.073*dust.y*fine+.074*wash.x;
+    detail-=(cloud?.23:.086)*(1.-smoothstep(.05,.29,speck))*fine;
+    accent=vec3(.12,.16,.2)*bloom+vec3(.12,.13,.16)*pow(edge,2.);
+    gloss=cloud?.26:.58; hardness=cloud?13.:32.; tooth=cloud?1.12:.86;
+  }else if(kind==ALLOY){
+    float mill=strands(fiber,4.2);
+    float band=.5+.5*sin(11.*N.x+4.*N.y+wash.y*.4);
+    detail=.14*mill*(.22+.78*fine)+.052*fleck.y+.13*(band-.5);
+    accent=vec3(.18,.17,.13)*pow(band,7.)+vec3(.05,.086,.13)*edge;
+    gloss=.63; hardness=57.; tooth=.55;
+  }else if(kind==CRYSTAL){
+    vec4 grain=paint(q*.91);
+    float split=1.-smoothstep(.0,.11,grain.a);
+    detail=.14*grain.r-.07+.066*fleck.x+.08*dust.y*fine;
+    accent=vec3(.12,.13,.17)*(edge+split*.64);
+    gloss=.58; hardness=49.; tooth=.74;
+  }else if(kind==ENAMEL){
+    detail=.072*fleck.y+.09*wash.x+.06*dust.y*fine;
+    accent=vec3(.05,.07,.09)*edge;
+    gloss=.42; hardness=37.; tooth=.78;
+  }else if(kind==GLASS || kind==SOLUTION){
+    float streak=pow(max(0.,1.-abs(N.x+.63)*5.),3.);
+    vec2 ripple=paint(point*vec3(.28,2.4,.4)+.13*vec3(fleck,dust.x)).rg-.5;
+    detail=kind==GLASS?.028*fleck.y:.13*ripple.x+.2*smoothstep(.23,.48,ripple.y)+.075*wash.y;
+    accent=vec3(.28,.33,.35)*(streak+.53*pow(edge,2.));
+    gloss=.77; hardness=51.; tooth=kind==GLASS?.17:.62;
+  }else if(kind==BONE){
     // Peteksi sünger doku modelin kesitinde bulunur. Dış kabukta seyrek küçük gözenekler kalır.
     float pore=paint(q*3.6).b;
     detail=.082*strands(fiber,1.8)+.075*fleck.x;

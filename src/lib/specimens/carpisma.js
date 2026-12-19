@@ -1,3 +1,4 @@
+import { collision as closeup } from "./lab/gases.js"
 import { compound, atom, arrow, chart, dashed, palette, seeded, mix, ease, span, clamp, exp, sqrt, PI, sin, cos, tau, loop, num, int, show, place } from "./lab/kit.js"
 import { rearrange, place as at } from "./lab/react.js"
 import { energy } from "./lab/energy.js"
@@ -104,6 +105,7 @@ function complex(c) {
 export default {
   sources: ["Kimya 11 · MEB ders kitabı · 1. tema, 1.2.1. Çarpışma Teorisi, s. 48–59"],
   parts: [
+    ...closeup.parts,
     [1, "Azot monoksit", "NO", "Çarpışma yönelimi", "N ucuyla ozona çarptığında tepkime gerçekleşir.", "NO + O₃ → NO₂ + O₂"],
     [2, "Ozon", "O₃", "Çarpışma yönelimi", "Uç oksijen atomunu NO'ya aktarır.", "Tepkime hava kirliliğinde ozonun azalmasında rol oynar."],
     [3, "Yeni bağ", "N–O", "Çarpışma yönelimi", "Uygun yönelimli çarpışmada eski bağ kopar, yeni bağ oluşur.", "Etkin çarpışma: ürün oluşturan çarpışma."],
@@ -122,6 +124,7 @@ export default {
     [16, "Aktifleşmiş kompleks", "A···B···C", "Aktifleşmiş kompleks", "Eski bağ yarı kopmuş, yeni bağ yarı oluşmuştur.", "En yüksek enerjili, kararsız ara yapıdır."],
   ],
   views: [
+    closeup.view,
     {
       name: "Çarpışma yönelimi",
       hash: "yonelim",

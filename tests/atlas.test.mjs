@@ -168,3 +168,45 @@ for (const [slug, name] of topics) {
     assert.deepEqual(seen, ids)
   })
 }
+
+test("Kimya modellerinde çubuğu geri almak aynı konumları, renkleri ve sıvı seviyelerini verir", () => {
+  for (const { slug, discipline } of atlases) {
+    if (discipline !== "kimya") continue
+    const { views } = files.get(slug)
+    const scene = new Scene()
+    const { objects, advance } = buildView(views[0], 0, scene, new MeshBasicMaterial(), slug)
+    const snapshot = (time) => {
+      advance(time)
+      scene.updateMatrixWorld(true)
+      return objects.map((m) => [
+        ...m.matrixWorld.elements,
+        ...m.userData.pigment.toArray(),
+        m.geometry.attributes.position.getX(0),
+      ])
+    }
+    assert.ok(objects.some((m) => m.userData.surface !== 0), slug)
+    for (const { material, userData } of objects) {
+      if (userData.alpha === undefined) continue
+      assert.ok(userData.alpha > 0 && userData.alpha < 1, slug)
+      assert.ok(material.transparent && !material.depthWrite, slug)
+    }
+    const middle = snapshot(0.43)
+    snapshot(1)
+    snapshot(0)
+    assert.deepEqual(snapshot(0.43), middle, slug)
+  }
+})
+
+test("Titrasyonda ilk damladan itibaren pH artar ve eşdeğerlik 25 mL’de gerçekleşir", () => {
+  for (const view of files.get("titrasyon").views) {
+    let last = 0
+    for (let i = 0; i <= 1000; i++) {
+      const caption = view.caption(i / 1000)
+      const ph = Number(caption.match(/pH = (\d+,\d+)/)[1].replace(",", "."))
+      assert.ok(ph >= last && ph <= 14, caption)
+      assert.equal(caption.includes("eşdeğerlik noktası"), i === 500)
+      if (i === 500) assert.equal(ph, view.hash === "kuvvetli" ? 7 : 8.72)
+      last = ph
+    }
+  }
+})

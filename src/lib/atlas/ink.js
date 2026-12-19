@@ -44,6 +44,8 @@ export function inkPass(renderer, u, material, isolated = null, ready = Promise.
         gl_FragColor=vec4(0.);
         return;
       }
+      // Saydam katmanlar ara tamponda alfa ile çarpılarak birikir.
+      c.rgb/=c.a;
       vec2 a=vec2(pixel.x,0.),b=vec2(0.,pixel.y);
       float hi=max(max(texture2D(z,v+a).x,texture2D(z,v-a).x),max(texture2D(z,v+b).x,texture2D(z,v-b).x));
       float edge=smoothstep(.00145,.008,hi-d);

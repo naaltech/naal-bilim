@@ -149,6 +149,10 @@ function init({ parts: entries, views, sources }) {
     },
     visible: (m, mode, focus, solo) => m.userData.mode === mode && (!solo || m.userData.id === focus),
     sampleTarget: (m, id) => (m.userData.id === id ? m.userData.aim : null),
+    // Camın arkasındaki katı parçaları seçilebilir tut. Boş alanda kabın kendisini seç.
+    intersection(hits, label) {
+      return hits.find(({ object: { userData } }) => !userData.alpha || userData.id === label) ?? hits[0]
+    },
     regionAt: (pick) => pick.object.userData.id,
     isLandmark: () => false,
     matches: (id, target) => id === target,

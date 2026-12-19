@@ -1,3 +1,4 @@
+import { polymer as closeup } from "./lab/environment.js"
 import { cylinder, cone, surface, place, palette, seeded, mix, ease, span, clamp, sin, cos, tau, PI, loop, num, show } from "./lab/kit.js"
 const { rust, blue, gold, ink, steel, green, red, plum, sky, white, aqua, cream, jade, brown, lime } = palette
 
@@ -92,15 +93,16 @@ function lotus(c) {
 export default {
   sources: ["Kimya 11 · MEB ders kitabı · 3. tema, 3.1.2–3.1.3. Nanoteknoloji Ürünleri, Mikroplastikler ve Nanoplastikler, s. 296–311"],
   parts: [
-    [1, "Plastik şişe", "Makroplastik", "Parçalanma", "Denize ulaşan plastik atık yüzyıllarca yok olmaz.", "Plastikler biyolojik olarak parçalanmaz, yalnızca küçülür."],
+    ...closeup.parts,
+    [1, "Plastik şişe", "Makroplastik", "Parçalanma", "Denize ulaşan plastik atık yüzyıllarca yok olmaz.", "Pek çok plastik doğada çok yavaş bozunur. Küçük parçalara ayrıldığında da ortamda kalabilir."],
     [2, "Plastik parçalar", "Santimetre boyutu", "Parçalanma", "Güneşin morötesi ışınları ve dalgalar plastiği kırılganlaştırır.", "Fotobozunma"],
     [3, "Mikroplastikler", "< 5 mm", "Parçalanma", "Gözle zor görülen plastik tanecikler.", "Kozmetik ürünlerdeki mikro boncuklar ve sentetik lifler de kaynaktır."],
     [4, "Nanoplastikler", "< 100 nm", "Parçalanma", "Hücre zarından geçebilecek kadar küçüktür.", "Su arıtma tesislerinde tutulmaları çok zordur."],
     [5, "Deniz", "Okyanus", "Parçalanma", "Plastik atıkların büyük kısmı denizlerde birikir.", "Atıkları azaltmak, yeniden kullanmak ve geri dönüştürmek gerekir."],
     [6, "Planktonlar", "Besin zincirinin başı", "Biyobirikim", "Mikroplastikleri besin sanarak yutar.", "Mikroplastikler zararlı kimyasalları yüzeylerinde toplar."],
-    [7, "Küçük balık", "Birincil tüketici", "Biyobirikim", "Çok sayıda plankton yer.", "Her basamakta biriken miktar artar."],
+    [7, "Küçük balık", "Birincil tüketici", "Biyobirikim", "Çok sayıda plankton yer.", "Alınan ve atılan miktarlar, birikimi birlikte belirler."],
     [8, "Büyük balık", "Üst tüketici", "Biyobirikim", "Çok sayıda küçük balık yer; en çok mikroplastik onda birikir.", "İnsan da besin zincirinin ucundadır."],
-    [9, "Mikroplastik tanecikleri", "Birikim", "Biyobirikim", "Sindirilemez ve vücuttan atılamaz.", "Biyobirikim: zincirde yukarı çıktıkça derişimin artması."],
+    [9, "Mikroplastik tanecikleri", "Birikim", "Biyobirikim", "Bazı parçalar vücuttan atılırken bazıları dokularda kalabilir.", "Biyobirikim, bir maddenin zamanla bir canlıda birikmesidir."],
     [10, "Nano yapılı yüzey", "Lotus yaprağı", "Lotus etkisi", "Yüzeydeki nano çıkıntılar suyun tutunmasını engeller.", "Süper hidrofobik yüzey"],
     [11, "Düz yüzey", "Sıradan yüzey", "Lotus etkisi", "Su damlası yayılır ve kiri bırakmaz.", "Temas açısı küçüktür."],
     [12, "Nano çıkıntılar", "Yüzey dokusu", "Lotus etkisi", "Damla yalnızca uçlara değer; altında hava kalır.", "Kendi kendini temizleyen camlar ve kumaşlar bu ilkeyle üretilir."],
@@ -109,6 +111,7 @@ export default {
     [15, "Kir tanecikleri", "Toz", "Lotus etkisi", "Nano yüzeyde damlayla birlikte uzaklaşır.", "Gümüş nanoparçacıklar da kumaşlarda mikrop öldürücü olarak kullanılır."],
   ],
   views: [
+    closeup.view,
     {
       name: "Parçalanma",
       hash: "parcalanma",

@@ -1,5 +1,6 @@
-import { gas, glass, crate, cylinder, disc, flame, meter, chart, place, palette, num, int, mix, clamp, PI, show } from "./lab/kit.js"
-const { rust, blue, gold, ink, steel, sky, red, cream } = palette
+import { finish, stamp } from "./lab/materials.js"
+import { gas, glass, crate, cylinder, disc, flame, meter, chart, place, palette, num, int, mix, PI, show } from "./lab/kit.js"
+const { rust, blue, gold, ink, steel, sky, red } = palette
 
 const base = -20
 // Pistonlu silindir: gaz bölgesi tabandan h yüksekliğe kadar.
@@ -8,7 +9,16 @@ function cylinderRig(c, x, h0) {
   c.box(0, [x, base - 1, 0], [28, 2, 28], ink)
   const piston = place(c, [x, base + h0, 0])
   disc(c, 1, [0, 0.9, 0], 11.6, steel, [0, 0, 0], piston, 1.8)
-  c.tube(1, [[0, 1.8, 0], [0, 30, 0]], 0.9, steel, piston)
+  finish(cylinder(c, 1, [0, 1.8, 0], 1.35, 30, steel, piston), "alloy")
+  for (const y of [0.3, 1.6]) c.ring(1, [0, y, 0], 11.5, 0.34, ink, [PI / 2, 0, 0], piston)
+  finish(cylinder(c, 1, [0, 30, 0], 7, 1.5, rust, piston), "alloy")
+  for (const s of [-1, 1]) {
+    for (const z of [-10, 10]) {
+      finish(cylinder(c, 0, [x + s * 10, base, z], 0.58, 45, steel), "alloy")
+      cylinder(c, 0, [x + s * 10, base + 44, z], 1.1, 1.1, gold, null, 6)
+    }
+  }
+  for (let i = 0; i < 5; i++) stamp(c, 1, String(10 * i), [x - 3, base + i * 10, 12.1], 2)
   const g = place(c, [x, base + h0 / 2, 0])
   const particles = gas(c, 2, 24, [7.5, h0 / 2 - 1.2, 6], 1.2, sky, (t) => 220 * t, g, 9)
   return {
@@ -24,9 +34,18 @@ const V = (t) => mix(40, 40 / 3, t)
 function boyle(c) {
   const rig = cylinderRig(c, -22, 40)
   const gauge = meter(c, 3, [-44, base + 14, 0])
-  c.tube(3, [[-44, base + 8, 0], [-44, base + 3, 0], [-34, base + 3, 0]], 0.5, steel)
+  c.tube(
+    3,
+    [
+      [-44, base + 8, 0],
+      [-44, base + 3, 0],
+      [-34, base + 3, 0],
+    ],
+    0.5,
+    steel,
+  )
   const g = chart(c, 4, [8, -20, 0], 40, 40)
-  g.plot(4, (u) => (1 / 3) / u, rust, 0.45, 80, 1 / 3, 1)
+  g.plot(4, (u) => 1 / 3 / u, rust, 0.45, 80, 1 / 3, 1)
   const dot = g.dot(4, ink)
   c.animate((t) => {
     rig.set(V(t), t)
@@ -55,7 +74,15 @@ function gayLussac(c) {
   const particles = gas(c, 2, 24, [13, 13, 8], 1.2, sky, (t) => 30 * t, place(c, [-22, 0, 0]), 4)
   const fire = flame(c, 5, [-22, -24, 0])
   const gauge = meter(c, 3, [-22, 24, 0])
-  c.tube(0, [[-22, 15, 0], [-22, 19, 0]], 0.5, steel)
+  c.tube(
+    0,
+    [
+      [-22, 15, 0],
+      [-22, 19, 0],
+    ],
+    0.5,
+    steel,
+  )
   const g = chart(c, 8, [8, -20, 0], 40, 40)
   g.plot(8, (u) => u, rust, 0.45, 40, 1 / 3, 1)
   const dot = g.dot(8, ink)
@@ -79,11 +106,28 @@ function gayLussac(c) {
 const n = (t) => mix(1, 4, t)
 function avogadro(c) {
   const balloon = c.ball(9, [0, 0, 0], 1, red)
-  c.tube(0, [[0, -26, 0], [0, -8, 0]], 0.25, ink)
+  c.tube(
+    0,
+    [
+      [0, -26, 0],
+      [0, -8, 0],
+    ],
+    0.25,
+    ink,
+  )
   const g = place(c, [0, 0, 0])
   const particles = gas(c, 2, 40, [6, 6, 4], 1, sky, (t) => 160 * t, g, 2)
   const pump = c.box(10, [24, -22, 0], [8, 10, 8], steel)
-  c.tube(10, [[24, -17, 0], [24, -12, 0], [4, -9, 0]], 0.5, ink)
+  c.tube(
+    10,
+    [
+      [24, -17, 0],
+      [24, -12, 0],
+      [4, -9, 0],
+    ],
+    0.5,
+    ink,
+  )
   c.animate((t) => {
     const r = 10 * Math.cbrt(n(t))
     balloon.scale.set(r, r * 1.1, r)
@@ -120,7 +164,7 @@ export default {
       labels: [1, 2, 3, 4],
       hint: "Pistonu aşağı it.",
       motion: "Hacim",
-      eye: [0, 0.15, 1],
+      eye: [0.16, 0.24, 1],
       samples: [0.5],
       draw: boyle,
       caption: (t) => "V = " + num(V(t) / 4, 2) + " L · P = " + num(40 / V(t), 2) + " atm · P·V = 10,00 atm·L",
@@ -131,7 +175,7 @@ export default {
       labels: [1, 2, 5, 6],
       hint: "Gazı ısıt.",
       motion: "Sıcaklık",
-      eye: [0, 0.15, 1],
+      eye: [0.16, 0.24, 1],
       samples: [0.6],
       draw: charles,
       caption: (t) => "T = " + int(T(t)) + " K · V = " + num(T(t) / 200, 2) + " L · V / T sabit",
@@ -142,7 +186,7 @@ export default {
       labels: [7, 2, 3, 5, 8],
       hint: "Kapalı kaptaki gazı ısıt.",
       motion: "Sıcaklık",
-      eye: [0, 0.15, 1],
+      eye: [0.16, 0.24, 1],
       samples: [0.6],
       draw: gayLussac,
       caption: (t) => "T = " + int(T(t)) + " K · P = " + num(T(t) / 200, 2) + " atm · P / T sabit",

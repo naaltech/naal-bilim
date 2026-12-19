@@ -1,3 +1,4 @@
+import { hydration as closeup } from "./lab/molecular.js"
 import { glass, liquid, compound, molecule, place, palette, seeded, bounce, ease, span, mix, sin, cos, tau, PI, loop, show } from "./lab/kit.js"
 const { rust, blue, gold, ink, steel, aqua, white, green, iris, sky, cream, lime } = palette
 
@@ -97,6 +98,7 @@ function like(c) {
 export default {
   sources: ["Kimya 10 · MEB ders kitabı · 2. tema, 2.1.1–2.1.3. Çözünme Süreci, Çözünebilirlik ve Çözünme Olayının Sınıflandırılması, s. 147–166"],
   parts: [
+    ...closeup.parts,
     [1, "Tuz kristali", "NaCl(k)", "İyonik çözünme", "Su molekülleri kristalin yüzeyindeki iyonları çekerek koparır.", "Önce köşe ve kenardaki iyonlar ayrılır."],
     [2, "Hidratlanmış Na⁺", "Na⁺(suda)", "İyonik çözünme", "Su moleküllerinin O uçları katyona yönelir.", "İyonik çözünmede çözelti elektriği iletir."],
     [3, "Hidratlanmış Cl⁻", "Cl⁻(suda)", "İyonik çözünme", "Su moleküllerinin H uçları anyona yönelir.", "NaCl(k) → Na⁺(suda) + Cl⁻(suda)"],
@@ -107,6 +109,7 @@ export default {
     [9, "Etil alkol molekülleri", "Polar, hidrojen bağı yapar", "Benzer benzeri çözer", "Su ile her oranda karışır ve homojen çözelti oluşturur.", "Kolonya su–alkol çözeltisidir."],
   ],
   views: [
+    closeup.view,
     {
       name: "İyonik çözünme",
       hash: "iyonik",

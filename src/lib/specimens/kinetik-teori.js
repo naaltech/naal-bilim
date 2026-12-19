@@ -1,3 +1,4 @@
+import { kinetic as closeup } from "./lab/gases.js"
 import { gas, crate, glass, place, palette, seeded, num, int, clamp, sqrt, sin, cos, tau, PI, loop, show } from "./lab/kit.js"
 const { rust, blue, gold, ink, steel, sky, red, green, white } = palette
 
@@ -43,6 +44,7 @@ function diffusion(c) {
 export default {
   sources: ["Kimya 10 · MEB ders kitabı · 1. tema, 1.2.1 ve 1.2.4. Kinetik Moleküler Teori, Graham Difüzyon ve Efüzyon Yasası, s. 77–87 ve 102–111"],
   parts: [
+    ...closeup.parts,
     [1, "Soğuk gaz", "200 K", "Sıcaklık", "Taneciklerin ortalama kinetik enerjisi düşüktür.", "Gaz tanecikleri sürekli, gelişigüzel ve doğrusal hareket eder."],
     [2, "Sıcak gaz", "800 K", "Sıcaklık", "Mutlak sıcaklık dört katına çıkınca ortalama hız iki katına çıkar.", "Ortalama kinetik enerji mutlak sıcaklıkla doğru orantılıdır."],
     [3, "Kap", "Kapalı kutu", "Sıcaklık", "Taneciklerin çeperlere çarpması gaz basıncını oluşturur.", "Çarpışmalar esnektir; enerji kaybolmaz."],
@@ -53,6 +55,7 @@ export default {
     [8, "Pamuklar", "Gaz kaynakları", "Difüzyon", "Uçlardaki pamuklardan gazlar aynı anda yayılmaya başlar.", "Boru iki ucundan tıkalıdır."],
   ],
   views: [
+    closeup.view,
     {
       name: "Sıcaklık",
       hash: "sicaklik",

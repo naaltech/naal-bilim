@@ -1,3 +1,4 @@
+import { atmosphere as closeup } from "./lab/environment.js"
 import { arrow, compound, atom, thermometer, place, palette, seeded, mix, clamp, ease, span, sin, cos, tau, PI, loop, show, sheet, num } from "./lab/kit.js"
 const { rust, blue, gold, ink, steel, aqua, white, green, sky, cream, red, plum, brown, lime } = palette
 
@@ -89,6 +90,7 @@ function acidRain(c) {
 export default {
   sources: ["Kimya 10 · MEB ders kitabı · 3. tema, 3.1.2. Atmosferdeki Tepkimeler ve Küresel Sorunlar, s. 243–251"],
   parts: [
+    ...closeup.parts,
     [1, "Ozon molekülleri", "O₃", "Ozon tabakası", "Stratosferde Güneş'ten gelen zararlı morötesi ışınları soğurur.", "O₃ + UV → O₂ + O"],
     [2, "Morötesi ışınlar", "UV", "Ozon tabakası", "Deri kanseri ve göz hastalıklarına yol açabilir.", "Ozon tabakası UV-B ışınlarının çoğunu tutar."],
     [3, "Klor atomu", "Cl", "Ozon tabakası", "CFC moleküllerinden kopar; ozonu parçalar ve yeniden serbest kalır.", "Cl + O₃ → ClO + O₂; ClO + O → Cl + O₂. Tek bir Cl atomu binlerce ozonu parçalayabilir."],
@@ -104,6 +106,7 @@ export default {
     [13, "Mermer heykel", "CaCO₃", "Asit yağmuru", "Asit, kireç taşını çözerek aşındırır.", "CaCO₃ + H₂SO₄ → CaSO₄ + H₂O + CO₂"],
   ],
   views: [
+    closeup.view,
     {
       name: "Ozon tabakası",
       hash: "ozon",

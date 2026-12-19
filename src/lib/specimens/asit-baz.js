@@ -1,3 +1,4 @@
+import { protonRelay as closeup } from "./lab/molecular.js"
 import { glass, liquid, bulb, wire, compound, molecule, atom, place, palette, seeded, bounce, mix, ease, span, clamp, sin, cos, tau, loop, num, int, power, show, tint } from "./lab/kit.js"
 import { rearrange } from "./lab/react.js"
 import * as T from "three"
@@ -113,6 +114,7 @@ const near = (p) => things.reduce((a, b) => (Math.abs(b[0] - p) < Math.abs(a[0] 
 export default {
   sources: ["Kimya 11 · MEB ders kitabı · 2. tema, 2.2.1–2.2.4. Suyun Otoiyonizasyonu, Asit–Baz Tanımları, Kuvvetli ve Zayıf Asit–Bazlar, pH, s. 179–218"],
   parts: [
+    ...closeup.parts,
     [1, "Hidronyum iyonu", "H₃O⁺", "Otoiyonizasyon", "Proton alan su molekülü.", "Arrhenius: asitler suda H₃O⁺ derişimini artırır."],
     [2, "Hidroksit iyonu", "OH⁻", "Otoiyonizasyon", "Proton veren su molekülü.", "Bazlar suda OH⁻ derişimini artırır."],
     [3, "Proton", "H⁺", "Otoiyonizasyon", "Bir su molekülünden diğerine aktarılır.", "Brønsted–Lowry: asit proton verir, baz proton alır."],
@@ -129,6 +131,7 @@ export default {
     [14, "[OH⁻] sütunu", "Bazlık", "pH", "pH büyüdükçe uzar.", "25 °C'de pH + pOH = 14"],
   ],
   views: [
+    closeup.view,
     {
       name: "Otoiyonizasyon",
       hash: "otoiyonizasyon",

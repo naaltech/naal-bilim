@@ -1,3 +1,4 @@
+import { tetrahedron as closeup } from "./lab/molecular.js"
 import { arrow, chart, compound, atom, place, palette, num, int, ease, span, mix, sin, cos, exp, PI, tau, loop } from "./lab/kit.js"
 const { rust, blue, gold, ink, steel, green, sky, red, plum, jade } = palette
 
@@ -67,6 +68,7 @@ function geometry(c) {
 export default {
   sources: ["Kimya 9 · MEB ders kitabı · 2. tema, 2.1.3–2.1.5. Kovalent Bağ, Lewis Nokta Yapısı, Molekül Polarlığı, s. 125–138"],
   parts: [
+    ...closeup.parts,
     [1, "Hidrojen atomları", "H", "Bağ oluşumu", "Her biri bir elektronunu ortaklaşa kullanarak kararlı hâle geçer.", "Kovalent bağ genellikle ametal atomları arasında oluşur."],
     [2, "Elektron bulutları", "1s orbitalleri", "Bağ oluşumu", "Atomlar yaklaşınca orbitaller örtüşür ve ortak bir elektron çifti oluşur.", "Örtüşme ne kadar büyükse bağ o kadar güçlüdür."],
     [3, "Potansiyel enerji grafiği", "Enerji–uzaklık", "Bağ oluşumu", "Atomlar 74 pm uzaklıktayken enerji en düşüktür; bu uzaklık bağ uzunluğudur.", "H–H bağını koparmak için 436 kJ/mol enerji gerekir."],
@@ -82,6 +84,7 @@ export default {
     [13, "Dipol momenti", "Polar moleküller", "Molekül geometrisi", "H₂O ve NH₃'ün net dipolü vardır.", "Polar moleküller elektrik alanında yönlenir."],
   ],
   views: [
+    closeup.view,
     {
       name: "Bağ oluşumu",
       hash: "olusum",
