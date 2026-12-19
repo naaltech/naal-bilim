@@ -1,54 +1,171 @@
 ---
 import arrowsOut from "heroicons/24/outline/arrows-pointing-out.svg?raw"
+import magnifier from "heroicons/24/outline/magnifying-glass.svg?raw"
 import Icon from "@/components/Icon.astro"
 import Header from "@/components/Header.astro"
 import Footer from "@/components/Footer.astro"
 import NumberTag from "@/components/NumberTag.astro"
 import Layout from "@/layouts/Layout.astro"
 import { toRoman } from "@/lib/supabase"
-import { atlases } from "@/lib/topics"
+import { atlases, disciplines } from "@/lib/topics"
 
 const covers = import.meta.glob<string>("/src/assets/specimens/*.webp", {
   query: "?url", import: "default", eager: true,
 })
-const categories = [...new Set(atlases.map(model => model.category))]
+const first = disciplines[0].slug
+// Sürdürülebilirlik bütün sınıflarda geçtiği için kimya kategorilerinin sonunda durur.
+const pairs = [...new Set(atlases.map(model => model.discipline + "|" + model.category))].map(key => key.split("|"))
+const categories = disciplines.flatMap(({ slug }) => {
+  const own = pairs.filter(([discipline]) => discipline === slug)
+  return [...own.filter(([, c]) => c !== "Sürdürülebilirlik"), ...own.filter(([, c]) => c === "Sürdürülebilirlik")]
+})
+// Aramada büyük-küçük harf ve Türkçe karakter farkı gözetilmez: "isi" yazınca "Isı" da bulunur.
+const fold = (text: string) =>
+  text.toLocaleLowerCase("tr-TR").replace(/ı/g, "i").normalize("NFD").replace(/[̀-ͯ]/g, "")
 ---
-<Layout title="Sanal Laboratuvar | NAAL Bilim" description="Moleküllerden hücrelere, insan anatomisinden ekosistemlere üç boyutlu biyoloji modellerini incele." path="/laboratuvar">
+<Layout title="Sanal Laboratuvar | NAAL Bilim" description="Kimya ve biyoloji konularını üç boyutlu modeller ve simülasyonlarla incele." path="/laboratuvar">
 <Header />
 <main id="modeller" class="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
-  <h1 class="py-7 text-center text-3xl font-bold sm:py-8 md:text-5xl">Sanal Laboratuvar</h1>
+  <div class="flex justify-center pt-7 sm:pt-8">
+    <div class="inline-flex gap-1 rounded-lg border bg-card p-1 shadow-sm" role="group" aria-label="Alan seç">
+      {disciplines.map(({ slug, name }) =>
+        <button data-discipline={slug} aria-pressed={slug === first ? "true" : "false"}
+          class="rounded-md px-4 py-2 text-sm font-semibold hover:bg-muted aria-pressed:bg-primary sm:px-7 sm:text-base">
+          {name}
+        </button>
+      )}
+    </div>
+  </div>
+  <h1 class="pb-5 pt-4 text-center text-3xl font-bold sm:pb-6 sm:pt-5 md:text-5xl">Sanal Laboratuvar</h1>
+  <search class="mx-auto mb-5 block max-w-xl">
+    <label for="ara" class="sr-only">Modellerde ara</label>
+    <div class="relative">
+      <Icon svg={magnifier} class="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+      <input id="ara" type="search" autocomplete="off" spellcheck="false" placeholder={disciplines[0].name + " modellerinde ara"}
+        class="w-full rounded-lg border bg-card py-3 pl-11 pr-4 text-base shadow-sm outline-none placeholder:text-muted-foreground focus:border-foreground/40 focus:ring-2 focus:ring-primary" />
+    </div>
+  </search>
   <section aria-label="Üç boyutlu modeller">
     <div class="mb-6 flex flex-wrap justify-center gap-1.5" role="group" aria-label="Konu seç">
-      {["Tümü", ...categories].map((category, i) =>
-        <button data-category={i === 0 ? "" : category} aria-pressed={i === 0 ? "true" : "false"}
+      <button data-category="" aria-pressed="true"
+        class="rounded-md px-3 py-2 text-sm font-medium hover:bg-muted aria-pressed:bg-primary">Tümü</button>
+      {categories.map(([discipline, category]) =>
+        <button data-category={category} data-of={discipline} aria-pressed="false" hidden={discipline !== first}
           class="rounded-md px-3 py-2 text-sm font-medium hover:bg-muted aria-pressed:bg-primary">
           {category}
         </button>
       )}
     </div>
+    <p id="sonuc" class="sr-only" role="status" aria-live="polite"></p>
     <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
-      {atlases.map((model, index) =>
-        <a id={model.slug} class="card scroll-mt-20 flex flex-col p-3 hover:border-foreground/40 sm:p-4" href={model.href} data-topic={model.category}>
-          <div class="flex items-center justify-between">
-            <NumberTag index={index}>{toRoman(index + 1)}</NumberTag>
-            <Icon svg={arrowsOut} class="h-4 w-4 text-muted-foreground" />
+      {atlases.map((model) =>
+        <a id={model.slug} class="card scroll-mt-20 flex flex-col p-3 hover:border-foreground/40 sm:p-4" href={model.href}
+          data-alan={model.discipline} data-topic={model.category} hidden={model.discipline !== first}
+          data-search={fold([model.name, model.category, model.description, model.grade].join(" "))}>
+          <div class="flex items-center gap-2">
+            <NumberTag index={model.number - 1}>{toRoman(model.number)}</NumberTag>
+            {model.grade && <span class="text-xs font-medium text-muted-foreground">{model.grade}</span>}
+            <Icon svg={arrowsOut} class="ml-auto h-4 w-4 text-muted-foreground" />
           </div>
           <img src={covers[`/src/assets/specimens/${model.slug}.webp`]} alt="" width="616" height="396"
-            loading={index < 4 ? "eager" : "lazy"} class="my-3 aspect-[14/9] w-full object-contain sm:my-4" />
+            loading={model.number <= 4 ? "eager" : "lazy"} class="my-3 aspect-[14/9] w-full object-contain sm:my-4" />
           <h2 class="text-center text-sm font-semibold leading-tight sm:text-lg">{model.name}</h2>
         </a>
       )}
     </div>
+    <div id="bos" class="py-14 text-center" hidden>
+      <p class="font-medium">Aramana uyan bir model bulunamadı.</p>
+      <p id="oneri" class="mt-3 flex flex-wrap justify-center gap-2 text-sm text-muted-foreground"></p>
+    </div>
   </section>
   <details class="mt-8 text-sm leading-relaxed text-muted-foreground">
     <summary class="cursor-pointer font-medium">Model kaynakları</summary>
-    <p class="mt-3">Anatomi modellerinde ve önizlemelerinde kullanılan bazı yüzeyler sadeleştirildi, ölçeklendi ve renklendirildi. Her modelin kaynaklarına bilgi menüsünden ulaşabilirsin.</p>
+    <p class="mt-3">Kimya modelleri, Türkiye Yüzyılı Maarif Modeli'ne göre hazırlanan 9, 10 ve 11. sınıf ders kitaplarındaki konuları izler. Her modelin ilgili ünite ve sayfalarına bilgi menüsünden ulaşabilirsin. Simülasyonlardaki sayılar ders kitaplarındaki bağıntılarla hesaplanır, boyutlar ve süreler şematiktir.</p>
+    <ul class="mt-2 list-disc pl-5">
+      <li><a class="underline" href="https://ogmmateryal.eba.gov.tr/ders-kitaplari">MEB Ortaöğretim Genel Müdürlüğü, OGM Materyal · Kimya ders kitapları (9, 10 ve 11. sınıf)</a></li>
+    </ul>
+    <p class="mt-3">Anatomi modellerinde ve önizlemelerinde kullanılan bazı yüzeyler sadeleştirildi, ölçeklendi ve renklendirildi.</p>
     <ul class="mt-2 list-disc pl-5">
       <li><a class="underline" href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html">BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International</a></li>
       <li><a class="underline" href="https://doi.org/10.48539/HBM787.FWXN.723">Kristen Browne ve Heidi Schlehlein · HuBMAP, 3D Reference Organ for Lung, Male v1.2 (2022)</a></li>
     </ul>
     <a class="mt-2 inline-block underline" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0 lisans koşulları</a>
   </details>
+  <script is:inline define:vars={{ names: Object.fromEntries(disciplines.map(d => [d.slug, d.name])), first }}>
+    // Sayfa çizilmeden önce çalışır; adres çubuğundaki alan doğrudan açılır.
+    const fold = (text) =>
+      text.toLocaleLowerCase("tr-TR").replace(/ı/g, "i").normalize("NFD").replace(/[̀-ͯ]/g, "")
+    const $$ = (s) => [...document.querySelectorAll(s)]
+    const fields = $$("[data-discipline]"),
+      filters = $$("[data-category]"),
+      cards = $$("[data-alan]")
+    const input = document.querySelector("#ara"),
+      empty = document.querySelector("#bos"),
+      hint = document.querySelector("#oneri"),
+      status = document.querySelector("#sonuc")
+    const params = new URLSearchParams(location.search)
+    let field = names[params.get("alan")] ? params.get("alan") : first
+    let category = ""
+    input.value = params.get("ara") ?? ""
+    function save() {
+      const query = new URLSearchParams({ alan: field })
+      if (input.value.trim()) query.set("ara", input.value.trim())
+      history.replaceState(null, "", "?" + query + location.hash)
+    }
+    function render() {
+      const words = fold(input.value).split(/\s+/).filter(Boolean)
+      const elsewhere = {}
+      let shown = 0
+      for (const button of fields) button.setAttribute("aria-pressed", String(button.dataset.discipline === field))
+      for (const button of filters) {
+        button.hidden = !!button.dataset.of && button.dataset.of !== field
+        button.setAttribute("aria-pressed", String(button.dataset.category === category))
+      }
+      for (const card of cards) {
+        const match = words.every((word) => card.dataset.search.includes(word))
+        const visible = card.dataset.alan === field && match && (!category || card.dataset.topic === category)
+        card.hidden = !visible
+        if (visible) shown++
+        else if (match && words.length && card.dataset.alan !== field)
+          elsewhere[card.dataset.alan] = (elsewhere[card.dataset.alan] ?? 0) + 1
+      }
+      input.placeholder = names[field] + " modellerinde ara"
+      empty.hidden = shown > 0
+      hint.replaceChildren(
+        ...Object.entries(elsewhere).map(([slug, count]) => {
+          const button = document.createElement("button")
+          button.className = "rounded-md border px-3 py-1.5 font-medium text-foreground hover:bg-muted"
+          button.textContent = names[slug] + " alanında " + count + " sonuç →"
+          button.onclick = () => choose(slug)
+          return button
+        }),
+      )
+      status.textContent = names[field] + ": " + shown + " model"
+    }
+    function choose(slug) {
+      field = slug
+      category = ""
+      history.replaceState(null, "", location.pathname + location.search)
+      save()
+      render()
+    }
+    fields.forEach((button) => (button.onclick = () => choose(button.dataset.discipline)))
+    filters.forEach((button) => (button.onclick = () => {
+      category = button.dataset.category
+      render()
+    }))
+    input.oninput = () => {
+      category = ""
+      save()
+      render()
+    }
+    input.onkeydown = (event) => {
+      if (event.key !== "Enter") return
+      const card = cards.find((item) => !item.hidden)
+      if (card) location.href = card.href
+    }
+    render()
+  </script>
 </main>
 <Footer />
 </Layout>
@@ -60,12 +177,5 @@ const categories = [...new Set(atlases.map(model => model.category))]
     :global(::view-transition-new(*)) { animation: none !important }
   }
   #modeller [hidden] { display: none }
+  #ara::-webkit-search-cancel-button { cursor: pointer }
 </style>
-<script>
-  const filters = document.querySelectorAll<HTMLButtonElement>("[data-category]")
-  const cards = document.querySelectorAll<HTMLElement>("[data-topic]")
-  filters.forEach(filter => filter.onclick = () => {
-    filters.forEach(item => item.setAttribute("aria-pressed", String(item === filter)))
-    cards.forEach(card => card.hidden = !!filter.dataset.category && filter.dataset.category !== card.dataset.topic)
-  })
-</script>

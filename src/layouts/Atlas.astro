@@ -20,10 +20,11 @@ const { description, mark, slider, tool, colors, light, specimen } = Astro.props
 const path = Astro.url.pathname.replace(/(\.html|\/)$/, "")
 const index = atlases.findIndex((item) => item.href === path)
 if (index < 0) throw new Error(`Laboratuvarda tanımlı olmayan model: ${path}`)
-const name = atlases[index].name
-const number = toRoman(index + 1)
+const { name, discipline, slug } = atlases[index]
+const number = toRoman(atlases[index].number)
 const title = name + " | NAAL Bilim"
-const tagColor = ["primary", "cyan", "yellow"][index % 3]
+const tagColor = ["primary", "cyan", "yellow"][(atlases[index].number - 1) % 3]
+const back = `/laboratuvar?alan=${discipline}#${slug}`
 const closeSlider = light ? "Işık ayarını kapat" : "Birleştir"
 const url = new URL(path, Astro.site)
 ---
@@ -51,7 +52,7 @@ const url = new URL(path, Astro.site)
   <body class:list={{ light, specimen }}>
     <header>
       <h1>
-        <a id="back" href="/laboratuvar" title="Sanal Laboratuvar" aria-label="Sanal Laboratuvar"><Fragment set:html={icons.previous} /><span>Laboratuvar</span></a>
+        <a id="back" href={back} title="Sanal Laboratuvar" aria-label="Sanal Laboratuvar"><Fragment set:html={icons.previous} /><span>Laboratuvar</span></a>
         <span class="experiment" style={`background:var(--${tagColor})`} aria-hidden="true">{number}</span>
         <span class="model-name">{name}</span>
       </h1>
