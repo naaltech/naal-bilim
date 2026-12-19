@@ -5,19 +5,20 @@ import Header from "@/components/Header.astro"
 import Footer from "@/components/Footer.astro"
 import NumberTag from "@/components/NumberTag.astro"
 import Layout from "@/layouts/Layout.astro"
+import { toRoman } from "@/lib/supabase"
 import { experiments } from "@/lib/experiments"
 ---
-<Layout title="Sanal Laboratuvar | NAAL Bilim" description="Işıktan doğal seçilime etkileşimli deneyler." path="/laboratuvar">
+<Layout title="Sanal Laboratuvar | NAAL Bilim" description="Işıktan doğal seçilime etkileşimli deneyler ve insan anatomisini keşfetmek için üç boyutlu modeller." path="/laboratuvar">
 <Header />
 <main class="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
   <h1 class="py-7 text-center text-3xl font-bold sm:py-8 md:text-5xl">Sanal Laboratuvar</h1>
-  <div class="grid items-start gap-4 lg:grid-cols-[15rem_1fr] lg:gap-8">
+  <div class="grid items-start gap-4 lg:grid-cols-[17.5rem_1fr] lg:gap-8">
     <aside class="hidden lg:grid gap-1" aria-label="Deneyler">
       {experiments.map((experiment,i)=>{
-        const number = ['I','II','III','IV','V','VI','VII','VIII','IX'][i]
+        const number = toRoman(i + 1)
         const style = "flex items-center gap-3 rounded-lg p-3 font-medium hover:bg-muted aria-pressed:bg-muted"
         return "href" in experiment
-          ? <a href={experiment.href} class={style}><NumberTag index={i}>{number}</NumberTag>{experiment.name}<Icon svg={arrowsOut} class="ml-auto h-4 w-4 text-muted-foreground" /></a>
+          ? <a href={experiment.href} class={style}><NumberTag index={i}>{number}</NumberTag>{experiment.name}<Icon svg={arrowsOut} class="ml-auto h-4 w-4 shrink-0 text-muted-foreground" /></a>
           : <button data-experiment class={style}><NumberTag index={i}>{number}</NumberTag>{experiment.name}</button>
       })}
     </aside>

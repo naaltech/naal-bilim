@@ -287,6 +287,7 @@ export function pointers(meshes, camera, select, hover, config) {
     if (reveal || Math.abs(facing) > 0.13) front = facing > 0
     const view = modes[mode]
     const compact = !small && h < 420 && view.compact
+    const rows = compact ? view.compactRows : view.rows
     let { left, right } = view
     if (compact) [left, right] = compact
     if (small) {
@@ -378,7 +379,7 @@ export function pointers(meshes, camera, select, hover, config) {
               Math.min((side > 0 ? h - center : center) - 80, scale * (modes[mode].labelHeight ?? 86) + 33)
         } else {
           const positions =
-            (compact ? null : view.rows?.[side < 0 ? 0 : 1]) ??
+            rows?.[(side < 0) === front ? 0 : 1] ??
             (side < 0 ? [0.292, 0.472, 0.646, 0.827] : [0.192, 0.391, 0.587, 0.806])
           x = w / 2 + wide * side
           y = h * positions[i]

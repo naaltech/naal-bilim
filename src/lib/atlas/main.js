@@ -48,6 +48,7 @@ export function atlas(config) {
     lastTime = 0,
     down = null
   let renderer, ink, u, meshes, pins, ctrl
+  let pixelRatio = 0
   const press = (selector, v) => $(selector)?.setAttribute("aria-pressed", String(v))
   $("nav").innerHTML = modes
     .map(
@@ -95,6 +96,7 @@ export function atlas(config) {
       state: () => ({ mode, focus, solo, split, labels, flight }),
     })
     ready = true
+    updateTools()
     config.changed?.(mode, focus)
     $("#status").hidden = true
     resize()
@@ -104,15 +106,19 @@ export function atlas(config) {
       arrange(false)
     } else if (parts[+hash]) select(+hash)
     new ResizeObserver(resize).observe(stage)
+    window.addEventListener("resize", resize)
   }
   function resize() {
     const W = stage.clientWidth,
       H = stage.clientHeight
     if (!W || !H) return
-    if (W === w && H === h) return
+    if (W === w && H === h && pixelRatio === devicePixelRatio) return
     w = W
     h = H
-    const ratio = Math.min(2, Math.max(1.35, devicePixelRatio), Math.sqrt(4400000 / (w * h)))
+    pixelRatio = devicePixelRatio
+    // Yüksek yoğunluklu ekranlarda ince taramaları koru. Renk ve derinlik
+    // dokuları için ayrılan alanı en fazla bir 4K kareyle sınırla.
+    const ratio = Math.min(3, Math.max(1.35, pixelRatio), Math.sqrt((3840 * 2160) / (w * h)))
     renderer.setDrawingBufferSize(w, h, ratio)
     arrange(false)
   }
@@ -285,6 +291,10 @@ export function atlas(config) {
     spin = false
     press("#spin", false)
   }
+  function updateTools() {
+    $("#color").hidden = modes[mode].hideColor ?? false
+    $("#split").hidden = modes[mode].hideSlider ?? false
+  }
   function view(i) {
     if (!ready) return
     history.replaceState(null, "", "#" + hashes[i])
@@ -300,8 +310,7 @@ export function atlas(config) {
     u.solo.value = 0
     for (let j = 0; j < modes.length; j++) press('nav [data-mode="' + j + '"]', i === j)
 
-    $("#color").hidden = modes[i].hideColor ?? false
-    $("#split").hidden = modes[i].hideSlider ?? false
+    updateTools()
     config.changed?.(i, 0)
     arrange(true, prev)
   }

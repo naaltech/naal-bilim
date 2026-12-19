@@ -1,0 +1,174 @@
+body {
+  grid-template-rows: var(--bar) minmax(0, 1fr) auto var(--bottom);
+  grid-template-columns: minmax(0, 1fr);
+}
+footer {
+  grid-row: 4;
+}
+#stage {
+  overflow: hidden;
+}
+#neural {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  padding: 4px 10px 12px;
+  font-size: 14px;
+  background: var(--paper);
+}
+#neural[hidden] {
+  display: none;
+}
+#neural .flow,
+#neural .stimulus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+#neural .stimulus {
+  background: var(--muted);
+  padding: 2px;
+  gap: 1px;
+  border-radius: 8px;
+}
+#neural button,
+.neural-more {
+  color: var(--active);
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  min-height: 36px;
+  font-weight: 550;
+}
+#neural .trigger {
+  min-width: 106px;
+}
+#neural .stimulus button[aria-pressed="false"] {
+  color: var(--soft);
+  background: transparent;
+  border-color: transparent;
+}
+#neural button:hover,
+.neural-more:hover {
+  background: var(--selected);
+}
+#neural input {
+  width: clamp(106px, 17vw, 235px);
+  padding: 8px 0;
+  accent-color: var(--active);
+  cursor: ew-resize;
+}
+#neural svg {
+  width: 155px;
+  height: 39px;
+  color: var(--active);
+}
+#neural output {
+  flex-basis: 100%;
+  color: var(--soft);
+  min-height: 1.4em;
+  text-align: center;
+  text-wrap: balance;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.neural-more {
+  display: inline-flex;
+  font-size: 14px;
+  text-decoration: none;
+  border-radius: 6px;
+  margin-top: 12px;
+}
+@media (max-width: 760px) {
+  #neural {
+    font-size: 13px;
+    padding: 4px 4px 6px;
+    gap: 4px;
+  }
+  #neural svg {
+    width: clamp(70px, 26vw, 130px);
+    height: 32px;
+  }
+  #neural input {
+    width: clamp(86px, 29vw, 164px);
+  }
+  #neural output {
+    min-height: 2.8em;
+  }
+  #neural button {
+    min-height: 32px;
+    padding: 6px;
+  }
+  #neural .trigger {
+    min-width: 86px;
+  }
+}
+@media (max-height: 510px) {
+  #neural {
+    font-size: 12px;
+    padding: 0 4px 3px;
+    gap: 1px 5px;
+  }
+  #neural output {
+    min-height: 1.4em;
+  }
+  #neural .trigger {
+    min-width: 74px;
+  }
+  #neural button {
+    min-height: 25px;
+    padding: 4px;
+  }
+  #neural svg {
+    height: 26px;
+    width: 95px;
+  }
+}
+@media (max-width: 760px) and (min-height: 511px),
+  (max-width: 940px) and (orientation: portrait),
+  (max-width: 560px) {
+  .zoom {
+    bottom: calc(var(--bottom) + var(--neural-height, 0px) + 3px);
+  }
+}
+.pin {
+  max-width: min(188px, 17vw);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1150px) {
+  .pin {
+    max-width: 145px;
+  }
+  .pin em {
+    font-size: 12px;
+  }
+  .pin strong {
+    font-size: 14px;
+  }
+}
+@media (max-height: 510px) and (min-width: 561px) {
+  .pin em {
+    font-size: 11px;
+  }
+  .pin strong {
+    font-size: 13px;
+  }
+}
+@media (max-width: 760px) and (min-height: 511px),
+  (max-width: 940px) and (orientation: portrait),
+  (max-width: 560px) {
+  .pin {
+    max-width: 30vw;
+  }
+  .pin em {
+    font-size: clamp(10px, 2.8vw, 13px);
+  }
+  .pin strong {
+    font-size: clamp(11px, 3.4vw, 16px);
+  }
+}

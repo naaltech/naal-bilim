@@ -1,0 +1,171 @@
+body.spinal {
+  grid-template-rows: var(--bar) minmax(0, 1fr) auto var(--bottom);
+  grid-template-columns: minmax(0, 1fr);
+}
+.spinal footer {
+  grid-row: 4;
+}
+.spinal #stage {
+  overflow: hidden;
+}
+.spinal .pin strong,
+.spinal .pin em {
+  max-width: 168px;
+  text-wrap: balance;
+}
+#reflex {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px 12px;
+  z-index: 1;
+  background: white;
+}
+#reflex div {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+#reflex button,
+.spinal-next {
+  border-radius: 7px;
+  font-size: 14px;
+  padding: 8px 11px;
+  font-weight: 550;
+  border: 1px solid var(--line);
+  color: var(--active);
+}
+#reflex button:is([aria-pressed="true"], :hover),
+.spinal-next:hover {
+  background: var(--selected);
+}
+#reflex #trigger {
+  background: var(--active);
+  color: var(--paper);
+  min-width: 110px;
+  white-space: nowrap;
+}
+#reflex input {
+  width: 140px;
+  accent-color: var(--active);
+  margin: 0 9px;
+  cursor: ew-resize;
+}
+#reflex p {
+  flex-basis: 100%;
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--soft);
+  margin: 0;
+  min-height: 2.7em;
+  text-wrap: balance;
+}
+.spinal-next {
+  display: inline-block;
+  margin-top: 12px;
+  text-decoration: none;
+}
+@media (max-width: 1180px) {
+  .spinal nav img {
+    display: none;
+  }
+  .spinal nav button {
+    font-size: 13px;
+    padding: 0 8px;
+  }
+  .spinal .pin strong,
+  .spinal .pin em {
+    max-width: 131px;
+  }
+}
+@media (max-width: 940px) {
+  .spinal nav button {
+    font-size: 12px;
+    padding: 0 5px;
+  }
+}
+@media (max-width: 760px) and (min-height: 511px),
+  (max-width: 940px) and (orientation: portrait),
+  (max-width: 560px) {
+  .spinal .pin strong,
+  .spinal .pin em {
+    max-width: 30vw;
+    overflow-wrap: anywhere;
+  }
+  .spinal .zoom {
+    bottom: calc(var(--bottom) + var(--reflex-h, 0px) + 3px);
+  }
+  .spinal nav button {
+    padding: 0 2px;
+    font-size: clamp(10px, 3.12vw, 14px);
+    white-space: normal;
+    line-height: 1.16;
+  }
+  #reflex {
+    gap: 5px;
+    padding: 3px 4px 5px;
+  }
+  #reflex p {
+    font-size: 12px;
+    min-height: 4.05em;
+  }
+  #reflex button {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+}
+@media (max-height: 510px) and (min-width: 561px) {
+  #reflex {
+    gap: 3px;
+    padding: 0 3px 3px;
+  }
+  #reflex button,
+  #reflex p {
+    font-size: 11px;
+    padding: 4px 5px;
+  }
+  #reflex input {
+    width: 88px;
+  }
+  .spinal nav button {
+    padding: 0 3px;
+    font-size: 11px;
+  }
+}
+@media (max-height: 510px) and (min-width: 561px) and (max-width: 760px) {
+  #reflex #trigger {
+    min-width: 82px;
+  }
+  #reflex input {
+    width: 70px;
+    margin: 0 4px;
+  }
+  .spinal #scale {
+    width: 35px;
+  }
+  .spinal .zoom .ico {
+    width: 24px;
+  }
+  .spinal nav button {
+    padding: 0 3px;
+  }
+  .spinal .pin em,
+  .spinal .pin strong {
+    max-width: 117px;
+  }
+}
+@media (max-height: 360px) and (min-width: 561px) {
+  .spinal .pin strong,
+  .spinal .pin em {
+    font-size: 10px;
+  }
+  .spinal .pin[data-id="18"] em {
+    font-size: 9px;
+  }
+  .spinal .pin {
+    padding: 0;
+  }
+}

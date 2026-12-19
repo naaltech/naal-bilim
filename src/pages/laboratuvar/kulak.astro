@@ -1,0 +1,15 @@
+---
+import Atlas from "@/layouts/Atlas.astro"
+import mark from "@/assets/kulak/kulak.svg?url"
+---
+<Atlas
+  description="Kulak zarından salyangoza sesin yolunu izle. Kemikçikleri, Korti organını ve dengeyi üç boyutlu incele."
+  mark={mark}
+  slider="Bölümlerin aralığı"
+  tool="Bölümleri ayır"
+  colors="Yapıları renklendir"
+>
+  <script>
+    import "@/lib/kulak/main"
+  </script>
+</Atlas>
