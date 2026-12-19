@@ -1,3 +1,4 @@
+import { dimer as closeup } from "./lab/molecular.js"
 import { compound, crate, chart, glass, tint, palette, seeded, bounce, mix, ease, span, clamp, exp, sin, cos, tau, loop, num, int, show, place } from "./lab/kit.js"
 const { rust, blue, gold, ink, steel, green, red, plum, sky, white, brown, cream } = palette
 
@@ -87,6 +88,7 @@ function color(c) {
 export default {
   sources: ["Kimya 11 · MEB ders kitabı · 2. tema, 2.1.1–2.1.4. Fiziksel ve Kimyasal Denge, Denge Sabiti, s. 121–156"],
   parts: [
+    ...closeup.parts,
     [1, "Diazot tetraoksit", "N₂O₄, renksiz", "Dinamik denge", "Ayrışarak iki NO₂ molekülü oluşturur.", "N₂O₄(g) ⇌ 2 NO₂(g)"],
     [2, "Azot dioksit", "NO₂, kahverengi", "Dinamik denge", "İki NO₂ birleşerek yeniden N₂O₄ oluşturur.", "Dengede ileri ve geri tepkimeler durmadan sürer."],
     [3, "Derişim–zaman grafiği", "mol/L", "Dinamik denge", "Derişimler değişmez hâle gelince denge kurulmuştur.", "Denge derişimleri eşit olmak zorunda değildir."],
@@ -100,6 +102,7 @@ export default {
     [11, "Tıpa", "Kapalı sistem", "Renk", "Denge yalnızca kapalı sistemde kurulur.", "Makroskobik özellikler (renk, basınç) sabitleşir."],
   ],
   views: [
+    closeup.view,
     {
       name: "Dinamik denge",
       hash: "dinamik",

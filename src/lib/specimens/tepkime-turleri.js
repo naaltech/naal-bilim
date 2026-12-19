@@ -1,3 +1,4 @@
+import { copperTree as closeup } from "./lab/bench.js"
 import { glass, liquid, compound, flame, place, palette, seeded, bounce, span, ease, mix, clamp, sin, cos, tau, loop, show, tint, arrow } from "./lab/kit.js"
 import { rearrange } from "./lab/react.js"
 const { rust, blue, gold, ink, steel, aqua, white, green, iris, copper, sky, cream, lime, red } = palette
@@ -102,6 +103,7 @@ function combustion(c) {
 export default {
   sources: ["Kimya 10 · MEB ders kitabı · 1. tema, 1.1.1–1.1.2. Kimyasal Değişimin Göstergeleri ve Kimyasal Tepkime Türleri, s. 21–46"],
   parts: [
+    ...closeup.parts,
     [1, "Gümüş iyonları", "Ag⁺", "Çökelme", "AgNO₃ çözeltisinden gelir.", "Çökelti oluşumu kimyasal değişimin göstergesidir."],
     [2, "Klorür iyonları", "Cl⁻", "Çökelme", "NaCl çözeltisinden gelir.", "Ag⁺ ile birleşerek suda çözünmeyen AgCl oluşturur."],
     [3, "Gümüş klorür", "AgCl(k)", "Çökelme", "Beyaz katı olarak kabın dibine çöker.", "Ag⁺(suda) + Cl⁻(suda) → AgCl(k)"],
@@ -119,6 +121,7 @@ export default {
     [16, "Alev", "Isı ve ışık", "Yanma", "Tepkime için gereken başlangıç enerjisini sağlar.", "Bir kez başlayan yanma kendi ısısıyla sürer."],
   ],
   views: [
+    closeup.view,
     {
       name: "Çökelme",
       hash: "cokelme",

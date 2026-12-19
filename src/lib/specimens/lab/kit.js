@@ -1,6 +1,7 @@
 // Kimya modellerinin ortak parçaları. Bütün hareketler zaman çubuğunun
 // 0–1 arasındaki değerinden hesaplanır; oynatma ve elle sürükleme aynı sonucu verir.
 import * as T from "three"
+import { finish, lathe } from "./materials.js"
 
 // Izgara yüzey: point(u, v) → [x, y, z]. Bütün üçgenler aynı yönde sarılır; böylece
 // düz bölgelerde normaller birbirini götürmez.
@@ -213,23 +214,38 @@ export function disc(c, id, p, r, color, rot = [0, 0, 0], parent, thick = 0.6) {
   m.rotation.set(...rot)
   return m
 }
-// Cam kap: çerçeve halkaları ve ince kaburgalar. Sıvı ayrı çizilir.
-export function glass(c, id, p, r, h, color = palette.blue, parent, ribs = 10, wire = 0.32) {
-  const [x, y, z] = p
-  c.ring(id, [x, y + h, z], r, wire * 1.6, color, [PI / 2, 0, 0], parent)
-  c.ring(id, [x, y, z], r, wire * 1.6, color, [PI / 2, 0, 0], parent)
-  loop(ribs, (u) =>
-    c.tube(id, [[x + r * cos(u * tau), y, z + r * sin(u * tau)], [x + r * cos(u * tau), y + h, z + r * sin(u * tau)]], wire, color, parent),
-  )
+// Borosilikat camın kıvrımlı ağzı, kalın tabanı ve yüzeyi izleyen bölmeler.
+export function glass(c, id, p, r, h, color = palette.blue, parent, divisions = 10, wire = 0.32) {
+  const g = place(c, p, 1, null, parent)
+  const lip = Math.min(wire * 1.35, r * 0.12)
+  lathe(c, id, [[0, 0], [r - lip, 0], [r, lip], [r, h - lip], [r + lip, h]], 0x99cddd, g)
+  for (const y of [0, h])
+    finish(c.ring(id, [0, y, 0], r, lip, color, [PI / 2, 0, 0], g), "glass")
+  c.ring(id, [0, lip * 1.85, 0], r - lip, lip * 0.45, palette.sky, [PI / 2, 0, 0], g)
+  for (const a of [-1.56, 1.56]) {
+    c.tube(id, [[r*sin(a), 0, r*cos(a)], [r*sin(a), h, r*cos(a)]], wire * 0.54, color, g)
+  }
+  for (let i = 1; i < divisions; i++) {
+    const len = (i % 2 ? 0.18 : 0.37) * Math.min(1.8, 12 / r)
+    c.tube(id, line(4, u => [(r+.05)*sin(-.86+len*u), h*i/divisions, (r+.05)*cos(-.86+len*u)]),
+      Math.min(.13, wire*.53), palette.ink, g)
+  }
+  return g
 }
-// Sıvılar kesit olarak çizilir: kabın arka yarısını doldurur, içindeki cisimler görünür kalır.
+
+// Tam hacimli sıvıda menisküs, seviye değişirken kalınlığını korur.
 export function liquid(c, id, p, r, h, color, parent) {
-  const geo = new T.CylinderGeometry(r, r, 1, 40, 1, false, PI / 2, PI)
-  geo.translate(0, 0.5, 0)
-  const m = c.mesh(id, geo, color, parent)
-  m.position.set(...p)
-  m.scale.y = Math.max(0.0001, h)
-  m.level = (v) => (m.scale.y = Math.max(0.0001, v))
+  const m = finish(cylinder(c, id, p, r, h, color, parent, 64), "solution", .32)
+  const rim = finish(c.ring(id, p, r-.1, Math.min(.22, r*.06), color, [PI/2, 0, 0], parent), "solution")
+  const pool = finish(disc(c, id, p, r-.12, color, [0,0,0], parent, .08), "solution", .33)
+  m.userData.liquidEdges = [rim, pool]
+  m.level = (v) => {
+    m.scale.y = Math.max(.0001, v)
+    rim.position.y = pool.position.y = p[1] + v
+    rim.scale.setScalar(v > .01 ? 1 : .0001)
+    pool.scale.copy(rim.scale)
+  }
+  m.level(h)
   return m
 }
 // Koordinat ekseni ve ızgara çizgileri olan grafik. plot(fn) 0–1 aralığında çizer.
@@ -241,6 +257,13 @@ export function chart(c, id, origin, w, h, color = palette.ink, parent, opts = {
   for (const k of opts.ticks ?? [0.25, 0.5, 0.75, 1]) {
     c.tube(id, [[x + w * k, y - 1.1, z], [x + w * k, y + 1.1, z]], 0.22, color, g)
     c.tube(id, [[x - 1.1, y + h * k, z], [x + 1.1, y + h * k, z]], 0.22, color, g)
+  }
+  for (let i = 1; i <= 4; i++) {
+    const u = i / 4
+    const bottom = opts.below ? y - h : y
+    c.tube(0, [[x+w*u, bottom, z-.65], [x+w*u, y+h, z-.65]], .075, 0xc5ced2, g)
+    c.tube(0, [[x, y+h*u, z-.65], [x+w, y+h*u, z-.65]], .075, 0xc5ced2, g)
+    if (opts.below) c.tube(0, [[x, y-h*u, z-.65], [x+w, y-h*u, z-.65]], .075, 0xc5ced2, g)
   }
   const at = (u, v) => [x + w * u, y + h * v, z]
   return {
@@ -258,8 +281,9 @@ export function chart(c, id, origin, w, h, color = palette.ink, parent, opts = {
 // Isıtıcı alev: boyu güçle değişir.
 export function flame(c, id, p, parent) {
   const g = place(c, p, 1, null, parent)
-  const outer = cone(c, id, [0, 4, 0], 3, 8, palette.gold, null, g)
-  const inner = cone(c, id, [0, 3, 0.5], 1.6, 5, palette.rust, null, g)
+  lathe(c, id, [[0,0],[2.2,.5],[2.8,1.8],[2.6,3],[1.3,5],[0,8]], palette.gold, g, "glass", .45)
+  lathe(c, id, [[0,0],[1.4,.6],[1.7,1.5],[.8,3.1],[0,4.7]], palette.rust, g, "enamel", 1)
+  cylinder(c, id, [0,-1.6,0], 2.6, 1.6, palette.ink, g)
   return {
     group: g,
     set(k) {
@@ -359,7 +383,7 @@ export const elements = {
 }
 export function atom(c, id, el, p, s = 1, parent) {
   const [color, r] = elements[el]
-  return c.ball(id, p, r * s, color, null, parent)
+  return finish(c.ball(id, p, r * s, color, null, parent), "atomic")
 }
 // Bağ: tek, çift veya üçlü; iki ucun renginde ikiye bölünür.
 export function bond(c, id, a, b, order = 1, r = 0.8, colors, parent, normal = [0, 0, 1]) {
@@ -463,6 +487,7 @@ export function tint(m, a, b = a, k = 0) {
   tmpA.set(a)
   tmpB.set(b)
   m.userData.pigment.copy(tmpA.lerp(tmpB, clamp(k))).convertLinearToSRGB()
+  for (const edge of m.userData.liquidEdges ?? []) edge.userData.pigment.copy(m.userData.pigment)
 }
 // Dikdörtgen kabın kenarları: merkez, [genişlik, yükseklik, derinlik].
 export function crate(c, id, p, size, r = 0.4, color = palette.blue, parent, open = true) {
@@ -507,6 +532,13 @@ export function meter(c, id, p, parent, face = palette.cream) {
   const g = place(c, p, 1, null, parent)
   c.box(id, [0, 0, 0], [12, 10, 4], palette.ink, null, g)
   disc(c, id, [0, 0.6, 2.1], 4.3, face, [PI / 2, 0, 0], g)
+  c.ring(id, [0,.6,2.45], 4.4, .28, palette.steel, null, g)
+  loop(13, (_, i) => {
+    const a = .85 - i*1.7/12
+    const pt = r => [r*sin(a), -2.4+r*cos(a), 2.52]
+    c.tube(id, [pt(i%3 ? 5.85 : 5.35), pt(6.25)], .09, palette.ink, g)
+  })
+  c.ball(id, [0,-2.4,2.84], .6, palette.copper, null, g)
   const needle = c.group(g)
   needle.position.set(0, -2.4, 2.7)
   c.tube(id, [[0, 0, 0], [0, 6, 0]], 0.28, palette.red, needle)

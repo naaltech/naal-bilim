@@ -1,3 +1,4 @@
+import { salt as closeup } from "./lab/structure.js"
 import { arrow, place, palette, ease, span, mix, sin, cos, PI, tau, loop } from "./lab/kit.js"
 const { rust, blue, gold, ink, steel, green, iris, sky, red } = palette
 
@@ -67,6 +68,7 @@ function brittle(c) {
 export default {
   sources: ["Kimya 9 · MEB ders kitabı · 2. tema, 2.1.2. İyonik Bağ, s. 114–124"],
   parts: [
+    ...closeup.parts,
     [1, "Sodyum atomu", "Na: 2, 8, 1", "Elektron aktarımı", "Son katmandaki tek elektronunu vererek Na⁺ iyonu olur.", "Neon gibi 2, 8 dizilimine ulaşır."],
     [2, "Klor atomu", "Cl: 2, 8, 7", "Elektron aktarımı", "Bir elektron alarak Cl⁻ iyonu olur.", "Argon gibi 2, 8, 8 dizilimine ulaşır."],
     [3, "Değerlik elektronu", "e⁻", "Elektron aktarımı", "Metalden ametale aktarılır.", "İyonik bağ genellikle metal ile ametal arasında oluşur."],
@@ -77,6 +79,7 @@ export default {
     [8, "İtme", "Aynı yüklü iyonlar", "Kırılganlık", "Aynı yüklü iyonlar karşı karşıya gelince birbirini iter; kristal kırılır.", "İyonik katılar sert ama kırılgandır."],
   ],
   views: [
+    closeup.view,
     {
       name: "Elektron aktarımı",
       hash: "aktarim",

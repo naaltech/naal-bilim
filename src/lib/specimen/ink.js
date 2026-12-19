@@ -5,6 +5,7 @@ import { paintedPass, finish } from "../atlas/finish"
 export function engraving(renderer) {
   const u = {
     ...paperUniforms(),
+    alpha: { value: 1 },
     pigment: { value: new T.Color() },
     part: { value: 0 },
     surface: { value: 0 },
@@ -28,7 +29,7 @@ export function engraving(renderer) {
       varying vec3 p,n,localN,along;
       uniform vec3 pigment;
       uniform int surface;
-      uniform float part,focus,hover,tint,strength,solo;
+      uniform float alpha,part,focus,hover,tint,strength,solo;
       uniform sampler2D paper;
       ${finish}
       void main(){
@@ -41,7 +42,13 @@ export function engraving(renderer) {
         c*=1.-vec3(.42,.58,.61)*(1.-smoothstep(.04,.31,N.z));
         if(part!=focus && solo<.5)c=mix(c,vec3(.65,.63,.61)+.34*dot(c,vec3(.29,.57,.14)),strength*.93);
         if(part==hover)c=mix(c,vec3(1.,.9,.46),.28);
-        gl_FragColor=vec4(c,1.);
+        float opacity=alpha;
+        if(alpha<1.){
+          float rim=pow(1.-N.z,2.);
+          float reflection=pow(max(0.,1.-abs(N.x+.63)*5.),3.);
+          opacity=mix(alpha,1.,.78*rim+.44*reflection);
+        }
+        gl_FragColor=vec4(c,opacity);
       }`,
   })
   return paintedPass(renderer, u, material)

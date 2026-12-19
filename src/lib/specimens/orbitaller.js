@@ -1,3 +1,4 @@
+import { orbit as closeup } from "./lab/structure.js"
 import { arrow, crate, place, palette, cos, sin, PI, tau, loop } from "./lab/kit.js"
 const { rust, blue, gold, ink, steel, jade, plum, sky, iris, aqua, red } = palette
 
@@ -76,6 +77,7 @@ function filling(c) {
 export default {
   sources: ["Kimya 9 · MEB ders kitabı · 1. tema, 1.2.2. Atom Orbitalleri ve Elektron Dizilimi, s. 54–66"],
   parts: [
+    ...closeup.parts,
     [1, "s orbitali", "Küresel", "Orbital biçimleri", "Elektronun bulunma olasılığı çekirdekten her yönde aynıdır.", "Her enerji düzeyinde bir s orbitali vardır."],
     [2, "p orbitalleri", "pₓ, pᵧ, p_z", "Orbital biçimleri", "Birbirine dik üç eksen boyunca uzanan iki loblu orbitallerdir.", "2. enerji düzeyinden itibaren bulunur."],
     [3, "d orbitali", "Dört loblu", "Orbital biçimleri", "Beş d orbitalinin dördü yonca biçimindedir.", "3. enerji düzeyinden itibaren bulunur."],
@@ -85,6 +87,7 @@ export default {
     [7, "Enerji", "Artan enerji", "Elektron dizilimi", "4s orbitali 3d'den önce dolar.", "Sıra: 1s 2s 2p 3s 3p 4s 3d…"],
   ],
   views: [
+    closeup.view,
     {
       name: "Orbital biçimleri",
       hash: "bicim",

@@ -1,3 +1,4 @@
+import { fuel as closeup } from "./lab/environment.js"
 import { glass, liquid, wire, flow, bulb, compound, atom, cylinder, place, palette, seeded, mix, ease, span, clamp, sin, cos, tau, loop, num, show } from "./lab/kit.js"
 const { rust, blue, gold, ink, steel, green, red, plum, sky, white, aqua, cream, copper, jade } = palette
 
@@ -65,6 +66,7 @@ function fuelCell(c) {
 export default {
   sources: ["Kimya 11 · MEB ders kitabı · 3. tema, 3.1.1. Yeşil Hidrojen ve Yakıt Pilleri, s. 285–295"],
   parts: [
+    ...closeup.parts,
     [1, "Güneş paneli", "Yenilenebilir enerji", "Elektroliz", "Güneş ışığından elektrik üretir.", "Yenilenebilir elektrikle üretilen hidrojene yeşil hidrojen denir."],
     [2, "Elektroliz kabı", "Su ve elektrolit", "Elektroliz", "Elektrik akımı suyu bileşenlerine ayırır.", "2 H₂O(s) → 2 H₂(g) + O₂(g)"],
     [3, "Hidrojen tüpü", "Katot (−)", "Elektroliz", "Katotta H₂ gazı toplanır; hacmi O₂'nin iki katıdır.", "4 H₂O + 4e⁻ → 2 H₂ + 4 OH⁻"],
@@ -83,6 +85,7 @@ export default {
     [16, "Su", "H₂O", "Yakıt pili", "Tek atık üründür.", "Karbon dioksit salımı yoktur."],
   ],
   views: [
+    closeup.view,
     {
       name: "Elektroliz",
       hash: "elektroliz",

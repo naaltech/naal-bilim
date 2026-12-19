@@ -1,3 +1,4 @@
+import { peroxide as closeup } from "./lab/bench.js"
 import { compound, molecule, crate, chart, glass, liquid, cylinder, arrow, fixedArrow, dashed, tint, palette, seeded, bounce, mix, ease, span, clamp, exp, sin, cos, tau, loop, num, int, show, place } from "./lab/kit.js"
 const { rust, blue, gold, ink, steel, green, red, plum, sky, white, aqua, brown, cream } = palette
 
@@ -98,6 +99,7 @@ function color(c) {
 export default {
   sources: ["Kimya 11 · MEB ders kitabı · 1. tema, 1.2.2. Tepkime Hızı ve Hız Ölçüm Yöntemleri, s. 60–69"],
   parts: [
+    ...closeup.parts,
     [1, "Hidrojen peroksit", "H₂O₂", "Derişim–zaman", "Tepken olduğu için zamanla azalır.", "Ortalama hız = −Δ[H₂O₂] / Δt"],
     [2, "Su", "H₂O", "Derişim–zaman", "Ürün olarak oluşur.", "2 H₂O₂ → 2 H₂O + O₂"],
     [3, "Oksijen", "O₂", "Derişim–zaman", "Her 2 H₂O₂ molekülünden 1 O₂ oluşur.", "Oksijenin oluşma hızı H₂O₂'nin harcanma hızının yarısıdır."],
@@ -115,6 +117,7 @@ export default {
     [15, "Renk–zaman grafiği", "[Br₂]", "Renk değişimi", "Renk şiddeti brom derişimiyle orantılıdır.", "Renkli bir madde varsa hız renk değişiminden izlenebilir."],
   ],
   views: [
+    closeup.view,
     {
       name: "Derişim–zaman",
       hash: "derisim",

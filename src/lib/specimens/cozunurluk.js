@@ -1,3 +1,4 @@
+import { crystals as closeup } from "./lab/bench.js"
 import { glass, liquid, cylinder, flame, chart, place, palette, seeded, bounce, ease, span, mix, clamp, sin, cos, tau, loop, show, num, int } from "./lab/kit.js"
 const { rust, blue, gold, ink, steel, aqua, white, green, sky, cream, red, plum } = palette
 
@@ -79,6 +80,7 @@ const PI2 = Math.PI / 2
 export default {
   sources: ["Kimya 10 · MEB ders kitabı · 2. tema, 2.1.4–2.1.6. Çözünürlük, Çözünürlüğe Etki Eden Faktörler ve Çözeltilerin Sınıflandırılması, s. 167–190"],
   parts: [
+    ...closeup.parts,
     [1, "KNO₃ eğrisi", "Potasyum nitrat", "Çözünürlük eğrisi", "Çözünürlüğü sıcaklıkla hızla artar.", "20 °C'de 31,6 g, 60 °C'de 110 g / 100 g su."],
     [2, "NaCl eğrisi", "Sofra tuzu", "Çözünürlük eğrisi", "Çözünürlüğü sıcaklıkla çok az değişir.", "20 °C'de 36 g / 100 g su."],
     [3, "Beher", "100 g su + 100 g KNO₃", "Çözünürlük eğrisi", "Isıtıldıkça dipteki katı çözünür.", "Yaklaşık 52 °C'de bütün KNO₃ çözünür."],
@@ -92,6 +94,7 @@ export default {
     [11, "Gazoz şişesi", "Karbonatlı içecek", "Gazların çözünürlüğü", "İçindeki su–CO₂ çözeltisi.", "Balıklar sıcak yaz günlerinde suda az oksijen bulur."],
   ],
   views: [
+    closeup.view,
     {
       name: "Çözünürlük eğrisi",
       hash: "egri",

@@ -1,3 +1,4 @@
+import { osmosis as closeup } from "./lab/bench.js"
 import { glass, liquid, flame, chart, thermometer, place, palette, seeded, mix, clamp, sin, tau, loop, show, num, ease, span } from "./lab/kit.js"
 const { rust, blue, gold, ink, steel, aqua, white, green, iris, sky, cream, red, brown } = palette
 
@@ -90,6 +91,7 @@ function road(c) {
 export default {
   sources: ["Kimya 10 · MEB ders kitabı · 2. tema, 2.1.8. Koligatif Özellikler, s. 200–206"],
   parts: [
+    ...closeup.parts,
     [1, "Saf su", "100 °C'de kaynar", "Kaynama noktası", "Deniz seviyesinde 100 °C'de kaynar.", "Kaynarken sıcaklık sabit kalır."],
     [2, "Tuzlu su", "1 molal NaCl", "Kaynama noktası", "Çözünen tanecikler buhar basıncını düşürür; kaynama noktası yükselir.", "ΔTk = Kk · m · i = 0,52 × 1 × 2 = 1,04 °C"],
     [3, "Isınma grafiği", "Sıcaklık–zaman", "Kaynama noktası", "Tuzlu suyun eğrisi daha yüksek sıcaklıkta düzleşir.", "Koligatif özellikler tanecik sayısına bağlıdır, cinsine bağlı değildir."],
@@ -102,6 +104,7 @@ export default {
     [10, "Tuzlama aracı", "Kamyon", "Yollara tuz", "Yola tuz serper.", "Antifriz de aynı ilkeyle motor suyunun donmasını önler."],
   ],
   views: [
+    closeup.view,
     {
       name: "Kaynama noktası",
       hash: "kaynama",

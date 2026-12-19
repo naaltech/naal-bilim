@@ -1,3 +1,4 @@
+import { combustion as closeup } from "./lab/molecular.js"
 import { arrow, glass, liquid, place, palette, seeded, span, ease, sin, tau, loop, show } from "./lab/kit.js"
 import { rearrange } from "./lab/react.js"
 const { rust, blue, gold, ink, steel, aqua, white, brown, cream } = palette
@@ -70,6 +71,7 @@ function limiting(c) {
 export default {
   sources: ["Kimya 10 · MEB ders kitabı · 1. tema, 1.1.4–1.1.5. Tepkime Denklemlerinin Denkleştirilmesi ve Kimyasal Hesaplamalar, s. 61–76"],
   parts: [
+    ...closeup.parts,
     [1, "Hidrojen atomları", "4 H", "Denkleştirme", "Tepkimeden önce de sonra da dört hidrojen atomu vardır.", "2 H₂ + O₂ → 2 H₂O"],
     [2, "Oksijen atomları", "2 O", "Denkleştirme", "O₂ molekülünün iki atomu iki ayrı su molekülüne dağılır.", "Bu yüzden suyun önüne 2 katsayısı gelir."],
     [3, "Bağlar", "Kopan ve oluşan bağlar", "Denkleştirme", "Tepkimede atomlar arasındaki bağlar kopar ve yeni bağlar oluşur; atomlar korunur.", "Katsayılar molekül sayılarının oranını gösterir."],
@@ -82,6 +84,7 @@ export default {
     [10, "Terazi", "Eşit kollu", "Kütlenin korunumu", "Tepkime boyunca dengede kalır.", "Kapalı sistemde toplam kütle değişmez."],
   ],
   views: [
+    closeup.view,
     {
       name: "Denkleştirme",
       hash: "denklestirme",

@@ -1,3 +1,4 @@
+import { diamond as closeup } from "./lab/structure.js"
 import { compound, bond, thermometer, place, palette, seeded, ease, span, mix, sin, cos, tau, loop, int } from "./lab/kit.js"
 const { rust, blue, gold, ink, steel, green, sky, iris, aqua, copper, cream, plum } = palette
 
@@ -109,6 +110,7 @@ function types(c) {
 export default {
   sources: ["Kimya 9 · MEB ders kitabı · 2. tema, 2.2.2. Katılar ve Özellikleri, s. 159–165"],
   parts: [
+    ...closeup.parts,
     [1, "Kristal katı", "Düzenli tanecikler", "Erime", "Tanecikler düzenli ve tekrarlanan bir örgüde dizilir; belirli bir erime sıcaklığı vardır.", "Buz 0 °C'de, sofra tuzu 801 °C'de erir."],
     [2, "Amorf katı", "Düzensiz tanecikler", "Erime", "Tanecikleri gelişigüzel dizilmiştir; ısıtılınca belirli bir sıcaklıkta değil, bir aralıkta yumuşar.", "Cam, plastik ve tereyağı amorf katıdır."],
     [3, "Isıtıcı", "Sıcak levha", "Erime", "İki katıyı aynı hızla ısıtır.", "Isınan taneciklerin titreşimi artar."],
@@ -119,6 +121,7 @@ export default {
     [8, "Metalik kristal", "Bakır", "Kristal türleri", "Katyonlar elektron denizi içinde sık istiflenir.", "Isı ve elektriği iyi iletir, dövülebilir."],
   ],
   views: [
+    closeup.view,
     {
       name: "Erime",
       hash: "erime",

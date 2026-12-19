@@ -1,3 +1,4 @@
+import { nitrogen as closeup } from "./lab/molecular.js"
 import { compound, arrow, fixedArrow, dashed, elements, palette, mix, ease, span, num, int, show } from "./lab/kit.js"
 import { rearrange, place as at } from "./lab/react.js"
 const { rust, blue, gold, ink, steel, green, red, plum, sky, cream } = palette
@@ -75,6 +76,7 @@ function strength(c) {
 export default {
   sources: ["Kimya 11 · MEB ders kitabı · 1. tema, 1.1.3. Bağ Enerjileri ve Tepkime Entalpisi, s. 28–37"],
   parts: [
+    ...closeup.parts,
     [1, "Hidrojen atomları", "H", "Bağ kırılması ve oluşumu", "H–H bağı kırılınca serbest atomlara ayrılır.", "Bağ kırmak her zaman enerji gerektirir."],
     [2, "Klor atomları", "Cl", "Bağ kırılması ve oluşumu", "Cl–Cl bağı kırılınca serbest atomlara ayrılır.", "Cl–Cl bağ enerjisi 243 kJ/mol"],
     [3, "Kırılan bağlar", "H–H ve Cl–Cl", "Bağ kırılması ve oluşumu", "Tepkenlerdeki bağlar kopar.", "Alınan enerji: 436 + 243 = 679 kJ"],
@@ -90,6 +92,7 @@ export default {
     [13, "Azot", "N≡N, 945 kJ/mol", "Bağ sağlamlığı", "Üçlü bağ çok güçlüdür; azot gazı bu yüzden tepkimeye zor girer.", "Havanın %78'i tepkimeye isteksiz N₂ gazıdır."],
   ],
   views: [
+    closeup.view,
     {
       name: "Bağ kırılması ve oluşumu",
       hash: "kirilma",

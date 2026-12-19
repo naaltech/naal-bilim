@@ -1,3 +1,4 @@
+import { balance as closeup } from "./lab/bench.js"
 import { glass, liquid, cylinder, compound, palette, seeded, num, sci, loop, show, mix } from "./lab/kit.js"
 const cbrt = Math.cbrt
 const { rust, blue, gold, ink, steel, aqua, white, green, copper, cream, red, sky } = palette
@@ -59,6 +60,7 @@ function volume(c) {
 export default {
   sources: ["Kimya 10 · MEB ders kitabı · 1. tema, 1.1.3. Mol Kavramı, s. 47–60"],
   parts: [
+    ...closeup.parts,
     [1, "Karbon", "12 g", "Bir mol", "1 mol karbon atomunun kütlesi 12 gramdır.", "Mol, 12 g karbon-12'deki atom sayısı kadar tanecik içeren madde miktarıdır."],
     [2, "Su", "18 g = 18 mL", "Bir mol", "1 mol su molekülü yaklaşık bir yemek kaşığı sudur.", "H₂O: 2 × 1 + 16 = 18 g/mol"],
     [3, "Sofra tuzu", "58,5 g", "Bir mol", "1 mol NaCl birimi.", "NaCl: 23 + 35,5 = 58,5 g/mol"],
@@ -71,6 +73,7 @@ export default {
     [10, "Karbon dioksit balonu", "44 g", "Molar hacim", "1 mol CO₂ de 22,4 L hacim kaplar.", "Gazın cinsi molar hacmi etkilemez."],
   ],
   views: [
+    closeup.view,
     {
       name: "Bir mol",
       hash: "bir-mol",

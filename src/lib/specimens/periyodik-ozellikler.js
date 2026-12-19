@@ -1,6 +1,7 @@
-import { cylinder, palette, num, int, show, mix, ease, span, cos, sin, tau, loop } from "./lab/kit.js"
+import { stamp } from "./lab/materials.js"
+import { cylinder, palette, num, int, mix, ease, span, cos, sin, tau } from "./lab/kit.js"
 import { table } from "./lab/table.js"
-const { rust, blue, gold, ink, steel, jade, plum, sky, iris, aqua, cream, lime, green, red } = palette
+const { rust, blue, gold, ink, steel, jade, plum, iris, aqua, cream, lime, green } = palette
 
 // Tablo yere yatırılır: grup x, periyot z ekseninde. Sütun yüksekliği özelliğin değeri.
 const spot = (g, p) => [-51 + 6 * (g - 1), 0, -12 + 8 * (p - 1)]
@@ -20,6 +21,11 @@ function bars(name) {
       const h = Math.max(0.4, value(row) * k)
       const fam = family(g, row[0])
       cylinder(c, fam || id, spot(g, p), 2.3, h, fam === 4 ? plum : fam === 5 ? lime : fam === 6 ? aqua : color, null, 16)
+      const [x, , z] = spot(g, p)
+      const part = fam || id
+      c.ring(part, [x, h, z], 2.14, 0.15, ink, [Math.PI / 2, 0, 0])
+      stamp(c, part, row[0], [x, h + 0.03, z], 2.8, null, "#142130", [-Math.PI / 2, 0, 0])
+      for (let y = 4; y < h - 1; y += 4) c.ring(part, [x, y, z], 2.3, 0.075, cream, [Math.PI / 2, 0, 0])
       return h
     })
     const marker = c.ball(7, [0, 0, 0], 1.8, gold)
@@ -35,7 +41,13 @@ function caption(name) {
   return (t) => {
     const row = table[pick(t)]
     const v = value(row)
-    return row[1] + " (" + row[0] + "): " + (v ? (name === "elektronegatiflik" ? num(v, 2) : int(v)) + unit : "soy gazların elektronegatifliği tanımlanmaz")
+    return (
+      row[1] +
+      " (" +
+      row[0] +
+      "): " +
+      (v ? (name === "elektronegatiflik" ? num(v, 2) : int(v)) + unit : "soy gazların elektronegatifliği tanımlanmaz")
+    )
   }
 }
 // Atomdan iyona: Na bir elektron verir ve küçülür, Cl bir elektron alır ve büyür.
@@ -82,7 +94,7 @@ export default {
       labels: [1, 4, 5, 6, 7],
       hint: "Bir element seç.",
       motion: "Element",
-      eye: [0.15, 0.7, 1],
+      eye: [0.18, 1.3, 1],
       samples: [18 / 35],
       draw: bars("yaricap"),
       caption: caption("yaricap"),
@@ -93,7 +105,7 @@ export default {
       labels: [2, 4, 6, 7],
       hint: "Bir element seç.",
       motion: "Element",
-      eye: [0.15, 0.7, 1],
+      eye: [0.18, 1.3, 1],
       samples: [1 / 35],
       draw: bars("iyonlasma"),
       caption: caption("iyonlasma"),
@@ -104,7 +116,7 @@ export default {
       labels: [3, 5, 7],
       hint: "Bir element seç.",
       motion: "Element",
-      eye: [0.15, 0.7, 1],
+      eye: [0.18, 1.3, 1],
       samples: [8 / 35],
       draw: bars("elektronegatiflik"),
       caption: caption("elektronegatiflik"),

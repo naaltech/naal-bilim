@@ -1,3 +1,4 @@
+import { metal as closeup } from "./lab/structure.js"
 import { cell, wire, place, palette, bounce, seeded, ease, span, mix, sin, cos, PI, tau, loop } from "./lab/kit.js"
 const { rust, blue, gold, ink, steel, copper, sky, brown, cream } = palette
 
@@ -61,12 +62,14 @@ function malleable(c) {
 export default {
   sources: ["Kimya 9 · MEB ders kitabı · 2. tema, 2.1.1. Metalik Bağ, s. 108–113"],
   parts: [
+    ...closeup.parts,
     [1, "Metal katyonları", "Cu⁺ örgüsü", "Elektron denizi", "Değerlik elektronlarını ortaklaşa kullanan atomlar düzenli bir örgüde dizilir.", "Bakır, demir ve alüminyum metalik bağlıdır."],
     [2, "Serbest elektronlar", "Elektron denizi", "Elektron denizi", "Değerlik elektronları tek bir atoma bağlı değildir; bütün örgüde dolaşır.", "Metalik bağ, katyonlarla elektron denizi arasındaki çekim kuvvetidir."],
     [3, "Pil", "Gerilim kaynağı", "Elektrik iletkenliği", "Uçlarına bağlanan metal telde elektronlar negatif uçtan pozitif uca sürüklenir.", "Metaller iyi elektrik iletkenidir."],
     [4, "Çekiç", "Dış kuvvet", "Dövülebilirlik", "Vurulan metalin katmanları birbiri üzerinden kayar ama elektron denizi bağı korur.", "Metaller tel ve levha hâline getirilebilir."],
   ],
   views: [
+    closeup.view,
     {
       name: "Elektron denizi",
       hash: "deniz",

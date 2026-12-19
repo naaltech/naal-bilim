@@ -1,3 +1,4 @@
+import { hydrogenNetwork as closeup } from "./lab/molecular.js"
 import { compound, dashes, dashed, place, palette, sin, cos, PI, tau, loop } from "./lab/kit.js"
 const atan2 = Math.atan2
 const { rust, blue, gold, ink, steel, green, sky, iris, plum, aqua } = palette
@@ -99,6 +100,7 @@ function hydration(c) {
 export default {
   sources: ["Kimya 9 · MEB ders kitabı · 2. tema, 2.2.1. Moleküller Arası Etkileşimler, s. 147–158"],
   parts: [
+    ...closeup.parts,
     [1, "HCl molekülleri", "Polar moleküller", "Dipol–dipol", "Kalıcı dipolleri vardır.", "Hidrojen klorür oda koşullarında gazdır."],
     [2, "Dipol–dipol etkileşimi", "δ⁺ ··· δ⁻", "Dipol–dipol", "Bir molekülün pozitif ucu komşusunun negatif ucunu çeker.", "Kovalent bağdan çok daha zayıftır."],
     [3, "Su molekülleri", "H₂O", "Hidrojen bağı", "Her su molekülü dört komşusuyla hidrojen bağı kurabilir.", "Buzun açık yapısı ve suyun yüksek kaynama noktası hidrojen bağlarından gelir."],
@@ -111,6 +113,7 @@ export default {
     [10, "Hidratasyon kabuğu", "Su molekülleri", "İyon–dipol", "İyonu saran su molekülleri iyonu çözeltide kararlı tutar.", "İyon–dipol etkileşimi hidrojen bağından güçlüdür."],
   ],
   views: [
+    closeup.view,
     {
       name: "Dipol–dipol",
       hash: "dipol",

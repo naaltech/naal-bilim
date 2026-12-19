@@ -1,3 +1,4 @@
+import { calorimeter as closeup } from "./lab/bench.js"
 import { glass, liquid, flame, thermometer, compound, fixedArrow, arrow, place, palette, seeded, bounce, loop, mix, ease, span, clamp, sin, cos, tau, num, int, show } from "./lab/kit.js"
 import { energy } from "./lab/energy.js"
 const { rust, blue, gold, ink, steel, aqua, white, green, sky, cream, red, plum, iris, jade } = palette
@@ -77,6 +78,7 @@ function hess(c) {
 export default {
   sources: ["Kimya 11 · MEB ders kitabı · 1. tema, 1.1.1–1.1.4. Tepkimelerde Isı Değişimi, Oluşum Entalpisi, Bağ Enerjileri ve Hess Yasası, s. 15–47"],
   parts: [
+    ...closeup.parts,
     [1, "Beher", "Su", "Ekzotermik tepkime", "Tepkimenin ortamla alışverişi yaptığı ısıyı gösterir.", "Isı, sıcaklık farkı nedeniyle aktarılan enerjidir."],
     [2, "Bek alevi", "CH₄ yanması", "Ekzotermik tepkime", "Metan yanarken ısı açığa çıkar.", "CH₄ + 2 O₂ → CO₂ + 2 H₂O  ΔH = −890 kJ"],
     [3, "Termometre", "Ortam sıcaklığı", "Ekzotermik tepkime", "Ekzotermik tepkimede ortamın sıcaklığı artar, endotermikte azalır.", "Kalorimetre kabı tepkime ısısını ölçer."],
@@ -93,6 +95,7 @@ export default {
     [13, "İki adım", "−110,5 + (−283)", "Hess yasası", "Adımların entalpileri toplanınca aynı sonuç bulunur.", "Entalpi hâl fonksiyonudur: yoldan bağımsızdır."],
   ],
   views: [
+    closeup.view,
     {
       name: "Ekzotermik tepkime",
       hash: "ekzotermik",
