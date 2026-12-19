@@ -60,4 +60,8 @@ export const experiments = [
     name: "İnsan beyni",
     href: "/laboratuvar/beyin",
   },
+  {
+    name: "İnsan gözü",
+    href: "/laboratuvar/goz",
+  },
 ] as const

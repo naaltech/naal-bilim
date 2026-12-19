@@ -1,129 +1,17 @@
 ---
-import "@fontsource-variable/geist"
-import "@fontsource-variable/source-serif-4/wght-italic.css"
-import "@/lib/beyin/style.css"
+import Atlas from "@/layouts/Atlas.astro"
 import mark from "@/assets/beyin/beyin.svg?url"
-import { icons } from "@/lib/beyin/icons"
-
-const title = "İnsan beyni | NAAL Bilim"
-const description = "İnsan beynini döndür, yakınlaştır, yarım küreleri ayır. 23 yapıyı üç boyutlu modelde incele."
-const site = "https://bilim.naal.org.tr"
 ---
-
-<!doctype html>
-<html lang="tr">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#ffffff" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={`${site}/laboratuvar/beyin`} />
-    <style is:inline>@view-transition{navigation:auto}</style>
-    <link rel="icon" href="/favicon.ico" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta property="og:type" content="website" />
-    <meta property="og:locale" content="tr_TR" />
-    <meta property="og:url" content={`${site}/laboratuvar/beyin`} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:image" content={`${site}/og.png`} />
-    <meta name="twitter:card" content="summary_large_image" />
-  </head>
-  <body>
-    <header>
-      <h1>
-        <a id="back" href="/laboratuvar" title="Sanal Laboratuvar" aria-label="Sanal Laboratuvar"><Fragment set:html={icons.previous} /><span>Laboratuvar</span></a>
-        <span class="experiment" aria-hidden="true">VIII</span>
-        İnsan beyni
-      </h1>
-      <div class="toptools">
-        <button id="labels" aria-pressed="true" aria-label="Etiketler">
-          <Fragment set:html={icons.labels} /><span>Etiketler</span><b></b>
-        </button>
-        <button id="index" aria-label="Yapı dizini">
-          <Fragment set:html={icons.index} /><span>Yapı dizini</span>
-        </button>
-        <button id="info" class="ico" title="Kullanım ve kaynaklar" aria-label="Kullanım ve kaynaklar">
-          <Fragment set:html={icons.help} />
-        </button>
-        <button id="full" aria-label="Tam ekran" title="Tam ekran">
-          <Fragment set:html={icons.full} /><span>Tam ekran</span>
-        </button>
-      </div>
-    </header>
-    <main id="stage">
-      <canvas
-        id="view"
-        aria-label="İnsan beyni. Döndürmek için sürükle, bir yapıyı incelemek için seç."
-        tabindex="0"
-      ></canvas>
-      <div id="status" role="status"><img src={mark} alt="" /><span>Model hazırlanıyor…</span></div>
-      <div id="pins"></div>
-      <div id="tooltip"></div>
-      <aside id="detail" aria-live="polite" hidden></aside>
-      <div id="slider" hidden>
-        <label for="spread">Yarım küre aralığı</label
-        ><input type="range" min="0" max="100" value="78" id="spread" /><button
-          id="join"
-          class="ico"
-          aria-label="Birleştir"
-          title="Birleştir"
-        >
-          <Fragment set:html={icons.close} />
-        </button>
-      </div>
-      <div id="rail">
-        <button
-          class="ico"
-          id="split"
-          title="Yarım küreleri ayır"
-          aria-label="Yarım küreleri ayır"
-          aria-pressed="false"
-        >
-          <Fragment set:html={icons.split} />
-        </button>
-        <button
-          class="ico"
-          id="color"
-          title="Lobları renklendir"
-          aria-label="Lobları renklendir"
-          aria-pressed="false"
-        >
-          <Fragment set:html={icons.colors} />
-        </button>
-        <button
-          class="ico"
-          id="spin"
-          title="Otomatik döndür"
-          aria-label="Otomatik döndür"
-          aria-pressed="false"
-        >
-          <Fragment set:html={icons.spin} />
-        </button>
-        <button class="ico" id="reset" title="Görünümü sıfırla (0)" aria-label="Görünümü sıfırla">
-          <Fragment set:html={icons.reset} />
-        </button>
-      </div>
-    </main>
-    <footer>
-      <button id="plates" aria-label="Kitap çizimleri"><Fragment set:html={icons.plates} /><span>Kitap çizimleri</span></button>
-      <nav aria-label="Görünümler"></nav>
-      <div class="zoom">
-        <button id="minus" class="ico" aria-label="Uzaklaştır" title="Uzaklaştır">
-          <Fragment set:html={icons.minus} />
-        </button>
-        <button id="scale" aria-label="Yakınlaştırmayı sıfırla" title="Yakınlaştırmayı sıfırla">
-          100%
-        </button>
-        <button id="plus" class="ico" aria-label="Yakınlaştır" title="Yakınlaştır">
-          <Fragment set:html={icons.plus} />
-        </button>
-      </div>
-    </footer>
-    <dialog id="sheet" aria-labelledby="dialogtitle"></dialog>
-    <script>
-      import "@/lib/beyin/main"
-    </script>
-  </body>
-</html>
+<Atlas
+  name="İnsan beyni"
+  number="VIII"
+  description="İnsan beynini döndür, yakınlaştır, yarım küreleri ayır. 23 yapıyı üç boyutlu modelde incele."
+  mark={mark}
+  slider="Yarım küre aralığı"
+  tool="Yarım küreleri ayır"
+  colors="Lobları renklendir"
+>
+  <script>
+    import "@/lib/beyin/main"
+  </script>
+</Atlas>

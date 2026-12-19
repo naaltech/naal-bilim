@@ -1,0 +1,372 @@
+body.light {
+  grid-template-rows: var(--bar) minmax(0, 1fr) auto var(--bottom);
+  grid-template-columns: minmax(0, 1fr);
+}
+.light footer {
+  grid-row: 4;
+}
+.light nav button {
+  padding: 0 10px;
+  gap: 6px;
+}
+.light #stage {
+  overflow: hidden;
+}
+#study {
+  padding: 5px 12px 10px;
+  max-height: 33dvh;
+  overflow: auto;
+  scrollbar-width: thin;
+  z-index: 1;
+  background: white;
+}
+.tools,
+.choices,
+.measure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.tools {
+  font-size: 14px;
+}
+.choices {
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--muted);
+}
+.tools button,
+.tools select,
+.tools a,
+.atlas-next {
+  font: inherit;
+  font-weight: 550;
+  color: var(--active);
+  background: var(--paper);
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  padding: 8px 12px;
+  min-height: 36px;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.tools button:hover,
+.tools button[aria-pressed="true"],
+.atlas-next:hover,
+.tools a:hover {
+  background: var(--selected);
+  border-color: #9cdab6;
+}
+.choices button {
+  border: 1px solid transparent;
+  color: var(--soft);
+  background: transparent;
+}
+.choices button[aria-pressed="true"] {
+  box-shadow: 0 1px 3px #0002;
+  background: white;
+  color: var(--active);
+}
+.atlas-next {
+  display: inline-flex;
+  margin-top: 14px;
+  font-size: 14px;
+}
+.measure {
+  font-size: 13px;
+  font-weight: 550;
+  gap: 6px;
+  flex-wrap: nowrap;
+  margin: 0 8px;
+}
+.measure input {
+  width: clamp(94px, 12vw, 186px);
+  accent-color: var(--active);
+  padding: 6px 0;
+  cursor: ew-resize;
+}
+.measure input:focus-visible {
+  outline: 1px solid var(--active);
+}
+#observation {
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 1.38;
+  text-align: center;
+  max-width: 940px;
+  margin: 8px auto 0;
+  text-wrap: balance;
+}
+#observation:empty {
+  display: none;
+}
+#dragTree {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  cursor: move;
+  touch-action: none;
+  border: 1px dashed transparent;
+}
+#dragTree:hover,
+#dragTree:focus-visible {
+  border-color: var(--active);
+}
+#dragTree:after {
+  content: "↔";
+  position: absolute;
+  bottom: -22px;
+  color: var(--active);
+  font-size: 18px;
+  background: white;
+  padding: 0 5px;
+  border-radius: 4px;
+}
+dialog.wide {
+  width: 875px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.pair h3 {
+  font-size: 16px;
+  text-align: center;
+  color: var(--active);
+  margin-bottom: 8px;
+}
+.pair svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#blindtest {
+  position: relative;
+  height: 160px;
+  display: flex;
+  align-items: center;
+  --gap: 42%;
+}
+#blindtest b,
+#blindtest i {
+  position: absolute;
+  left: 14%;
+  font-size: 36px;
+}
+#blindtest i {
+  left: calc(14% + var(--gap));
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #c8412f;
+}
+.colorTools {
+  width: 100%;
+}
+#flower {
+  width: 112px;
+  height: auto;
+}
+.responses {
+  display: grid;
+  gap: 3px;
+  font-size: 11px;
+}
+.responses div {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.responses b {
+  width: 80px;
+  height: 6px;
+  display: block;
+  background: #eee;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.responses i {
+  display: block;
+  height: 100%;
+  background: #c44e41;
+}
+#cone1 {
+  background: #28945a;
+}
+#cone2 {
+  background: #377dca;
+}
+#adaptation {
+  font-size: 12px;
+  min-width: 95px;
+}
+.light .pin em {
+  max-width: 165px;
+}
+@media (max-width: 1220px) {
+  .light nav img {
+    display: none;
+  }
+  .light nav button {
+    font-size: 13px;
+    padding: 0 8px;
+  }
+}
+@media (max-width: 968px) {
+  .light #plates span {
+    display: none;
+  }
+  .light nav button {
+    font-size: 12px;
+    padding: 0 6px;
+  }
+}
+@media (max-width: 760px) and (min-height: 511px),
+  (max-width: 940px) and (orientation: portrait),
+  (max-width: 560px) {
+  .light {
+    --bottom: 88px;
+  }
+  .light nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    max-width: 530px;
+    width: calc(100% - 16px);
+  }
+  .light nav button {
+    height: 34px;
+    font-size: clamp(11px, 3.25vw, 14px);
+    padding: 0 2px;
+  }
+  .light .zoom,
+  .light #plates {
+    bottom: calc(var(--bottom) + var(--controls, 0px) + 2px);
+  }
+  .light #plates span {
+    display: inline;
+  }
+  .light #study {
+    padding: 4px 6px 7px;
+  }
+  .light .pin em {
+    max-width: 30vw;
+    overflow-wrap: anywhere;
+  }
+  .light .pin strong {
+    max-width: 32vw;
+  }
+  .light .pin em,
+  .light .pin strong {
+    text-wrap: balance;
+  }
+  .tools,
+  .choices {
+    gap: 4px;
+    font-size: 12px;
+  }
+  .choices {
+    gap: 0;
+  }
+  .measure {
+    font-size: 12px;
+    margin: 0 2px;
+    gap: 3px;
+  }
+  .measure input {
+    width: 88px;
+  }
+  #observation {
+    font-size: 12px;
+    margin-top: 5px;
+  }
+  .tools button,
+  .tools select,
+  .tools a {
+    font-size: 12px;
+    padding: 5px 7px;
+    min-height: 32px;
+  }
+  #flower {
+    width: 74px;
+  }
+  .colorTools {
+    gap: 5px;
+  }
+  .colorTools .measure {
+    flex-direction: column;
+  }
+  .responses b {
+    width: 52px;
+  }
+  .pair {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .pair svg {
+    max-height: 15dvh;
+  }
+  .wide p,
+  .pair h3 {
+    font-size: 13px;
+    margin: 5px 0 9px;
+  }
+}
+@media (max-height: 510px) and (min-width: 561px) {
+  .light nav button {
+    font-size: 11px;
+    padding: 0 4px;
+  }
+  .light .zoom .ico {
+    width: 24px;
+  }
+  .light #scale {
+    width: 35px;
+  }
+  #study {
+    padding: 2px 5px 5px;
+    max-height: 27dvh;
+  }
+  .tools,
+  .choices {
+    gap: 3px;
+  }
+  .tools button,
+  .tools a,
+  .tools select,
+  .measure,
+  #observation {
+    font-size: 11px;
+    padding: 4px 5px;
+    min-height: 24px;
+    margin: 0;
+  }
+  .measure input {
+    width: 78px;
+  }
+}
+#reflexEyes {
+  display: flex;
+  gap: 5px;
+}
+#reflexEyes i {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  background: repeating-conic-gradient(#388175 1deg, #1f7365 5deg);
+  border-radius: 100%;
+  border: 2px solid #19535a;
+}
+#reflexEyes i:after {
+  content: "";
+  width: var(--pupil, 8px);
+  height: var(--pupil, 8px);
+  background: #111;
+  border-radius: 100%;
+}
+#study[data-mode="5"] #observation {
+  min-height: 2.8em;
+}
