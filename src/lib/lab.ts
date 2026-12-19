@@ -352,8 +352,8 @@ new ResizeObserver(() => {
   fit(760, 360)
   draw()
 }).observe(canvas)
-choose(0)
-// Geri dönüldüğünde tarayıcı menüdeki seçimi geri yükler. Aynı deneyi aç.
+// Geri dönüldüğünde tarayıcı, menüdeki seçimi bu betikten önce veya sonra geri yükleyebilir.
+choose(menu.selectedIndex)
 addEventListener("pageshow", () => {
   if (menu.selectedIndex !== index) choose(menu.selectedIndex)
 })
