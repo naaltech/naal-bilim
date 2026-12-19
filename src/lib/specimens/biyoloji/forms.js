@@ -16,7 +16,7 @@ export function sheet(n, m, point) {
       const a = i * (m + 1) + j,
         b = a - m - 1
       pos.push(...point(i / n, j / m))
-      if (i && j) ix.push(b - 1, b, a, a, b - 1, a - 1)
+      if (i && j) ix.push(b - 1, b, a, b - 1, a, a - 1)
     }
   const geo = new T.BufferGeometry()
   geo.setIndex(ix)

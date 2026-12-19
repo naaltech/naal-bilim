@@ -1,3 +1,4 @@
+import { finishes } from "../../atlas/surfaces.js"
 import { PI, loop, sin, cos, tau, sheet } from "./forms.js"
 import { green, lime, jade, cream, brown, gold, blue, aqua, ink, rust, place } from "./atlas.js"
 export function height(x, z) {
@@ -33,7 +34,10 @@ export function valley(c, land, river, soil = land, cover = green) {
   c.box(soil, [0, -24.4, 0], [104, 0.9, 62], brown)
   c.mesh(
     river,
-    sheet(26, 32, (u, v) => [13 + 39 * u, -4 + u * 0.29 * sin(v * 48 + u * 19), 62 * v - 31]),
+    sheet(36, 54, (u, v) => {
+      const ripple = 0.21 * sin(v * 38 + u * 8 + 1.5 * sin(u * 13)) + 0.12 * sin(v * 27 - u * 14)
+      return [13 + 39 * u, -4 + u * ripple, 62 * v - 31]
+    }),
     aqua,
   )
   for (const s of [-1, 1])
@@ -63,7 +67,7 @@ export function valley(c, land, river, soil = land, cover = green) {
 }
 export function tree(c, id, x, z, s = 1, pine = true) {
   const g = place(c, [x, height(x, z), z], s)
-  c.tube(
+  const trunk = c.tube(
     id,
     [
       [0, -1, 0],
@@ -73,6 +77,7 @@ export function tree(c, id, x, z, s = 1, pine = true) {
     brown,
     g,
   )
+  trunk.userData.surface = finishes.indexOf("wood")
   if (pine)
     for (let i = 0; i < 3; i++)
       c.tube(
