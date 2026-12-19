@@ -1,0 +1,218 @@
+body.specimen {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: var(--bar) minmax(0, 1fr) auto var(--bottom);
+}
+.specimen footer {
+  grid-row: 4;
+}
+.specimen #stage {
+  overflow: hidden;
+}
+.specimen .pin {
+  max-width: min(17vw, 185px);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.specimen h1 {
+  min-width: 0;
+}
+.specimen .model-name {
+  white-space: normal;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.specimen nav {
+  max-width: calc(100% - 356px);
+}
+.specimen nav button {
+  padding: 0 12px;
+  white-space: normal;
+  text-wrap: balance;
+  line-height: 1.15;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.spec-link {
+  display: block;
+  margin-top: 12px;
+  color: var(--active);
+  font-size: 14px;
+  text-decoration: none;
+  font-weight: 580;
+}
+#sequence {
+  text-align: center;
+  max-width: 940px;
+  margin: auto;
+  padding: 5px 16px 14px;
+  line-height: 1.38;
+  color: var(--soft);
+  font-size: 14px;
+  text-wrap: balance;
+}
+#sequence div {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+#sequence button {
+  background: var(--active);
+  color: var(--paper);
+  font-weight: 550;
+  min-width: 103px;
+  height: 34px;
+  padding: 4px 8px;
+}
+#sequence input {
+  accent-color: var(--active);
+  width: min(40vw, 265px);
+  cursor: ew-resize;
+}
+#sequence output {
+  font-variant-numeric: tabular-nums;
+  width: 44px;
+}
+@media (max-width: 1180px) {
+  .specimen #related-models span,
+  .specimen #back span {
+    display: none;
+  }
+  .specimen #back {
+    padding: 0;
+    width: 36px;
+    justify-content: center;
+    margin: 0;
+  }
+  .specimen nav {
+    max-width: calc(100% - 310px);
+  }
+  .specimen nav button {
+    font-size: 13px;
+    padding: 0 7px;
+  }
+  .specimen .pin {
+    max-width: 135px;
+  }
+  .specimen .pin strong {
+    font-size: 14px;
+  }
+  .specimen .pin em {
+    font-size: 12px;
+  }
+}
+@media (max-width: 1000px) {
+  .specimen .toptools button span {
+    display: none;
+  }
+  .specimen nav button {
+    font-size: 12px;
+    padding: 0 4px;
+  }
+}
+@media (max-width: 760px) and (min-height: 511px),
+  (max-width: 940px) and (orientation: portrait),
+  (max-width: 560px) {
+  .specimen nav {
+    width: calc(100% - 12px);
+    max-width: 680px;
+  }
+  .specimen nav button {
+    font-size: clamp(10px, 3vw, 14px);
+    padding: 0 2px;
+    flex: 1 1 auto;
+  }
+  .specimen .zoom,
+  .specimen #related-models {
+    bottom: calc(var(--bottom) + var(--sequence, 0px) + 1px);
+  }
+  .specimen #related-models span {
+    display: inline;
+  }
+  .specimen .pin {
+    max-width: 30vw;
+  }
+  .specimen .pin strong {
+    font-size: clamp(11px, 3.25vw, 15px);
+  }
+  .specimen .pin em {
+    font-size: clamp(10px, 2.75vw, 13px);
+  }
+  #sequence {
+    padding: 4px 9px 8px;
+    font-size: 12px;
+  }
+  #sequence div {
+    gap: 6px;
+    margin-bottom: 5px;
+  }
+  #sequence button {
+    height: 30px;
+    min-width: 92px;
+  }
+  .specimen .experiment {
+    display: none;
+  }
+  .specimen .model-name {
+    font-size: clamp(14px, 4vw, 19px);
+  }
+}
+@media (max-height: 510px) and (min-width: 561px) {
+  #sequence {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 1px 10px 4px;
+    font-size: 11px;
+  }
+  #sequence div {
+    margin: 0;
+    gap: 4px;
+  }
+  #sequence input {
+    width: 14vw;
+  }
+  #sequence button {
+    height: 25px;
+    min-width: 70px;
+  }
+  .specimen .pin em,
+  .specimen .experiment {
+    display: none;
+  }
+  .specimen .pin strong {
+    font-size: 12px;
+  }
+  .specimen .pin {
+    max-width: 18vw;
+  }
+  .specimen nav {
+    max-width: calc(100% - 264px);
+  }
+  .specimen nav button {
+    font-size: 11px;
+  }
+}
+@media (max-height: 650px) and (max-width: 560px) {
+  .specimen .pin em {
+    display: none;
+  }
+}
+.specimen nav.many {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  overscroll-behavior-inline: contain;
+}
+.specimen nav.many button {
+  flex: 1 0 auto;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .specimen nav.many button {
+    font-size: 12px;
+    padding: 0 10px;
+  }
+}

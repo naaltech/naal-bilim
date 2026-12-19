@@ -3,7 +3,7 @@ import "@fontsource-variable/geist"
 import "@fontsource-variable/source-serif-4/wght-italic.css"
 import "@/lib/atlas/style.css"
 import sun from "heroicons/24/outline/sun.svg?raw"
-import { experiments } from "@/lib/experiments"
+import { atlases } from "@/lib/topics"
 import { toRoman } from "@/lib/supabase"
 import { icons } from "@/lib/atlas/icons"
 
@@ -14,12 +14,13 @@ interface Props {
   tool: string
   colors: string
   light?: boolean
+  specimen?: boolean
 }
-const { description, mark, slider, tool, colors, light } = Astro.props
+const { description, mark, slider, tool, colors, light, specimen } = Astro.props
 const path = Astro.url.pathname.replace(/(\.html|\/)$/, "")
-const index = experiments.findIndex((item) => "href" in item && item.href === path)
+const index = atlases.findIndex((item) => item.href === path)
 if (index < 0) throw new Error(`Laboratuvarda tanımlı olmayan model: ${path}`)
-const name = experiments[index].name
+const name = atlases[index].name
 const number = toRoman(index + 1)
 const title = name + " | NAAL Bilim"
 const tagColor = ["primary", "cyan", "yellow"][index % 3]
@@ -47,7 +48,7 @@ const url = new URL(path, Astro.site)
     <meta property="og:image" content={new URL("/og.png", Astro.site)} />
     <meta name="twitter:card" content="summary_large_image" />
   </head>
-  <body class:list={{ light }}>
+  <body class:list={{ light, specimen }}>
     <header>
       <h1>
         <a id="back" href="/laboratuvar" title="Sanal Laboratuvar" aria-label="Sanal Laboratuvar"><Fragment set:html={icons.previous} /><span>Laboratuvar</span></a>
@@ -94,6 +95,7 @@ const url = new URL(path, Astro.site)
         <button
           class="ico"
           id="split"
+          hidden={specimen}
           title={tool}
           aria-label={tool}
           aria-pressed="false"
@@ -124,6 +126,11 @@ const url = new URL(path, Astro.site)
       </div>
     </main>
     <footer>
+      {specimen && (
+        <button id="related-models" aria-label="İlgili modeller" disabled>
+          <Fragment set:html={icons.related} /><span>İlgili modeller</span>
+        </button>
+      )}
       <nav aria-label="Görünümler"></nav>
       <div class="zoom">
         <button id="minus" class="ico" aria-label="Uzaklaştır" title="Uzaklaştır">

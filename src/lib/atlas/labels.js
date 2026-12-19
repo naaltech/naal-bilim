@@ -10,7 +10,7 @@ export function pointers(meshes, camera, select, hover, config) {
   const objects = meshes
     .filter((m) => !m.userData.decorative)
     .map((mesh) => {
-      mesh.geometry.boundsTree = new MeshBVH(mesh.geometry)
+      mesh.geometry.boundsTree ??= new MeshBVH(mesh.geometry)
       mesh.raycast = acceleratedRaycast
       return { mesh, bounds: new T.Box3() }
     })
@@ -282,10 +282,13 @@ export function pointers(meshes, camera, select, hover, config) {
       "(max-width:760px) and (min-height:511px),(max-width:940px) and (orientation:portrait),(max-width:560px)",
     ).matches
     // Yandan bakış sınırı belirgin biçimde geçilince yön değiştir.
-    const facing = camera.matrixWorld.elements[10]
+    const view = modes[mode]
+    const axis = camera.matrixWorld.elements
+    const facing = view.labelAxis
+      ? view.labelAxis.x * axis[8] + view.labelAxis.y * axis[9] + view.labelAxis.z * axis[10]
+      : axis[10]
     const oldFront = front
     if (reveal || Math.abs(facing) > 0.13) front = facing > 0
-    const view = modes[mode]
     const compact = !small && h < 420 && view.compact
     const rows = compact ? view.compactRows : view.rows
     let { left, right } = view

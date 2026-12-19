@@ -1,0 +1,104 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { readFile, access } from "node:fs/promises"
+import { Scene, MeshBasicMaterial } from "three"
+import { topics, atlases } from "../src/lib/topics.ts"
+import { buildView } from "../src/lib/specimen/geometry.js"
+import { measure } from "../src/lib/specimen/framing.js"
+import { connections } from "../src/lib/specimen/connections.js"
+
+// Tarayıcıdaki URL tabanlı anatomik veri yüklemesini ağ kullanmadan sına.
+const files = new Map()
+test.before(async () => {
+  const fetch = globalThis.fetch
+  try {
+    globalThis.fetch = async (url) => {
+      assert.equal(url.protocol, "file:")
+      return new Response(await readFile(url))
+    }
+    for (const [slug] of topics)
+      files.set(slug, (await import("../src/lib/specimens/" + slug + ".js")).default)
+  } finally {
+    globalThis.fetch = fetch
+  }
+})
+
+test("Her modelin tek bir yolu ve galeri resmi var", async () => {
+  assert.equal(new Set(atlases.map((m) => m.href)).size, atlases.length)
+  for (const { slug } of atlases)
+    await access(new URL("../src/assets/specimens/" + slug + ".webp", import.meta.url))
+  for (const [slug, targets] of Object.entries(connections)) {
+    for (const [id, link] of Object.entries(targets)) {
+      assert.ok(
+        files.get(slug).parts.some((row) => row[0] === +id),
+        slug + "#" + id,
+      )
+      const [other, hash] = link.split("#")
+      assert.ok(
+        atlases.some((m) => m.slug === other),
+        link,
+      )
+      const target = files.get(other)
+      if (target && hash)
+        assert.ok(
+          target.views.some((v) => v.hash === hash) || target.parts.some((row) => row[0] === +hash),
+          link,
+        )
+    }
+  }
+})
+
+for (const [slug, name] of topics) {
+  test(name, () => {
+    const { parts, views, sources } = files.get(slug)
+    const ids = new Set(parts.map((p) => p[0]))
+    const seen = new Set()
+    assert.ok(sources.length)
+    assert.equal(ids.size, parts.length)
+    assert.equal(new Set(views.map((v) => v.hash)).size, views.length)
+    for (const [i, view] of views.entries()) {
+      const scene = new Scene()
+      const model = buildView(view, i, scene, new MeshBasicMaterial())
+      const { objects, advance } = model
+      const label = slug + "#" + view.hash
+      assert.equal(new Set(view.labels).size, view.labels.length, label)
+      assert.ok(objects.length, label)
+      for (const m of objects) {
+        const id = m.userData.id
+        if (!id) continue
+        assert.ok(ids.has(id), label + " / " + id)
+        seen.add(id)
+        assert.ok(m.geometry.attributes.position.array.every(Number.isFinite), label)
+      }
+      for (const id of view.labels)
+        assert.ok(
+          objects.some((m) => m.userData.id === id),
+          label + " / " + id,
+        )
+      scene.updateMatrixWorld(true)
+      const spec = { eye: [0, 0, 1], ...view }
+      measure(spec, model, [])
+      assert.ok(spec.center.every(Number.isFinite) && spec.labelWidth > 0 && spec.labelHeight > 0, label)
+      const initial = objects.map((m) => ({
+        transform: m.matrixWorld.clone(),
+        points: view.motion ? m.geometry.attributes.position.array.slice() : null,
+      }))
+      let moved = false
+      for (const progress of [0, 0.23, 0.5, 0.78, 1]) {
+        advance(progress)
+        scene.updateMatrixWorld(true)
+        for (const [k, m] of objects.entries()) {
+          assert.ok(m.matrixWorld.elements.every(Number.isFinite), label)
+          if (view.motion && !moved) {
+            const { transform, points } = initial[k]
+            moved =
+              !m.matrixWorld.equals(transform) ||
+              m.geometry.attributes.position.array.some((p, k) => p !== points[k])
+          }
+        }
+      }
+      if (view.motion) assert.ok(moved, label + " hareketsiz")
+    }
+    assert.deepEqual(seen, ids)
+  })
+}

@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro"
 import { ISSUES, entryHref, getIssueEntries } from "@/lib/dergi"
-import { experiments } from "@/lib/experiments"
+import { atlases } from "@/lib/topics"
 
 const site = "https://bilim.naal.org.tr"
 
@@ -8,9 +8,7 @@ export const GET: APIRoute = async () => {
   const urls: { loc: string; changefreq: string; priority: string }[] = [
     { loc: site, changefreq: "weekly", priority: "1" },
     { loc: `${site}/laboratuvar`, changefreq: "monthly", priority: "0.8" },
-    ...experiments.flatMap((item) =>
-      "href" in item ? [{ loc: site + item.href, changefreq: "monthly", priority: "0.7" }] : [],
-    ),
+    ...atlases.map(({ href }) => ({ loc: site + href, changefreq: "monthly", priority: "0.7" })),
     { loc: `${site}/dergi`, changefreq: "monthly", priority: "0.8" },
     { loc: `${site}/basvuru`, changefreq: "monthly", priority: "0.8" },
   ]

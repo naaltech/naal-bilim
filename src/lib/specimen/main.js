@@ -1,0 +1,218 @@
+import { atlas } from "@/lib/atlas/main"
+import { atlases } from "@/lib/topics"
+import { connections } from "./connections"
+import { engraving } from "./ink"
+import { buildView } from "./geometry"
+import { frame, measure } from "./framing"
+
+const section = document.querySelector("#sequence")
+const slug = section.dataset.slug
+const modules = import.meta.glob("../specimens/*.js")
+const links = {
+  deri: ["omurilik", "noron", "burun"],
+  burun: ["dil", "beyin", "deri"],
+  dil: ["burun", "sindirim", "deri"],
+  cevresel: ["omurilik", "otonom", "beyin"],
+  otonom: ["cevresel", "kalp", "goz"],
+  hayvanlar: ["noron", "cevresel", "beyin"],
+  iskelet: ["kemik", "eklem", "kol"],
+  kemik: ["kemik-dokusu", "iskelet", "kikirdak"],
+  "kemik-dokusu": ["kemik", "iskelet", "hucre"],
+  kikirdak: ["eklem", "kemik", "kulak"],
+  eklem: ["kikirdak", "omurilik", "iskelet"],
+  kas: ["kasilma", "kol", "kalp"],
+  kasilma: ["kas", "kol", "noron"],
+  kol: ["kasilma", "iskelet", "eklem"],
+  kalp: ["akciger", "kas", "otonom"],
+  akciger: ["kalp", "burun", "hucre"],
+  bobrek: ["kalp", "endokrin", "hucre"],
+  sindirim: ["dil", "endokrin", "kalp"],
+  endokrin: ["beyin", "bobrek", "sindirim"],
+  hucre: ["dna", "bolunme", "bitki"],
+  dna: ["hucre", "bolunme", "bitki"],
+  bolunme: ["dna", "hucre", "bitki"],
+  bitki: ["hucre", "dna", "bolunme"],
+}
+function controls(models, views) {
+  const play = section.querySelector("button"),
+    range = section.querySelector("input"),
+    out = section.querySelector("output")
+  let current = -1,
+    time = 0,
+    playing = false,
+    last = 0
+  function pause() {
+    playing = false
+    play.textContent = time === 1 ? "Tekrar oynat" : "Başlat"
+  }
+  function position(t) {
+    time = t
+    models[current].advance(t)
+    range.value = Math.round(t * 1000)
+    out.textContent = "%" + Math.round(t * 100)
+  }
+  function changed(mode, focus) {
+    section.hidden = !!focus
+    pause()
+    const tab = document.querySelector('nav [data-mode="' + mode + '"]')
+    tab.scrollIntoView({ block: "nearest", inline: "center" })
+    if (current === mode) return
+    current = mode
+    const view = views[mode]
+    section.querySelector("p").textContent = view.hint
+    play.parentNode.hidden = !view.motion
+    range.setAttribute("aria-label", view.motion || "Hareketin ilerleyişi")
+    play.title = view.motion || ""
+    position(0)
+    pause()
+  }
+  return {
+    setup(ctx) {
+      const related = document.querySelector("#related-models")
+      related.disabled = false
+      related.onclick = () => {
+        pause()
+        const items = links[slug].map((s) => atlases.find((e) => e.href === "/laboratuvar/" + s))
+        ctx.dialog(
+          "İlgili modeller",
+          items.map((e) => '<a class="spec-link" href="' + e.href + '">' + e.name + " →</a>").join("") +
+            '<a class="spec-link" href="/laboratuvar">Bütün modeller →</a>',
+        )
+      }
+      play.onclick = () => {
+        if (playing) return pause()
+        if (time === 1) position(0)
+        playing = true
+        last = performance.now()
+        play.textContent = "Durdur"
+        ctx.invalidate(true)
+      }
+      range.oninput = () => {
+        position(range.valueAsNumber / 1000)
+        pause()
+        ctx.invalidate(true)
+      }
+      new ResizeObserver(() =>
+        document.body.style.setProperty("--sequence", section.offsetHeight + "px"),
+      ).observe(section)
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) pause()
+      })
+    },
+    changed,
+    reset() {
+      position(0)
+      pause()
+    },
+    tick(now) {
+      if (!playing) return false
+      if (document.querySelector("#sheet").open) {
+        pause()
+        return false
+      }
+      const elapsed = Math.max(0, Math.min(now - last, 100))
+      last = now
+      position(Math.min(1, time + elapsed / (1000 * (views[current].seconds || 8))))
+      if (time === 1) pause()
+      return playing
+    },
+  }
+}
+
+function init({ parts: entries, views, sources }) {
+  const parts = {},
+    chapters = [],
+    order = [],
+    mobile = [],
+    models = []
+  for (const [id, name, latin, group, desc, example] of entries) {
+    parts[id] = { id, name, latin, group, desc, example, xyz: [0, 0, 0] }
+    order.push(id)
+    let chapter = chapters.find((c) => c.title === group)
+    if (!chapter) chapters.push((chapter = { title: group, ids: [] }))
+    chapter.ids.push(id)
+  }
+  for (const p of Object.values(parts)) {
+    const score = (id) =>
+      views.filter((v) => v.labels.includes(p.id) && v.labels.includes(id)).length * 3 +
+      Number(parts[id].group === p.group) * 2 -
+      0.01 * Math.abs(id - p.id)
+    p.related = order
+      .filter((id) => id !== p.id)
+      .sort((a, b) => score(b) - score(a))
+      .slice(0, 3)
+  }
+  if (views.length > 5) document.querySelector("nav").classList.add("many")
+  const modes = views.map((v) => ({ eye: [0, 0, 1], hideSlider: true, ...v }))
+  const title = document.querySelector(".model-name").textContent
+  const timeline = controls(models, views)
+  let current = 0
+  atlas({
+    title,
+    engraving,
+    parts,
+    chapters,
+    order,
+    modes,
+    mobile,
+    frame,
+    ...timeline,
+    changed(mode, focus) {
+      current = mode
+      timeline.changed(mode, focus)
+    },
+    anatomy(scene, material) {
+      modes.forEach((v, i) => models.push(buildView(v, i, scene, material)))
+      scene.updateMatrixWorld(true)
+      modes.forEach((v, i) => measure(v, models[i], mobile))
+      return models.flatMap((m) => m.objects)
+    },
+    visible: (m, mode, focus, solo) => m.userData.mode === mode && (!solo || m.userData.id === focus),
+    sampleTarget: (m, id) => (m.userData.id === id ? m.userData.aim : null),
+    regionAt: (pick) => pick.object.userData.id,
+    isLandmark: () => false,
+    matches: (id, target) => id === target,
+    destination(id, i) {
+      if (modes[i].byPart.has(id)) return i
+      const dest = modes.findIndex((v) => v.labels.includes(id))
+      return dest >= 0 ? dest : modes.findIndex((v) => v.byPart.has(id))
+    },
+    describe(p) {
+      const target = connections[slug]?.[p.id]
+      const [topic, hash] = target?.split("#") ?? []
+      let next = modes.findIndex((v, i) => i !== current && v.labels.includes(p.id))
+      if (topic === slug && modes[current].hash !== hash) next = modes.findIndex((v) => v.hash === hash)
+      let key =
+        next < 0
+          ? ""
+          : '<button class="spec-link" data-mode="' + next + '">' + modes[next].name + " →</button>"
+      if (topic && topic !== slug) {
+        const linked = atlases.find((e) => e.href === "/laboratuvar/" + topic)
+        key += '<a class="spec-link" href="/laboratuvar/' + target + '">' + linked.name + " →</a>"
+      }
+      return { group: p.group, inspect: "Tek başına incele", back: "Modelde göster", key }
+    },
+    adjust() {},
+    subtitle: (p) => p.latin,
+    hashes: views.map((v) => v.hash),
+    pictures: [],
+    instructions:
+      "<p>Bir etikete veya yapıya dokun. <b>Tek başına incele</b> seçeneğiyle çevresindeki dokuları gizleyebilirsin. Yapı dizini bütün görünümleri kapsar. Hareketli görünümlerde <b>Başlat</b> düğmesini kullan veya zaman çubuğunu sürükle.</p>",
+    sources:
+      "<p>Öğretim amacıyla hazırlanan modelde boyutlar, renkler ve hareket süreleri şematiktir. Yakın planlar farklı ölçeklerdedir.</p>" +
+      sources
+        .map((s) =>
+          typeof s === "string"
+            ? "<p>" + s + "</p>"
+            : '<a href="' + s[1] + '" target="_blank" rel="noopener">' + s[0] + "</a>",
+        )
+        .join(""),
+  })
+}
+modules["../specimens/" + slug + ".js"]()
+  .then((m) => init(m.default))
+  .catch((error) => {
+    console.error(error)
+    document.querySelector("#status span").textContent =
+      "Model yüklenemedi. Bağlantını kontrol edip sayfayı yenile."
+  })

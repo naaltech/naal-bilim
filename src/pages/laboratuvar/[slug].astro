@@ -1,0 +1,24 @@
+---
+import Atlas from "@/layouts/Atlas.astro"
+import { topics } from "@/lib/topics"
+import mark from "heroicons/24/outline/cube-transparent.svg?url"
+import "@/lib/specimen/style.css"
+
+export function getStaticPaths() {
+  return topics.map(([slug, , , description]) => ({ params: { slug }, props: { description } }))
+}
+const { description } = Astro.props
+---
+<Atlas specimen {description} {mark} slider="Süre" tool="Zaman" colors="Yapıları renklendir">
+  <section id="sequence" data-slug={Astro.params.slug} aria-label="Modeli incele">
+    <div hidden>
+      <button id="play"></button>
+      <input type="range" min="0" max="1000" value="0" aria-label="Hareketin ilerleyişi" />
+      <output></output>
+    </div>
+    <p></p>
+  </section>
+  <script>
+    import "@/lib/specimen/main"
+  </script>
+</Atlas>

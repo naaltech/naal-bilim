@@ -6,67 +6,66 @@ import Footer from "@/components/Footer.astro"
 import NumberTag from "@/components/NumberTag.astro"
 import Layout from "@/layouts/Layout.astro"
 import { toRoman } from "@/lib/supabase"
-import { experiments } from "@/lib/experiments"
+import { atlases } from "@/lib/topics"
+
+const covers = import.meta.glob<string>("/src/assets/specimens/*.webp", {
+  query: "?url", import: "default", eager: true,
+})
+const categories = [...new Set(atlases.map(model => model.category))]
 ---
-<Layout title="Sanal Laboratuvar | NAAL Bilim" description="Işıktan doğal seçilime etkileşimli deneyler ve insan anatomisini keşfetmek için üç boyutlu modeller." path="/laboratuvar">
+<Layout title="Sanal Laboratuvar | NAAL Bilim" description="Duyu organlarından hücrelere, insan anatomisinden fotosenteze üç boyutlu biyoloji modellerini incele." path="/laboratuvar">
 <Header />
-<main class="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+<main id="modeller" class="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
   <h1 class="py-7 text-center text-3xl font-bold sm:py-8 md:text-5xl">Sanal Laboratuvar</h1>
-  <div class="grid items-start gap-4 lg:grid-cols-[17.5rem_1fr] lg:gap-8">
-    <aside class="hidden lg:grid gap-1" aria-label="Deneyler">
-      {experiments.map((experiment,i)=>{
-        const number = toRoman(i + 1)
-        const style = "flex items-center gap-3 rounded-lg p-3 font-medium hover:bg-muted aria-pressed:bg-muted"
-        return "href" in experiment
-          ? <a href={experiment.href} class={style}><NumberTag index={i}>{number}</NumberTag>{experiment.name}<Icon svg={arrowsOut} class="ml-auto h-4 w-4 shrink-0 text-muted-foreground" /></a>
-          : <button data-experiment class={style}><NumberTag index={i}>{number}</NumberTag>{experiment.name}</button>
-      })}
-    </aside>
-    <select id="experiment" class="rounded-md border bg-white p-3 font-medium lg:hidden" aria-label="Deney seç">
-      {experiments.map(({name})=><option>{name}</option>)}
-    </select>
-    <section id="lab" class="card min-w-0" aria-label="Deney alanı">
-      <div class="flex flex-wrap items-center justify-between gap-2 p-4 sm:px-6">
-        <h2 class="text-xl font-semibold sm:text-2xl"></h2>
-        <button id="expand" class="button-outline px-3">Tam ekran</button>
-      </div>
-      <canvas class="w-full" role="img"></canvas>
-      <div class="grid gap-4 p-4 sm:px-6 sm:pb-6">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <p id="reading" class="font-semibold tabular-nums"></p>
-          <div class="flex flex-wrap gap-2">
-            <button id="sound" class="button-outline px-3">Sesi aç</button>
-            <button id="reset" class="button-outline px-3">Sıfırla</button>
-            <button id="run" class="button px-4">Başlat</button>
+  <section aria-label="Üç boyutlu modeller">
+    <div class="mb-6 flex flex-wrap justify-center gap-1.5" role="group" aria-label="Konu seç">
+      {["Tümü", ...categories].map((category, i) =>
+        <button data-category={i === 0 ? "" : category} aria-pressed={i === 0 ? "true" : "false"}
+          class="rounded-md px-3 py-2 text-sm font-medium hover:bg-muted aria-pressed:bg-primary">
+          {category}
+        </button>
+      )}
+    </div>
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+      {atlases.map((model, index) =>
+        <a class="card flex flex-col p-3 hover:border-foreground/40 sm:p-4" href={model.href} data-topic={model.category}>
+          <div class="flex items-center justify-between">
+            <NumberTag index={index}>{toRoman(index + 1)}</NumberTag>
+            <Icon svg={arrowsOut} class="h-4 w-4 text-muted-foreground" />
           </div>
-        </div>
-        <div id="fields" class="grid gap-x-7 gap-y-2 border-t pt-3 text-sm font-medium sm:grid-flow-col sm:auto-cols-fr"></div>
-        <p id="hint" class="text-sm text-muted-foreground"></p>
-      </div>
-    </section>
-  </div>
+          <img src={covers[`/src/assets/specimens/${model.slug}.webp`]} alt="" width="616" height="396"
+            loading={index < 4 ? "eager" : "lazy"} class="my-3 aspect-[14/9] w-full object-contain sm:my-4" />
+          <h2 class="text-center text-sm font-semibold leading-tight sm:text-lg">{model.name}</h2>
+        </a>
+      )}
+    </div>
+  </section>
+  <details class="mt-8 text-sm leading-relaxed text-muted-foreground">
+    <summary class="cursor-pointer font-medium">Model kaynakları</summary>
+    <p class="mt-3">Anatomi modellerinde ve önizlemelerinde kullanılan bazı yüzeyler sadeleştirildi, ölçeklendi ve renklendirildi. Her modelin kaynaklarına bilgi menüsünden ulaşabilirsin.</p>
+    <ul class="mt-2 list-disc pl-5">
+      <li><a class="underline" href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html">BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International</a></li>
+      <li><a class="underline" href="https://doi.org/10.48539/HBM787.FWXN.723">Kristen Browne ve Heidi Schlehlein · HuBMAP, 3D Reference Organ for Lung, Male v1.2 (2022)</a></li>
+    </ul>
+    <a class="mt-2 inline-block underline" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0 lisans koşulları</a>
+  </details>
 </main>
 <Footer />
 </Layout>
 <style>
- @view-transition{navigation:auto}
- @media(prefers-reduced-motion:reduce){:global(::view-transition-group(*)),:global(::view-transition-old(*)),:global(::view-transition-new(*)){animation:none!important}}
- #lab{view-transition-name:deney}
- #lab{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
- canvas{aspect-ratio: 760/360;object-fit:contain;align-self:center}
- @media(min-width:900px){#lab:not(.full) canvas{max-height:clamp(260px,calc(100dvh - 480px),440px)}}
- #lab.full{position:fixed;inset:0;z-index:60;height:100dvh;overflow:auto;grid-template-rows:auto minmax(165px,1fr) auto;background:white;border-radius:0}
- .full canvas{height:100%;min-height:0}
- #lab [hidden]{display:none}
- @media(min-width:1100px){.full{font-size:1.35rem}.full :is(button,#fields,#hint){font-size:1.1rem}}
- @media(max-height:510px) and (orientation:landscape){
- #lab.full{grid-template-columns:60% 40%;grid-template-rows:auto 1fr}
- .full div:first-child{grid-column:1/-1;padding:4px 12px}
- .full canvas{grid-row:2}
- .full canvas+div{overflow:auto;display:flex;flex-direction:column;padding:6px;gap:6px}
- .full #fields{grid-auto-flow:row}
- }
+  @view-transition { navigation: auto }
+  @media (prefers-reduced-motion: reduce) {
+    :global(::view-transition-group(*)),
+    :global(::view-transition-old(*)),
+    :global(::view-transition-new(*)) { animation: none !important }
+  }
+  #modeller [hidden] { display: none }
 </style>
 <script>
- import "@/lib/lab"
+  const filters = document.querySelectorAll<HTMLButtonElement>("[data-category]")
+  const cards = document.querySelectorAll<HTMLElement>("[data-topic]")
+  filters.forEach(filter => filter.onclick = () => {
+    filters.forEach(item => item.setAttribute("aria-pressed", String(item === filter)))
+    cards.forEach(card => card.hidden = !!filter.dataset.category && filter.dataset.category !== card.dataset.topic)
+  })
 </script>
