@@ -1,4 +1,6 @@
 ---
+import arrowsOut from "heroicons/24/outline/arrows-pointing-out.svg?raw"
+import Icon from "@/components/Icon.astro"
 import Header from "@/components/Header.astro"
 import Footer from "@/components/Footer.astro"
 import NumberTag from "@/components/NumberTag.astro"
@@ -11,9 +13,13 @@ import { experiments } from "@/lib/experiments"
   <h1 class="py-7 text-center text-3xl font-bold sm:py-8 md:text-5xl">Sanal Laboratuvar</h1>
   <div class="grid items-start gap-4 lg:grid-cols-[15rem_1fr] lg:gap-8">
     <aside class="hidden lg:grid gap-1" aria-label="Deneyler">
-      {experiments.map(({name},i)=><button data-experiment class="flex items-center gap-3 rounded-lg p-3 font-medium hover:bg-muted aria-pressed:bg-muted">
-        <NumberTag index={i}>{['I','II','III','IV','V','VI','VII'][i]}</NumberTag>{name}
-      </button>)}
+      {experiments.map((experiment,i)=>{
+        const number = ['I','II','III','IV','V','VI','VII','VIII'][i]
+        const style = "flex items-center gap-3 rounded-lg p-3 font-medium hover:bg-muted aria-pressed:bg-muted"
+        return "href" in experiment
+          ? <a href={experiment.href} class={style}><NumberTag index={i}>{number}</NumberTag>{experiment.name}<Icon svg={arrowsOut} class="ml-auto h-4 w-4 text-muted-foreground" /></a>
+          : <button data-experiment class={style}><NumberTag index={i}>{number}</NumberTag>{experiment.name}</button>
+      })}
     </aside>
     <select id="experiment" class="rounded-md border bg-white p-3 font-medium lg:hidden" aria-label="Deney seç">
       {experiments.map(({name})=><option>{name}</option>)}
@@ -42,6 +48,9 @@ import { experiments } from "@/lib/experiments"
 <Footer />
 </Layout>
 <style>
+ @view-transition{navigation:auto}
+ @media(prefers-reduced-motion:reduce){:global(::view-transition-group(*)),:global(::view-transition-old(*)),:global(::view-transition-new(*)){animation:none!important}}
+ #lab{view-transition-name:deney}
  #lab{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
  canvas{aspect-ratio: 760/360;object-fit:contain;align-self:center}
  @media(min-width:900px){#lab:not(.full) canvas{max-height:clamp(260px,calc(100dvh - 480px),440px)}}

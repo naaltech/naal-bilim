@@ -237,11 +237,17 @@ function draw() {
   if (reading.textContent !== result) reading.textContent = result
 }
 function choose(i: number) {
+  const experiment = experiments[i]
+  if ("href" in experiment) {
+    // Geri dönülünce menü, ekrandaki deneyi göstersin.
+    menu.selectedIndex = index
+    location.href = experiment.href
+    return
+  }
   silence()
   index = i
   time = angle = 0
   population = [0.5]
-  const experiment = experiments[i]
   menu.selectedIndex = i
   tabs.forEach((t, j) => t.setAttribute("aria-pressed", String(j === i)))
   lab.querySelector("h2")!.textContent = experiment.name
@@ -347,6 +353,10 @@ new ResizeObserver(() => {
   draw()
 }).observe(canvas)
 choose(0)
+// Geri dönüldüğünde tarayıcı menüdeki seçimi geri yükler. Aynı deneyi aç.
+addEventListener("pageshow", () => {
+  if (menu.selectedIndex !== index) choose(menu.selectedIndex)
+})
 let last = performance.now()
 function frame(now: number) {
   if (running) {
