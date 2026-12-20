@@ -213,6 +213,7 @@ export function changed(mode, focus) {
   last = phase = force = angle = drift = 0
   s.mode = mode
   if (mode !== 3 || focus === 38 || focus === 39) s.cochlea = "axis"
+  if (s.cochlea === "ducts" && focus === 10) s.cochlea = "axis"
   if (s.cochlea === "shell" && spiralTargets[focus] && focus !== 10) s.cochlea = "axis"
   if (focus === 9 || focus === 37) s.cochlea = "shell"
   if (mode === 4 && focus)

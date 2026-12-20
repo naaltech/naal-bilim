@@ -1,4 +1,5 @@
 import * as T from "three"
+import { axisGanglion, leftVestibule, profile } from "./channels.js"
 import { parts } from "./data.js"
 
 const view = (name, center, eye, width, height, left, right) => {
@@ -27,6 +28,7 @@ const stones = view("Denge", [0, -6, -8], [0.14, 0.13, 1], 110, 94, [33, 34], [3
 const shell = view("Salyangoz", [67, -8, 4], [-0.28, 0.34, 1], 115, 84, [7, 8, 9], [10])
 const axis = view("Salyangoz", [2, 13, 0], [0.045, 0.08, 1], 77, 57, [38, 39, 10], [21, 22, 23])
 const ducts = view("Salyangoz", [2, 13, 0], [0.45, 0.49, 1], 77, 62, [21], [22, 23])
+ducts.preferLabelSide = true
 const cochlea = { axis, ducts, shell }
 const axisLabels = [
   [38, 21, 22],
@@ -64,15 +66,22 @@ export const mobile = [
   ],
 ]
 export const spiralTargets = {
-  21: [17, 16, 0],
+  21: profile(0.4, 0, 0.53),
   22: [30.5, 1.25, 0],
   23: [27, -4, 0],
   24: [29, -0.9, 0],
   31: [28, 1.7, 0],
-  38: [0, 18, 0],
-  39: [-13.5, 6.4, 0.7],
+  38: parts[38].xyz,
+  39: axisGanglion,
   10: [0, -8, 0],
   30: [29, -0.4, 0.4],
+}
+// Etiket örnekleri bir kez hazırlanır. Ön yarı yalnız tam sarmalda görünür.
+export function sampleTarget(mesh, id, target) {
+  const data = mesh.userData
+  if (data.decorative || data.id !== id) return null
+  if (!data.spiral) return target
+  return target.set(...(id === 21 && data.spiral === "ducts" ? leftVestibule : spiralTargets[id]))
 }
 export const s = { mode: 0, cochlea: "axis", section: false, balance: 0 }
 export function layout() {

@@ -2,7 +2,7 @@ import { atlas } from "@/lib/atlas/main"
 import { anatomy } from "./model"
 import { engraving } from "./ink"
 import { parts, chapters, order } from "./data"
-import { modes, mobile, frame, destination, visible, adjust, spiralTargets, s } from "./display"
+import { modes, mobile, frame, destination, visible, adjust, spiralTargets, sampleTarget, s } from "./display"
 import { setup, tick, changed, reset } from "./controls"
 import "./style.css"
 import view0 from "@/assets/kulak/view0.webp?url"
@@ -34,10 +34,7 @@ atlas({
   subtitle: (p) => p.latin,
   matches: (id, want) => id === want,
   regionAt: (pick) => pick.object.userData.id,
-  sampleTarget(mesh, id, target) {
-    if (mesh.userData.decorative || mesh.userData.id !== id) return null
-    return mesh.userData.spiral ? target.set(...spiralTargets[id]) : target
-  },
+  sampleTarget,
   describe(p) {
     let target = ""
     if (p.id === 10) target = '<a href="/laboratuvar/beyin#3">Şakak lobunu incele →</a>'
