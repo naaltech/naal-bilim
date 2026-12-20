@@ -1,7 +1,7 @@
 export const chapters = [
   { title: "Dış kulak", pages: "13–14", ids: [1, 2, 18, 19, 20] },
   { title: "Orta kulak ve komşu yapılar", pages: "14–15", ids: [3, 36, 4, 5, 6, 7, 8, 15, 17] },
-  { title: "İç kulak · İşitme", pages: "14–16", ids: [37, 9, 10, 21, 22, 23, 31] },
+  { title: "İç kulak · İşitme", pages: "14–16", ids: [37, 9, 38, 39, 10, 21, 22, 23, 31] },
   { title: "Korti organı", pages: "15", ids: [30, 24, 25, 26, 27, 29, 28] },
   { title: "İç kulak · Denge", pages: "16", ids: [11, 12, 13, 14, 16, 32, 33, 34, 35] },
 ]
@@ -100,9 +100,9 @@ part(
   "Salyangoz",
   "Cochlea",
   [68, -28, 9],
-  "İçinde sıvı dolu üç kanal bulunan sarmal yapıdır. Sesin frekansına göre baziler zarın farklı bölgeleri en güçlü biçimde titreşir.",
+  "Sıvı dolu üç kanal, modiolus denen kemik eksenin çevresinde birlikte yaklaşık iki buçuk tur döner. Sesin frekansına göre baziler zarın farklı bölgeleri en güçlü biçimde titreşir.",
   "İnce sesler tabana, kalın sesler tepeye yakın bölgeleri daha çok uyarır.",
-  [21, 22, 23, 30],
+  [38, 21, 22, 23, 30],
   "kohlea koklea",
 )
 part(
@@ -112,7 +112,7 @@ part(
   [102, 8, 0],
   "Korti organındaki tüylü hücrelerden gelen bilgiyi beyin sapına taşır. İletiler buradan talamusa ve uç beynin işitme korteksine ulaşır.",
   "Sinir boyunca taşınanlar elektriksel impulslardır. Ses olarak algıladığın şey beynin bu iletileri yorumlamasıyla oluşur.",
-  [9, 28, 14],
+  [39, 9, 28, 14],
   "kohlear sinir",
 )
 part(
@@ -229,9 +229,9 @@ part(
   "Kohlear kanal",
   "Ductus cochlearis",
   [35, 12, 0],
-  "İki perilenf kanalı arasında bulunur. İçinde potasyum iyonları bakımından zengin endolenf sıvısı vardır.",
-  "Korti organı bu kanalın tabanında yer alır.",
-  [31, 30, 24, 21, 23],
+  "Kesitte üçgen biçimindedir. Dar ucu kemik eksene bakar, geniş kenarı salyangozun dış duvarına dayanır. İçinde potasyum iyonları bakımından zengin endolenf bulunur.",
+  "Eğik tavanı Reissner zarı oluşturur. Tabanındaki baziler zar, Korti organını taşır.",
+  [38, 31, 30, 24, 21, 23],
   "skala media scala media endolenf koklear kanal",
 )
 part(
@@ -380,4 +380,25 @@ part(
   "Üzenginin tabanı vestibülün oval penceresine oturur.",
   [7, 12, 13],
   "dalız",
+)
+
+part(
+  38,
+  "Kemik eksen",
+  "Modiolus",
+  [0, 18, 0],
+  "Salyangozun merkezindeki koni biçimli kemik yapıdır. İçinden işitme sinirinin lifleri geçer. Üç kanal da bu eksenin çevresinde kıvrılır.",
+  "Eksen kesitinin iki yanında gördüğün boşluklar aynı üç kanalın farklı turlardaki kesitleridir.",
+  [9, 39, 21, 22, 23],
+  "merkez salyangoz ekseni",
+)
+part(
+  39,
+  "Spiral gangliyon",
+  "Ganglion spirale",
+  [-13.5, 6.4, 0.7],
+  "İşitme bilgisini taşıyan duyu nöronlarının gövdeleri kemik eksenin çevresindeki sarmal bir kanalda sıralanır.",
+  "Bu nöronların bir ucu Korti organındaki tüylü hücrelerden sinyal alır. Beyin sapına uzanan lifleri işitme sinirini oluşturur.",
+  [38, 28, 10, 30],
+  "spiral ganglion",
 )

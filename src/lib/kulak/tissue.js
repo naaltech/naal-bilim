@@ -17,39 +17,26 @@ function smooth(points) {
 // Reissner zarı, düz tabanı ise baziler zardır.
 export function section(make) {
   const add = (id, c, g) => make(id, c, g, { section: true })
-  const upper = path(70, (t) => [-65 * cos(PI * t), 8 + 44 * sin(t * PI)])
+  const upper = path(70, (t) => [-65 * cos(PI * t), -5 + 57 * sin(t * PI)])
+  const edge = 51
+  const [rx, ry] = upper[edge]
   const lower = path(70, (t) => [-65 * cos(PI * t), -9 - 42 * sin(t * PI)])
-  add(21, fluids[21], slab([...upper, [64, 12], [55, 31], [42, 37], [-27, -5], [-62, -5]], 32, 0, 0.6))
+  add(21, fluids[21], slab([...upper.slice(0, edge + 1), [-27, -5]], 32, 0, 0.35))
   add(23, fluids[23], slab([...lower, [64, -7], [-65, -7]], 32, 0, 0.6))
-  add(
-    22,
-    fluids[22],
-    slab(
-      [
-        [-25, -5],
-        [42, 36],
-        [54, 30],
-        [64, 12],
-        [64, -5],
-      ],
-      32,
-      -1,
-      0.4,
-    ),
-  )
+  add(22, fluids[22], slab([[-27, -5], ...upper.slice(edge)], 32, 0, 0.35))
   add(
     31,
     0xf7e1b5,
     slab(
       [
         [-28, -5],
-        [42, 37],
-        [43, 36],
+        [rx, ry + 0.5],
+        [rx + 1, ry - 0.5],
         [-26, -5],
       ],
       32,
       1,
-      0.5,
+      0.4,
     ),
   )
   add(
@@ -86,16 +73,16 @@ export function section(make) {
   add(
     30,
     0x479d89,
-    list(6, (i) => ball(-8 + 3.12 * i, -1, 1.6, 1.54, 3.6, 1.2, -0.19, 16)),
+    [-8, 1, 4.4, 7.8].map((x) => ball(x, -1, 1.6, 1.54, 3.6, 1.2, -0.19, 16)),
   )
   add(
     30,
     0x8c5229,
-    list(6, (i) =>
+    [-8, 1, 4.4, 7.8].map((x) =>
       tube(
         [
-          [-8 + 3.12 * i, 2, 1.8],
-          [-8 + 3.12 * i, 3.7, 2.1],
+          [x, 2, 1.8],
+          [x, 3.7, 2.1],
         ],
         0.26,
         3,

@@ -25,12 +25,18 @@ const inner = view("Denge", [59, 24, 1], [-0.19, 0.76, 1], 128, 87, [11, 12, 13]
 const cup = view("Denge", [0, 1, -8], [0.14, 0.13, 1], 103, 105, [32, 34], [35])
 const stones = view("Denge", [0, -6, -8], [0.14, 0.13, 1], 110, 94, [33, 34], [35])
 const shell = view("Salyangoz", [67, -8, 4], [-0.28, 0.34, 1], 115, 84, [7, 8, 9], [10])
-const ducts = view("Salyangoz", [67, -9, 6], [-0.18, -0.14, 1], 108, 78, [7, 8, 23], [10, 21, 22])
+const axis = view("Salyangoz", [2, 13, 0], [0.045, 0.08, 1], 77, 57, [38, 39, 10], [21, 22, 23])
+const ducts = view("Salyangoz", [2, 13, 0], [0.45, 0.49, 1], 77, 62, [21], [22, 23])
+const cochlea = { axis, ducts, shell }
+const axisLabels = [
+  [38, 21, 22],
+  [39, 10, 23],
+]
 export const modes = [
   overview,
   view("Kemikçikler", [10, 3, 2], [-0.72, 0.12, 1], 61, 51, [4, 3], [5, 6, 7, 8]),
   view("Sesin yolu", [-8, 0, 0], [-0.09, 0.09, 1], 274, 156, [1, 2, 3], [6, 10, 9]),
-  ducts,
+  axis,
   cells,
   inner,
 ]
@@ -47,10 +53,7 @@ export const mobile = [
     [1, 4, 10],
     [2, 3, 9],
   ],
-  [
-    [7, 21, 10],
-    [8, 23, 22],
-  ],
+  axisLabels,
   [
     [25, 29],
     [26, 27, 24],
@@ -61,24 +64,27 @@ export const mobile = [
   ],
 ]
 export const spiralTargets = {
-  21: [76, 1, 8],
-  22: [80, -23, 6],
-  23: [46, -32, -2],
-  24: [60, -36, 3],
-  31: [81, -12, 9],
+  21: [17, 16, 0],
+  22: [30.5, 1.25, 0],
+  23: [27, -4, 0],
+  24: [29, -0.9, 0],
+  31: [28, 1.7, 0],
+  38: [0, 18, 0],
+  39: [-13.5, 6.4, 0.7],
+  10: [0, -8, 0],
+  30: [29, -0.4, 0.4],
 }
-export const s = { mode: 0, shell: false, section: false, balance: 0 }
+export const s = { mode: 0, cochlea: "axis", section: false, balance: 0 }
 export function layout() {
-  modes[3] = s.shell ? shell : ducts
-  mobile[3] = s.shell
-    ? [
-        [7, 10],
-        [8, 9],
-      ]
-    : [
-        [7, 21, 10],
-        [8, 23, 22],
-      ]
+  modes[3] = cochlea[s.cochlea]
+  mobile[3] = {
+    axis: axisLabels,
+    ducts: [[21, 22], [23]],
+    shell: [
+      [7, 10],
+      [8, 9],
+    ],
+  }[s.cochlea]
   modes[4] = s.section ? section : cells
   mobile[4] = s.section
     ? [
@@ -99,7 +105,9 @@ export function layout() {
 }
 export function destination(id, mode) {
   if (mode !== 4 && [21, 22, 23].includes(id)) return 3
-  if (mode === 3 && !s.shell && spiralTargets[id]) return 3
+  if (id === 38 || id === 39) return 3
+  if (mode === 3 && s.cochlea !== "shell" && spiralTargets[id] && (id !== 30 || s.cochlea === "axis"))
+    return 3
   if (id === 36) return 0
   if (id === 37) return 3
   if (id >= 32) return 5
@@ -112,8 +120,9 @@ export function destination(id, mode) {
 export function visible(mesh, mode, focus, solo, split) {
   const d = mesh.userData,
     id = d.id
-  if (d.spiral) return mode === 3 && !s.shell && (!solo || focus === id)
-  if (mode === 3 && id === 9 && !s.shell) return false
+  if (mode === 3 && s.cochlea !== "shell")
+    return (d.spiral === "both" || d.spiral === s.cochlea) && (!solo || focus === id)
+  if (d.spiral) return false
   if (mode === 4) {
     if (solo && focus === 30) return !!d.corti
     return !!(s.section ? d.section : d.corti) && (!solo || focus === id)
@@ -164,9 +173,8 @@ export function frame({
         y,
       }
     }
-    if (mode === 3 && spiralTargets[focus]) {
-      center.set(59, -10, 7)
-      return { size: Math.min(width / 81, height / 76), y }
+    if (mode === 3 && s.cochlea !== "shell") {
+      return { size: Math.min(width / view.width, height / view.height), y }
     }
     const point = new T.Vector3(...parts[focus].xyz)
     if (mode === 4 && s.section && [24, 25, 28].includes(focus))

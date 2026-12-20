@@ -48,8 +48,8 @@ function palette(base, groups = {}) {
 export const surfaces = {
   kulak: palette("membrane", {
     skin: [1, 2, 18, 19, 20],
-    bone: [4, 5, 6, 17],
-    nerve: [10, 14, 28, 29, 35],
+    bone: [4, 5, 6, 17, 38],
+    nerve: [10, 14, 28, 29, 35, 39],
     cartilage: [11, 15, 21, 22, 23],
     cell: [26, 27, 30, 34],
     shell: [33],

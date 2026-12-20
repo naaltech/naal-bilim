@@ -75,13 +75,16 @@ function controls(mode) {
     "",
     play,
     play + range("İletim", "route", 0, 100, progress),
-    button("shell", "Dış yüzey", s.shell) +
-      button("ducts", "Üç kanal", !s.shell) +
-      '<button data-ear="section">Enine kesit →</button>' +
-      range("Frekans", "pitch", 0, 100, Math.round(Math.log2(frequency / 62.5) * 12.5)) +
-      button("low", "Kalın ses") +
-      button("high", "İnce ses"),
-    (s.section ? '<button data-ear="ducts">← Sarmal</button>' : "") +
+    button("axis", "Eksen kesiti", s.cochlea === "axis") +
+      button("ducts", "Tam sarmal", s.cochlea === "ducts") +
+      button("shell", "Dış yüzey", s.cochlea === "shell") +
+      '<button data-ear="section">Tek turu büyüt →</button>' +
+      (s.cochlea === "axis"
+        ? ""
+        : range("Frekans", "pitch", 0, 100, Math.round(Math.log2(frequency / 62.5) * 12.5)) +
+          button("low", "Kalın ses") +
+          button("high", "İnce ses")),
+    (s.section ? '<button data-ear="axis">← Eksen kesiti</button>' : "") +
       button("channels", "Üç kanal", s.section) +
       button("cells", "Tüylü hücreler", !s.section) +
       (s.section ? "" : play),
@@ -111,11 +114,17 @@ function controls(mode) {
       api.invalidate(true)
     }
   if (mode === 3) {
-    for (const id of ["shell", "ducts"])
+    for (const id of ["shell", "ducts", "axis"])
       bind(id, () => {
-        s.shell = id === "shell"
+        s.cochlea = id
         api.view(3)
       })
+    if (s.cochlea === "axis") {
+      info(
+        "Merkezde kemik eksen (modiolus) bulunur. Her turda üstte vestibüler, altta timpanik kanal vardır. Aralarındaki üçgen kohlear kanal dış duvara doğru genişler.",
+      )
+      return
+    }
     const tune = (n) => {
       $("pitch").value = n
       frequency = Math.round(62.5 * 2 ** (n / 12.5))
@@ -123,7 +132,7 @@ function controls(mode) {
       $("pitch").setAttribute("aria-valuetext", $("reading").textContent)
       const area = n > 65 ? "tabana yakın" : n < 35 ? "tepeye yakın" : "sarmalın ortasında"
       info(
-        (s.shell ? "" : "Kohlear kanal, vestibüler ve timpanik kanalların arasında uzanır. ") +
+        (s.cochlea === "shell" ? "" : "Üç kanal kemik eksenin çevresinde birlikte kıvrılır. ") +
           "Baziler zarın en çok titreştiği yer " +
           area +
           ". Kırmızı bant bu bölgeyi gösterir.",
@@ -138,7 +147,7 @@ function controls(mode) {
   if (mode === 4) {
     info(
       s.section
-        ? "Üst ve alt kanallarda perilenf, ortadaki kohlear kanalda endolenf bulunur. Korti organı ortadaki kanalın tabanındadır."
+        ? "Sinir lifleri kemik eksene doğru uzanır. Karşı tarafta, dış duvara yaslanan yeşil üçgen kohlear kanaldır. Korti organı bu kanalın tabanındadır."
         : "Tek sıradaki iç tüylü hücrelerle üç sıra hâlindeki dış tüylü hücreleri karşılaştır. Titreşim sırasında tüy demetlerini izle.",
     )
     for (const key of ["channels", "cells"])
@@ -182,11 +191,11 @@ export function setup(ctx) {
   document.body.classList.add("ear-atlas")
   document.addEventListener("click", (event) => {
     const target = event.target.closest("[data-ear]")?.dataset.ear
-    if (target === "ducts") {
-      s.shell = false
+    if (target === "axis" || target === "ducts") {
+      s.cochlea = target
       api.view(3)
-    } else if (target === "section") {
-      s.section = true
+    } else if (target === "section" || target === "cells") {
+      s.section = target === "section"
       api.view(4)
     }
   })
@@ -203,8 +212,9 @@ export function changed(mode, focus) {
   playing = false
   last = phase = force = angle = drift = 0
   s.mode = mode
-  if (mode !== 3 || spiralTargets[focus]) s.shell = false
-  if (focus === 9) s.shell = true
+  if (mode !== 3 || focus === 38 || focus === 39) s.cochlea = "axis"
+  if (s.cochlea === "shell" && spiralTargets[focus] && focus !== 10) s.cochlea = "axis"
+  if (focus === 9 || focus === 37) s.cochlea = "shell"
   if (mode === 4 && focus)
     s.section = [21, 22, 23, 31].includes(focus) || ([24, 25, 28, 30].includes(focus) && s.section)
   if (mode === 5 && focus) s.balance = focus === 33 ? 2 : focus === 32 ? 1 : focus >= 34 ? s.balance || 1 : 0
@@ -220,7 +230,7 @@ export function changed(mode, focus) {
 export function reset(mode) {
   frequency = 1000
   progress = 14
-  s.shell = false
+  s.cochlea = "axis"
   s.section = false
   s.balance = 0
   changed(mode, 0)
@@ -269,7 +279,8 @@ function transmission() {
 export function tick(time, mode, focus) {
   const dt = last ? Math.min(0.1, (time - last) * 0.001) : 0
   last = time
-  uniforms.place.value = mode === 3 && !focus ? 0.97 - 0.94 * (+$("pitch").value / 100) : -1
+  uniforms.place.value =
+    mode === 3 && !focus && s.cochlea !== "axis" ? 0.97 - 0.94 * (+$("pitch").value / 100) : -1
   uniforms.excite.value = 0
   if (focus || mode === 0 || mode === 3) return false
   if (playing) phase += dt * 5.6
