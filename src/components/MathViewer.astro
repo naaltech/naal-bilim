@@ -1,0 +1,608 @@
+---
+import Layout from "@/layouts/Layout.astro"
+import ModelLicense from "@/components/ModelLicense.astro"
+import NumberTag from "@/components/NumberTag.astro"
+import { icons } from "@/lib/atlas/icons"
+import { atlases } from "@/lib/topics"
+import { toRoman } from "@/lib/supabase"
+import play from "heroicons/24/outline/play.svg?raw"
+import pause from "heroicons/24/outline/pause.svg?raw"
+
+const models = atlases.filter((item) => item.discipline === "matematik")
+const index = models.findIndex((item) => Astro.url.pathname.replace(/(\.html|\/)$/, "") === item.href)
+const { href, name, slug, description } = models[index]
+const previous = models[(index + models.length - 1) % models.length]
+const next = models[(index + 1) % models.length]
+const cube = slug === "tesseract",
+  ribbon = slug === "mobius-seridi",
+  klein = slug === "klein-sisesi"
+const options = [
+  ["Dörtyüzlü", "Küp", "Sekizyüzlü", "Onikiyüzlü", "Yirmiyüzlü"],
+  ["Möbius şeridi", "Silindir"],
+  ["Bütün yüzey", "İki şerit", "Tek şerit"],
+  ["Nokta", "Doğru parçası", "Kare", "Küp", "Tesseract"],
+][index]
+const source = ["PlatonicSolid", "MoebiusStrip", "KleinBottle", "Tesseract"][index]
+const explanation = [
+  "Her yüzü aynı düzgün çokgen olan ve her köşesinde eşit sayıda yüz buluşan beş dışbükey düzgün çokyüzlü vardır. Bir cisim seç ve köşe sayısından ayrıt sayısını çıkarıp yüz sayısını ekle.",
+  "Bir kâğıt şeridi yarım tur büküp uçlarını birleştir. Kırmızı nokta tek sınır eğrisini izler. Bir tur sonunda başladığı yerin karşısına, ikinci tur sonunda başlangıca gelir. Şeridi bükmeden birleştirirsen iki ayrı sınır elde edersin.",
+  "Klein şişesi, sınırı olmayan ve yönlendirilemeyen bir yüzeydir. Üç boyutta boyun gövdeden geçer. Bu kesişim, yüzeyin dört boyutlu uzayda kesişmeden kurulabilen hâlinde yoktur. Boyuna keserek iki Möbius şeridi elde edebilirsin.",
+  "Her adımda şeklin bir kopyasını yeni bir eksende öteleyip karşılıklı köşeleri birleştir. W dördüncü uzay eksenidir. Dönüş düzlemini seçip açıyı değiştir. W kesiti, döndürülmüş hiperküpün sabit bir W değerinde kalan kısmını gösterir. Soluk çizgiler bütünün izdüşümüdür.",
+][index]
+---
+
+<Layout title={name + " | NAAL Bilim"} {description} path={href}>
+  <div id="math" data-model={slug}>
+    <header>
+      <a
+        href={"/laboratuvar?alan=matematik#" + slug}
+        class="outline-btn"
+        aria-label="Matematik modellerine dön"
+      >
+        <Fragment set:html={icons.previous} />
+        <span>Laboratuvar</span>
+      </a>
+      <NumberTag {index}>{toRoman(index + 1)}</NumberTag>
+      <h1>{name}</h1>
+      <button id="info" aria-label="Kullanım ve kaynaklar" title="Kullanım ve kaynaklar">
+        <Fragment set:html={icons.help} />
+      </button>
+      <button id="full" class="outline-btn" aria-label="Tam ekran">
+        <Fragment set:html={icons.full} />
+        <span>Tam ekran</span>
+      </button>
+    </header>
+    <main>
+      <section class="picker" aria-label="Model seçimi">
+        <h2>{["Düzgün çokyüzlüler", "Yüzey", "Görünüm", "Boyut"][index]}</h2>
+        <div class="choices">
+          {options.map((option, i) => (
+            <button data-choice={i} aria-pressed="false">
+              {cube && <b>{i}D</b>}
+              <span>{option}</span>
+            </button>
+          ))}
+        </div>
+        <p id="note"></p>
+      </section>
+      <section class="drawing" aria-label="Etkileşimli çizim">
+        <canvas
+          tabindex="0"
+          aria-label={
+            name + ". Sürükleyerek veya yön tuşlarıyla döndür. Artı ve eksi ile yakınlığı değiştir."
+          }
+        ></canvas>
+        <div class="tools">
+          <button id="minus" aria-label="Uzaklaştır">
+            <Fragment set:html={icons.minus} />
+          </button>
+          <button id="scale" title="Yakınlaştırmayı sıfırla">
+            100%
+          </button>
+          <button id="plus" aria-label="Yakınlaştır">
+            <Fragment set:html={icons.plus} />
+          </button>
+          <button id="reset" title="Görünümü sıfırla" aria-label="Görünümü sıfırla">
+            <Fragment set:html={icons.reset} />
+          </button>
+        </div>
+      </section>
+      <section class="settings" aria-label="Model ayarları">
+        {cube && (
+          <div id="higher">
+            <h2>Dönüş düzlemi</h2>
+            <div class="planes">
+              {["XW", "YW", "ZW"].map((plane, i) => (
+                <button data-plane={i} aria-pressed={i === 0 ? "true" : "false"}>
+                  {plane}
+                </button>
+              ))}
+            </div>
+            <label>
+              Dönüş açısı <output id="degrees"></output>
+              <input type="range" id="angle" min="0" max="360" value="0" aria-label="Dönüş açısı" />
+            </label>
+            <label>
+              Perspektif <output id="pers"></output>
+              <input type="range" id="perspective" value="80" aria-label="Perspektif" />
+            </label>
+            <label>
+              <input type="checkbox" id="cut" /> W kesiti
+            </label>
+            <div id="slicing" hidden>
+              <label>
+                W konumu <output id="position"></output>
+                <input type="range" id="w" min="-2" max="2" step="0.01" value="0" aria-label="W konumu" />
+              </label>
+              <p id="slice-info"></p>
+            </div>
+          </div>
+        )}
+        {!cube && (
+          <Fragment>
+            <h2>{ribbon ? "Sınır boyunca hareket" : "Çizim"}</h2>
+            {ribbon && (
+              <label>
+                İlerleme <output id="turns"></output>
+                <input type="range" id="progress" max="100" step="0.1" value="0" aria-label="İlerleme" />
+              </label>
+            )}
+            {klein && (
+              <label id="separation" hidden>
+                Şerit aralığı <output id="distance"></output>
+                <input type="range" id="gap" value="65" aria-label="Şerit aralığı" />
+              </label>
+            )}
+            <label>
+              <input type="checkbox" id="wire" /> Tel kafes
+            </label>
+          </Fragment>
+        )}
+        <button id="motion">
+          <span id="play">
+            <Fragment set:html={play} />
+          </span>
+          <span id="pause" hidden>
+            <Fragment set:html={pause} />
+          </span>
+          <span id="action"></span>
+        </button>
+        <p class="hint">Modeli döndürmek için sürükle.</p>
+      </section>
+    </main>
+    <footer>
+      <a href={previous.href} title={previous.name} aria-label={"Önceki model, " + previous.name}>
+        <Fragment set:html={icons.previous} />
+        <span>{previous.name}</span>
+      </a>
+      <div id="stats" aria-live="polite"></div>
+      <a href={next.href} title={next.name} aria-label={"Sonraki model, " + next.name}>
+        <span>{next.name}</span>
+        <Fragment set:html={icons.next} />
+      </a>
+    </footer>
+    <dialog aria-labelledby="guide">
+      <form method="dialog">
+        <h2 id="guide">{name}</h2>
+        <button aria-label="Kapat">
+          <Fragment set:html={icons.close} />
+        </button>
+      </form>
+      <p>{explanation}</p>
+      <p>
+        Çizimi sürükleyerek veya yön tuşlarıyla döndür. Yakınlaştırmak için +, uzaklaştırmak için −,
+        başlangıca dönmek için 0 tuşuna bas.
+      </p>
+      <a href={"https://mathworld.wolfram.com/" + source + ".html"} target="_blank" rel="noopener">
+        Wolfram MathWorld · {name}
+      </a>
+      {klein && (
+        <p>
+          <a href="https://threejs.org/docs/#module:ParametricFunctions.klein" target="_blank" rel="noopener">
+            Yüzey denklemi · Three.js, ParametricFunctions
+          </a>
+        </p>
+      )}
+      <ModelLicense {slug} {name} url={new URL(href, Astro.site)} />
+    </dialog>
+  </div>
+</Layout>
+<script>
+  import "@/lib/math/main.js"
+</script>
+<style>
+  @media (prefers-reduced-motion: reduce) {
+    :global(::view-transition-group(*)),
+    :global(::view-transition-old(*)),
+    :global(::view-transition-new(*)) {
+      animation: none !important;
+    }
+  }
+  #math [hidden] {
+    display: none !important;
+  }
+  #motion:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  #math {
+    --line: #dedede;
+    --muted: #f6f6f6;
+    --active: #096933;
+    --soft: #525252;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-height: 100dvh;
+  }
+  header,
+  footer,
+  header a,
+  footer a,
+  button,
+  .tools,
+  form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  header,
+  footer {
+    padding: 15px clamp(15px, 2.5vw, 44px);
+    gap: 14px;
+  }
+  header {
+    border-bottom: 1px solid var(--line);
+  }
+  h1 {
+    font-size: clamp(22px, 2vw, 30px);
+    letter-spacing: -0.035em;
+    font-weight: 680;
+    line-height: 1.15;
+  }
+  #info {
+    margin-left: auto;
+  }
+  #math :global(svg) {
+    width: 19px;
+    height: 19px;
+    stroke-width: 1.75;
+    flex-shrink: 0;
+  }
+  button,
+  .outline-btn,
+  footer a,
+  #math :global(.action) {
+    font-size: 14px;
+    min-height: 40px;
+    min-width: 40px;
+    font-weight: 550;
+    border-radius: 7px;
+    justify-content: center;
+  }
+  .outline-btn,
+  .tools {
+    border: 1px solid #ccc;
+    padding: 0 13px;
+    box-shadow: 0 1px 2px #0001;
+  }
+  .outline-btn:first-child {
+    margin-right: 8px;
+  }
+  button:hover,
+  a:hover {
+    background: var(--muted);
+  }
+  button:focus-visible,
+  a:focus-visible,
+  canvas:focus-visible {
+    outline: 2px solid var(--active);
+    outline-offset: 2px;
+  }
+  main {
+    display: grid;
+    grid-template-columns: minmax(175px, 16vw) 1fr minmax(200px, 16vw);
+    align-items: center;
+    gap: 1vw;
+    padding: 24px 4vw;
+  }
+  h2 {
+    font-size: 16px;
+    letter-spacing: -0.015em;
+    font-weight: 650;
+    margin-bottom: 14px;
+  }
+  .choices {
+    display: grid;
+    gap: 4px;
+  }
+  .choices button {
+    justify-content: start;
+    padding: 0 12px;
+    gap: 14px;
+    min-height: 44px;
+  }
+  .choices b {
+    color: var(--soft);
+    font-size: 13px;
+    font-weight: 550;
+  }
+  button[aria-pressed="true"] {
+    background: #e6f8eb;
+    color: var(--active);
+  }
+  button[aria-pressed="true"] b {
+    color: inherit;
+  }
+  #note,
+  .hint,
+  #slice-info {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--soft);
+    margin-top: 17px;
+  }
+  #note {
+    padding-top: 15px;
+    border-top: 1px solid var(--line);
+  }
+  .drawing {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    gap: 14px;
+  }
+  canvas {
+    width: 100%;
+    height: clamp(315px, calc(100dvh - 285px), 68vw);
+    touch-action: none;
+    cursor: grab;
+    outline-offset: -3px;
+  }
+  canvas:active {
+    cursor: grabbing;
+  }
+  .tools {
+    gap: 0;
+    padding: 0;
+    border-radius: 8px;
+  }
+  #scale {
+    min-width: 60px;
+    font-variant-numeric: tabular-nums;
+  }
+  #reset {
+    border-left: 1px solid var(--line);
+    border-radius: 0 7px 7px 0;
+  }
+  .planes {
+    display: flex;
+    gap: 4px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 3px;
+    margin-bottom: 15px;
+  }
+  .planes button {
+    flex: 1;
+    min-height: 35px;
+  }
+  label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px 9px;
+    font-size: 14px;
+    font-weight: 530;
+    margin-top: 11px;
+  }
+  output {
+    margin-left: auto;
+    color: var(--soft);
+    font-variant-numeric: tabular-nums;
+  }
+  input {
+    accent-color: var(--active);
+    cursor: pointer;
+  }
+  input[type="range"] {
+    width: 100%;
+    height: 24px;
+  }
+  input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+  }
+  #motion {
+    background: hsl(var(--primary));
+    width: 100%;
+    margin-top: 20px;
+  }
+  #motion:hover {
+    filter: brightness(0.96);
+  }
+  .hint {
+    text-align: center;
+    font-size: 13px;
+    margin-top: 12px;
+  }
+  footer {
+    border-top: 1px solid var(--line);
+    justify-content: space-between;
+    min-height: 80px;
+  }
+  footer a {
+    padding: 0 9px;
+  }
+  #stats {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(12px, 2.5vw, 48px);
+    text-align: center;
+  }
+  #stats :global(span) {
+    font-size: 14px;
+    color: var(--soft);
+  }
+  #stats :global(b) {
+    font-size: 18px;
+    font-weight: 600;
+    color: black;
+    margin-right: 5px;
+  }
+  dialog {
+    width: min(92vw, 520px);
+    margin: auto;
+    padding: 24px;
+    border-radius: 12px;
+    line-height: 1.6;
+  }
+  dialog::backdrop {
+    background: #1116;
+  }
+  form {
+    justify-content: space-between;
+  }
+  form h2 {
+    margin: 0;
+    font-size: 21px;
+  }
+  dialog p {
+    margin: 14px 0;
+  }
+  dialog :global(a) {
+    text-decoration: underline;
+  }
+  #math :global(.action) {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0 8px;
+    background: hsl(var(--primary));
+  }
+  @media (max-width: 1050px) {
+    main {
+      padding: 18px 2vw;
+    }
+    footer a span {
+      display: none;
+    }
+  }
+  @media (max-width: 820px) {
+    header,
+    footer {
+      padding: 10px 12px;
+      gap: 7px;
+    }
+    header :is(a, button) span,
+    .hint {
+      display: none;
+    }
+    .outline-btn {
+      padding: 0;
+    }
+    .outline-btn:first-child {
+      margin-right: 0;
+    }
+    h1 {
+      font-size: clamp(16px, 4.5vw, 22px);
+    }
+    main {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      padding: 12px 14px;
+    }
+    .picker,
+    .settings,
+    .drawing {
+      width: min(100%, 560px);
+    }
+    .picker h2 {
+      display: none;
+    }
+    .choices {
+      display: flex;
+      gap: 2px;
+      justify-content: center;
+    }
+    .choices button {
+      flex: 1;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1px;
+      font-size: 12px;
+      padding: 4px 1px;
+      line-height: 1.16;
+    }
+    .choices button span {
+      text-wrap: balance;
+    }
+    #note {
+      border: none;
+      padding: 0;
+      margin: 8px 0 0;
+      text-align: center;
+      font-size: 13px;
+    }
+    canvas {
+      height: clamp(245px, 39dvh, 510px);
+    }
+    .drawing {
+      gap: 4px;
+    }
+    .settings {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 16px;
+      align-items: center;
+    }
+    .settings h2 {
+      display: none;
+    }
+    #higher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 16px;
+      align-items: center;
+      grid-column: 1/-1;
+    }
+    #slicing {
+      grid-column: 1/-1;
+    }
+    #motion,
+    label,
+    .planes {
+      margin: 0;
+    }
+    #motion {
+      grid-column: 2;
+      grid-row: 2;
+    }
+    #higher:not([hidden]) + #motion {
+      grid-column: 1/-1;
+    }
+    #higher[hidden] + #motion {
+      grid-row: auto;
+      grid-column: 1/-1;
+    }
+    #math:not([data-model="tesseract"]) #motion {
+      grid-row: auto;
+      grid-column: auto;
+    }
+    .settings label:has(input[type="range"]):not(#higher label) {
+      grid-column: 1/-1;
+    }
+    #stats {
+      gap: 12px;
+    }
+    #stats :global(span) {
+      font-size: 12px;
+      line-height: 1.2;
+    }
+    #stats :global(b) {
+      display: block;
+      margin: 0;
+      font-size: 16px;
+    }
+    footer {
+      min-height: 64px;
+    }
+  }
+  @media (max-width: 380px) {
+    .choices button {
+      font-size: 11px;
+    }
+    #stats {
+      gap: 6px;
+    }
+    #stats :global(span) {
+      font-size: 11px;
+    }
+    header :global(.tag) {
+      display: none;
+    }
+  }
+</style>

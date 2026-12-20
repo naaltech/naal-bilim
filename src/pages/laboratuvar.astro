@@ -24,14 +24,14 @@ const categories = disciplines.flatMap(({ slug }) => {
 const fold = (text: string) =>
   text.toLocaleLowerCase("tr-TR").replace(/ı/g, "i").normalize("NFD").replace(/[̀-ͯ]/g, "")
 ---
-<Layout title="Sanal Laboratuvar | NAAL Bilim" description="Kimya ve biyoloji konularını üç boyutlu modeller ve simülasyonlarla incele." path="/laboratuvar">
+<Layout title="Sanal Laboratuvar | NAAL Bilim" description="Biyoloji, kimya ve matematik konularını üç boyutlu modeller ve simülasyonlarla incele." path="/laboratuvar">
 <Header />
 <main id="modeller" class="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
   <div class="flex justify-center pt-7 sm:pt-8">
     <div class="inline-flex gap-1 rounded-lg border bg-card p-1 shadow-sm" role="group" aria-label="Alan seç">
       {disciplines.map(({ slug, name }) =>
         <button data-discipline={slug} aria-pressed={slug === first ? "true" : "false"}
-          class="rounded-md px-4 py-2 text-sm font-semibold hover:bg-muted aria-pressed:bg-primary sm:px-7 sm:text-base">
+          class="rounded-md px-3 py-2 text-sm font-semibold hover:bg-muted aria-pressed:bg-primary sm:px-7 sm:text-base">
           {name}
         </button>
       )}
@@ -185,7 +185,6 @@ const fold = (text: string) =>
 <Footer />
 </Layout>
 <style>
-  @view-transition { navigation: auto }
   @media (prefers-reduced-motion: reduce) {
     :global(::view-transition-group(*)),
     :global(::view-transition-old(*)),

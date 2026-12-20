@@ -341,11 +341,19 @@ const chemistry = [
   ["mikroplastik", "Mikroplastik ve nanoteknoloji", "Sürdürülebilirlik", "Plastiğin mikro ve nano boyuta parçalanmasını, biyobirikimi ve lotus etkisini gör.", "11. sınıf"],
 ] as const
 
+export const mathematics = [
+  ["platonik-cisimler", "Platonik Cisimler", "Geometri", "Beş düzgün çokyüzlünün köşe, ayrıt ve yüz sayılarını Euler bağıntısıyla karşılaştır."],
+  ["mobius-seridi", "Möbius Şeridi", "Topoloji", "Yarım tur bükülmüş bir şeridin tek kenarını izle ve silindirle karşılaştır."],
+  ["klein-sisesi", "Klein Şişesi", "Topoloji", "Klein şişesinin üç boyutlu modelindeki kesişimi ve iki Möbius şeridini incele."],
+  ["tesseract", "Tesseract", "Geometri", "Noktadan dördüncü boyuta geç. Dört boyutlu hiperküpü döndür ve W kesitlerini incele."],
+] as const
+
 export const topics = [...biology, ...chemistry]
 
 export const disciplines = [
   { slug: "biyoloji", name: "Biyoloji" },
   { slug: "kimya", name: "Kimya" },
+  { slug: "matematik", name: "Matematik" },
 ] as const
 export type Discipline = (typeof disciplines)[number]["slug"]
 
@@ -370,6 +378,7 @@ const tag = (discipline: Discipline, rows: readonly Row[]) =>
   }))
 const entries = [
   ...tag("kimya", chemistry),
+  ...tag("matematik", mathematics),
   ...tag("biyoloji", [...originals, ...biology]),
 ]
 // Numaralar her alanda I'den başlar.

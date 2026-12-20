@@ -1,0 +1,58 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { bottle, hypercube, section, solids, strip } from "../src/lib/math/geometry.js"
+
+test("Beş düzgün çokyüzlünün yüzleri ve ayrıtları", () => {
+  const counts = [
+    [4, 6, 4, 3],
+    [8, 12, 6, 4],
+    [6, 12, 8, 3],
+    [20, 30, 12, 5],
+    [12, 30, 20, 3],
+  ]
+  solids.forEach(({ vertices, edges, faces }, i) => {
+    const [v, e, f, sides] = counts[i]
+    assert.deepEqual([vertices.length, edges.length, faces.length], [v, e, f])
+    assert.ok(faces.every((face) => face.ids.length === sides))
+    const lengths = edges.map(([a, b]) => vertices[a].distanceTo(vertices[b]))
+    assert.ok(Math.max(...lengths) - Math.min(...lengths) < 1e-6)
+  })
+})
+
+test("Möbius şeridinin sınırı iki turda, silindirinki bir turda kapanır", () => {
+  assert.ok(strip(1, 1, true).distanceTo(strip(0, 0, true)) < 1e-9)
+  assert.ok(strip(2, 1, true).distanceTo(strip(0, 1, true)) < 1e-9)
+  assert.ok(strip(1, 1, false).distanceTo(strip(0, 1, false)) < 1e-9)
+  assert.ok(strip(0, 1, false).distanceTo(strip(0, 0, false)) > 0.5)
+})
+
+test("Klein şişesinin iki yarısında da birleşme yönü tersine döner", () => {
+  for (const v of [0, 0.1, 0.25, 0.4, 0.5]) {
+    assert.ok(bottle(0, v).distanceTo(bottle(1, 0.5 - v)) < 1e-9)
+    assert.ok(bottle(0, 0.5 + v).distanceTo(bottle(1, 1 - v)) < 1e-9)
+  }
+})
+
+test("Noktadan hiperküpe geçiş ve dört boyutlu dönmeler", () => {
+  for (let d = 0; d <= 4; d++) {
+    const { vertices, edges, squares } = hypercube(d, [18, 37, 52])
+    assert.equal(vertices.length, 2 ** d)
+    assert.equal(edges.length, d * 2 ** (d - 1))
+    assert.equal(squares.length, [0, 0, 1, 6, 24][d])
+    for (const [a, b] of edges) {
+      const diff = vertices[a].map((x, i) => x - vertices[b][i])
+      assert.ok(Math.abs(Math.hypot(...diff) - 2) < 1e-9)
+    }
+  }
+})
+
+test("W kesiti sınırda, merkezde ve döndürülmüş hiperküpte", () => {
+  for (const w of [-1, 0, 1]) {
+    const { vertices, edges } = section(hypercube(4, [0, 0, 0]), w)
+    assert.equal(vertices.length, 8)
+    assert.equal(edges.length, 12)
+  }
+  const rotated = hypercube(4, [30, 20, 40])
+  assert.equal(section(rotated, 0).edges.length, 18)
+  assert.equal(section(rotated, 2).vertices.length, 0)
+})
