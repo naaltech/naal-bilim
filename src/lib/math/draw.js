@@ -1,5 +1,5 @@
 import { Euler, Quaternion, Vector3 } from "three"
-import { bottle, hypercube, section, solids, strip, stripPosition, tau } from "./geometry.js"
+import { bottle, bottlePath, hypercube, section, solids, strip, stripPosition, tau } from "./geometry.js"
 
 const ink = "#253948",
   copper = "#b44325",
@@ -16,8 +16,8 @@ export function view(slug) {
   return new Quaternion().setFromEuler(new Euler(...angles[slug], "ZXY"))
 }
 
-// Sınır işareti ilerlerken sabit yüzeyi her karede yeniden tarama.
-let ribbonLayer
+// Yol işareti ilerlerken sabit yüzeyi her karede yeniden tarama.
+let surfaceLayer
 export function draw(ctx, state) {
   const { slug, rotation, zoom, choice } = state
   const { width, height } = ctx.canvas
@@ -81,7 +81,7 @@ export function draw(ctx, state) {
     ctx.stroke()
     ctx.restore()
   }
-  if (slug !== "mobius-seridi") frame()
+  if (slug === "platonik-cisimler" || slug === "tesseract") frame()
   if (slug === "platonik-cisimler") {
     const solid = solids[choice]
     const points = solid.vertices.map(project)
@@ -179,14 +179,15 @@ export function draw(ctx, state) {
   const ribbon = slug === "mobius-seridi"
   const n = ribbon ? 108 : 120,
     m = ribbon ? 18 : 32
-  const key = ribbon && [width, height, choice, zoom, state.wire, ...rotation.toArray()].join("/")
-  if (ribbon && ribbonLayer?.key === key) {
+  const tracing = ribbon || choice === 0
+  const key = [slug, width, height, choice, zoom, state.wire, ...rotation.toArray()].join("/")
+  if (tracing && surfaceLayer?.key === key) {
     ctx.save()
     ctx.resetTransform()
-    ctx.drawImage(ribbonLayer.canvas, 0, 0)
+    ctx.drawImage(surfaceLayer.canvas, 0, 0)
     ctx.restore()
   } else {
-    if (ribbon) frame()
+    frame()
     const patches = []
     const halves = !ribbon && choice !== 0 ? [0, 1] : [0]
     for (const half of halves) {
@@ -243,24 +244,45 @@ export function draw(ctx, state) {
       ctx.setLineDash([])
     }
 
-    if (ribbon) {
-      const canvas = ribbonLayer?.canvas ?? document.createElement("canvas")
+    if (tracing && !state.spin) {
+      const canvas = surfaceLayer?.canvas ?? document.createElement("canvas")
       if (canvas.width !== width) canvas.width = width
       if (canvas.height !== height) canvas.height = height
       canvas.getContext("2d").clearRect(0, 0, width, height)
       canvas.getContext("2d").drawImage(ctx.canvas, 0, 0)
-      ribbonLayer = { key, canvas }
+      surfaceLayer = { key, canvas }
     }
   }
-  if (ribbon) {
+  if (tracing) {
+    const at = (turns) => project(ribbon ? strip(turns, 1, !choice) : bottlePath(turns))
     const { turns: t } = stripPosition(state.progress, !choice)
     const trace = []
-    for (let i = 0; i < t * n; i++) trace.push(project(strip(i / n, 1, 1 - choice)))
-    const p = project(strip(t, 1, 1 - choice))
+    for (let i = 0; i < t * n; i++) trace.push(at(i / n))
+    const p = at(t)
     trace.push(p)
     path(trace, "#fff9", 5)
     path(trace, copper, 3)
-    dot(trace[0], 5, ink)
-    dot(p, 7, copper)
+    const a = trace[0]
+    const b = choice ? project(strip(0, 0, false)) : at(1)
+    const size = Math.max(15, (12 * width) / ctx.canvas.clientWidth / unit)
+    dot(a, 5, ink)
+    dot(b, 5, ink)
+    ctx.save()
+    ctx.font = "bold " + size + "px sans-serif"
+    ctx.textAlign = "center"
+    ctx.textBaseline = "middle"
+    ctx.lineWidth = size / 4
+    ctx.strokeStyle = "white"
+    ctx.fillStyle = ink
+    function mark(point, name, side) {
+      const y = point.y + side * size
+      ctx.strokeText(name, point.x, y)
+      ctx.fillText(name, point.x, y)
+    }
+    const side = a.y < b.y ? -1 : 1
+    mark(a, "A", side)
+    mark(b, "B", -side)
+    ctx.restore()
+    dot(p, Math.max(7, size * 0.36), copper)
   }
 }

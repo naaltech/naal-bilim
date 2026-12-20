@@ -16,6 +16,7 @@ const planes = [...document.querySelectorAll("[data-plane]")]
 const reduced = matchMedia("(prefers-reduced-motion: reduce)")
 const start = cube ? 4 : ribbon || klein ? 0 : 3
 const state = { slug }
+const tracing = () => ribbon || (klein && state.choice === 0)
 let playing, plane, frame, last, transition
 function reset() {
   Object.assign(state, {
@@ -28,6 +29,7 @@ function reset() {
     progress: 0,
     w: 0,
     wire: false,
+    spin: false,
     cut: false,
     gap: 65,
   })
@@ -74,7 +76,8 @@ function update() {
   } else if (ribbon) {
     $("#note").textContent = i
       ? "Şeridi bükmeden birleştirince iki ayrı sınır oluşur. Kırmızı nokta bir turda A’ya döner."
-      : "Yarım tur bükülen şeritte aynı harfler birleşir. Kırmızı nokta ilk turda A’dan B’ye, ikinci turda B’den A’ya gider."
+      : "Şeridin bir ucunu yarım tur çevirip aynı harfleri birleştir. İki uzun kenar tek bir sınır oluşturur."
+    $(".paper").classList.toggle("straight", Boolean(i))
     upper.dataset.end = i ? "A" : "B"
     lower.dataset.end = i ? "B" : "A"
     lower.querySelector("span").hidden = Boolean(i)
@@ -85,8 +88,11 @@ function update() {
     ])
   } else if (klein) {
     $("#separation").hidden = i !== 1
+    $("#flat-strip").hidden = $("#travel").hidden = $("#spin").hidden = !tracing()
+    $("#spin").setAttribute("aria-pressed", state.spin)
+    $("#spin").textContent = state.spin ? "Durdur" : "Döndür"
     $("#note").textContent = [
-      "Boyun gövdenin içinden geçer. Bu kesişim üç boyutlu gösterimden kaynaklanır.",
+      "Bu 2B yüzeyin boynu 3B modelde gövdeyi keser. 4B uzayda kesişmeden geçebilir. Şemada aynı harfler birleşir.",
       "Yüzeyi boyuna ikiye ayırınca iki Möbius şeridi oluşur. Aralığı artırıp modeli yana çevir.",
       "Parçalardan birini incele. İki kesik kenar, birleşme yerinde tek bir sınır eğrisi oluşturur.",
     ][i]
@@ -105,7 +111,7 @@ function update() {
       [["Üçgen", "Kare", "Üçgen", "Beşgen", "Üçgen"][i], "yüz tipi"],
     ])
   }
-  const label = ribbon ? "Sınırı izle" : cube && i === 4 ? "4D döndür" : "Döndür"
+  const label = ribbon ? "Sınırı izle" : tracing() ? "Yolu izle" : cube && i === 4 ? "4D döndür" : "Döndür"
   $("#action").textContent = playing ? "Duraklat" : label
   $("#motion").disabled = cube && i === 0
   $("#play").hidden = playing
@@ -132,8 +138,9 @@ function render(now) {
       transition = null
     } else request()
   }
+  if (state.spin) rotate(0, dt * 0.4)
   if (playing) {
-    if (ribbon) {
+    if (tracing()) {
       state.progress = Math.min(100, state.progress + dt * (state.choice ? 25 : 12.5))
       if (state.progress === 100) {
         playing = false
@@ -148,14 +155,17 @@ function render(now) {
     $("#angle").value = Math.round(state.angles[plane])
     $("#degrees").textContent = $("#angle").value + "°"
   }
-  if (ribbon) {
+  if (tracing()) {
     $("#progress").value = state.progress
     const { turns, u, v } = stripPosition(state.progress, !state.choice)
     $("#turns").textContent = turns.toFixed(2).replace(".", ",") + " tur"
     upper.style.setProperty("--length", Math.min(1, turns) * 100 + "%")
     lower.style.setProperty("--length", Math.max(0, turns - 1) * 100 + "%")
     marker.style.left = u * 100 + "%"
-    marker.style.top = v ? "0%" : "100%"
+    marker.style.top = klein ? (v ? "25%" : "75%") : v ? "0%" : "100%"
+    const route = state.choice ? "A → A" : v ? "A → B" : "B → A"
+    const caption = state.progress === 100 ? "A’ya dönüş" : route
+    if ($("#route").textContent !== caption) $("#route").textContent = caption
   }
   if (klein) $("#distance").textContent = "%" + state.gap
   const hits = draw(ctx, state)
@@ -165,6 +175,7 @@ choices.forEach(
   (button, i) =>
     (button.onclick = () => {
       playing = false
+      state.spin = false
       state.progress = 0
       if (cube) {
         const from = state.dimension
@@ -194,8 +205,15 @@ for (const input of document.querySelectorAll(".settings input")) {
     update()
   }
 }
+if (klein) {
+  $("#spin").onclick = () => {
+    state.spin = !state.spin
+    last = performance.now()
+    update()
+  }
+}
 $("#motion").onclick = () => {
-  if (ribbon && state.progress >= 100) state.progress = 0
+  if (tracing() && state.progress >= 100) state.progress = 0
   playing = !playing
   last = performance.now()
   update()

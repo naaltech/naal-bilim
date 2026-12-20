@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { bottle, hypercube, section, solids, strip, stripPosition } from "../src/lib/math/geometry.js"
+import { bottle, bottlePath, hypercube, section, solids, strip, stripPosition } from "../src/lib/math/geometry.js"
 
 test("Beş düzgün çokyüzlünün yüzleri ve ayrıtları", () => {
   const counts = [
@@ -42,6 +42,16 @@ test("Klein şişesinin iki yarısında da birleşme yönü tersine döner", () 
     assert.ok(bottle(0, v).distanceTo(bottle(1, 0.5 - v)) < 1e-9)
     assert.ok(bottle(0, 0.5 + v).distanceTo(bottle(1, 1 - v)) < 1e-9)
   }
+})
+
+test("Klein şemasındaki iki yol, birleşimlerde kesintisiz tek bir tur çifti oluşturur", () => {
+  for (const u of [0, 0.25, 0.5, 0.75, 1]) {
+    assert.ok(bottle(u, -0.25).distanceTo(bottle(u, 0.75)) < 1e-9)
+    assert.ok(bottlePath(u).distanceTo(bottle(u, 0)) < 1e-9)
+    assert.ok(bottlePath(1 + u).distanceTo(bottle(u, 0.5)) < 1e-9)
+  }
+  assert.ok(bottlePath(1).distanceTo(bottlePath(0)) > 0.1)
+  assert.ok(bottlePath(2).distanceTo(bottlePath(0)) < 1e-9)
 })
 
 test("Noktadan hiperküpe geçiş ve dört boyutlu dönmeler", () => {

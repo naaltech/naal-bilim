@@ -73,6 +73,12 @@ export function bottle(u, v) {
   return new Vector3(-x, -z - 0.55, -y).multiplyScalar(0.103)
 }
 
+// Şemada üst ve alt kenar v = −1/4 ve 3/4'te birleşir.
+// İçteki iki yol v = 0 ve 1/2'dir. Her turda diğerine geçilir.
+export function bottlePath(turns) {
+  return bottle(turns % 1, (Math.floor(turns) % 2) / 2)
+}
+
 // Her bit bir eksenin işaretidir. Kesirli boyut, yeni eksendeki açılma miktarını gösterir.
 export function hypercube(dimension, angles) {
   const d = Math.ceil(dimension),

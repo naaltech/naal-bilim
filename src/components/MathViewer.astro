@@ -25,8 +25,8 @@ const options = [
 const source = ["PlatonicSolid", "MoebiusStrip", "KleinBottle", "Tesseract"][index]
 const explanation = [
   "Her yüzü aynı düzgün çokgen olan ve her köşesinde eşit sayıda yüz buluşan beş dışbükey düzgün çokyüzlü vardır. Bir cisim seç ve köşe sayısından ayrıt sayısını çıkarıp yüz sayısını ekle.",
-  "Bir kâğıt şeridi yarım tur büküp uçlarını birleştir. Kırmızı nokta tek sınır eğrisini izler. Bir tur sonunda başladığı yerin karşısına, ikinci tur sonunda başlangıca gelir. Şeridi bükmeden birleştirirsen iki ayrı sınır elde edersin.",
-  "Klein şişesi, sınırı olmayan ve yönlendirilemeyen bir yüzeydir. Üç boyutta boyun gövdeden geçer. Bu kesişim, yüzeyin dört boyutlu uzayda kesişmeden kurulabilen hâlinde yoktur. Boyuna keserek iki Möbius şeridi elde edebilirsin.",
+  "Kâğıt şeridin bir ucunu yarım tur çevirip diğer uca yapıştır. İki boyutlu yüzeyin üç boyutlu uzayda nasıl kıvrıldığını incele. Şemadaki oklar birleşen uçların yönünü gösterir. Kırmızı nokta tek sınır eğrisini izler. Bir tur sonunda başladığı yerin karşısına, ikinci tur sonunda başlangıca gelir. Şeridi bükmeden birleştirirsen iki ayrı sınır elde edersin.",
+  "Klein şişesi iki boyutlu, tek taraflı bir yüzeydir. Sınır eğrisi yoktur. Şemada üst ve alt kenarları aynı yönde birleştirerek bir tüp oluştur. Tüpün iki ucunu da oklar eşleşecek şekilde ters yönde birleştir. Kırmızı nokta yüzeyde seçilen yolu izler. İlk turda A’dan B’ye, ikinci turda B’den A’ya gider. Boyun ile gövdenin kesiştiği yerde yolunu değiştirmez. Üç boyutta boyun gövdeden geçer. Bu kesişim, yüzeyin dört boyutlu uzayda kesişmeden kurulabilen hâlinde yoktur. Boyuna keserek iki Möbius şeridi elde edebilirsin.",
   "Her adımda şeklin bir kopyasını yeni bir eksende öteleyip karşılıklı köşeleri birleştir. W dördüncü uzay eksenidir. Dönüş düzlemini seçip açıyı değiştir. W kesiti, döndürülmüş hiperküpün sabit bir W değerinde kalan kısmını gösterir. Soluk çizgiler bütünün izdüşümüdür.",
 ][index]
 ---
@@ -64,10 +64,13 @@ const explanation = [
           ))}
         </div>
         <p id="note"></p>
-        {ribbon && (
+        {(ribbon || klein) && (
           <figure id="flat-strip" aria-describedby="note">
-            <figcaption>Şeridin açık hâli</figcaption>
+            <figcaption>{klein ? "2B şema" : "2B açılım"} · <span id="route"></span></figcaption>
             <div class="paper" aria-hidden="true">
+              <i class="join left"></i>
+              <i class="join right"></i>
+              {klein && <div class="rim"></div>}
               <div class="edge" data-start="A" data-end="B">
                 <span>1. tur →</span>
               </div>
@@ -87,6 +90,7 @@ const explanation = [
           }
         ></canvas>
         <div class="tools">
+          {klein && <button id="spin" aria-pressed="false">Döndür</button>}
           <button id="minus" aria-label="Uzaklaştır">
             <Fragment set:html={icons.minus} />
           </button>
@@ -134,9 +138,9 @@ const explanation = [
         )}
         {!cube && (
           <Fragment>
-            <h2>{ribbon ? "Sınır boyunca hareket" : "Çizim"}</h2>
-            {ribbon && (
-              <label>
+            <h2>{ribbon ? "Sınır boyunca hareket" : klein ? "Yüzeyde hareket" : "Çizim"}</h2>
+            {(ribbon || klein) && (
+              <label id="travel">
                 İlerleme <output id="turns"></output>
                 <input type="range" id="progress" max="100" step="0.1" value="0" aria-label="İlerleme" />
               </label>
@@ -354,6 +358,66 @@ const explanation = [
     background: #e6f6f4;
     color: var(--teal);
     border-inline: 1px dashed;
+  }
+  .join {
+    position: absolute;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    border: solid 2px;
+    border-width: 2px 2px 0 0;
+    transform: translate(-50%, -30%) rotate(-45deg);
+  }
+  .left {
+    left: 0;
+  }
+  .right {
+    left: 100%;
+  }
+  .paper:not(.straight) .right {
+    transform: translate(-50%, -70%) rotate(135deg);
+  }
+  #math[data-model="klein-sisesi"] .paper {
+    --teal: #245584;
+    background: #edf6fd;
+    padding-block: 24px;
+    margin-top: 8px;
+  }
+  .rim {
+    position: absolute;
+    inset: 0;
+    border-block: 2px solid;
+  }
+  .rim::before,
+  .rim::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    border: solid 2px;
+    border-width: 2px 2px 0 0;
+    transform: translate(-70%, -50%) rotate(45deg);
+    top: -1px;
+  }
+  .rim::after {
+    top: calc(100% + 1px);
+  }
+  .rim ~ .edge {
+    height: 24px;
+    line-height: 24px;
+    box-shadow: inset 0 1px #799cb9;
+  }
+  .rim ~ .edge + .edge {
+    box-shadow: inset 0 -1px #799cb9;
+  }
+  #route {
+    color: var(--trace);
+  }
+  #spin {
+    width: auto;
+    padding-inline: 12px;
+    font-size: 13px;
   }
   .edge {
     position: relative;
@@ -601,7 +665,7 @@ const explanation = [
     #flat-strip {
       margin-top: 8px;
     }
-    #math[data-model="mobius-seridi"] canvas {
+    #math:is([data-model="mobius-seridi"], [data-model="klein-sisesi"]) canvas {
       height: clamp(214px, 33dvh, 430px);
     }
     canvas {
