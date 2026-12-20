@@ -1,8 +1,8 @@
 import { collision as closeup } from "./lab/gases.js"
-import { compound, atom, arrow, chart, dashed, palette, seeded, mix, ease, span, clamp, exp, sqrt, PI, sin, cos, tau, loop, num, int, show, place } from "./lab/kit.js"
+import { compound, atom, arrow, chart, dashed, palette, seeded, mix, ease, span, exp, sqrt, PI, sin, loop, num, show, place } from "./lab/kit.js"
 import { rearrange, place as at } from "./lab/react.js"
 import { energy } from "./lab/energy.js"
-const { rust, blue, gold, ink, steel, green, red, plum, sky, white } = palette
+const { rust, blue, gold, ink, steel, green, red, plum, sky } = palette
 
 // NO + O₃ → NO₂ + O₂: N atomu ozonun uç oksijenine çarparsa tepkime olur.
 function orientation(c) {
@@ -46,35 +46,42 @@ function orientation(c) {
     g1.rotation.z = t > 0.5 ? (t - 0.5) * 2 : 0
   })
 }
-// Maxwell–Boltzmann dağılımı: sıcaklık arttıkça aktifleşme enerjisini aşan tanecik oranı artar.
+// Enerji E ve ısıl enerji kBT aynı bağıl birimdedir. Eksenin sonu olasılık hesabını sınırlamaz.
 const Ea = 0.62
-const T = (t) => mix(0.16, 0.3, t)
-const dist = (T) => (u) => (4 / sqrt(PI)) * (u ** 2 / T ** 1.5) * exp(-(u ** 2) / T) * 0.43
-function fraction(T) {
-  let a = 0,
-    b = 0
-  for (let i = 0; i < 400; i++) {
-    const u = (i + 0.5) / 400,
-      f = dist(T)(u)
-    a += f
-    if (u > Ea) b += f
+const thermal = (t) => mix(0.16, 0.3, t)
+const limit = 1.6
+const dist = (kT) => (u) => {
+  const energy = u * limit
+  return 0.29 * 2 * sqrt(energy / PI) * exp(-energy / kT) / kT ** 1.5
+}
+// P(E ≥ Ea) = 1 − P(E < Ea). x = √(E/kBT) dönüşümüyle alt alanı Simpson kuralıyla hesapla.
+function fraction(kT) {
+  const steps = 64
+  const dx = sqrt(Ea / kT) / steps
+  let sum = 0
+  for (let i = 1; i <= steps; i++) {
+    const x = i * dx
+    const weight = i === steps ? 1 : i % 2 ? 4 : 2
+    sum += weight * x ** 2 * exp(-(x ** 2))
   }
-  return b / a
+  return 1 - 4 * dx * sum / (3 * sqrt(PI))
 }
 function boltzmann(c) {
   const g = chart(c, 0, [-46, -24, 0], 92, 44, ink, null, { ticks: [] })
-  g.plot(7, dist(0.16), blue, 0.5, 120)
-  g.plot(8, dist(0.3), red, 0.5, 120)
-  dashed(c, 9, g.at(Ea, 0), g.at(Ea, 1), plum, 0.35)
-  // Eşik üstünde kalan tanecikler
+  g.plot(7, dist(thermal(0)), blue, 0.5, 200)
+  g.plot(8, dist(thermal(1)), red, 0.5, 200)
+  const threshold = Ea / limit
+  dashed(c, 9, g.at(threshold, 0), g.at(threshold, 1), plum, 0.35)
   const rand = seeded(4)
-  const dots = loop(60, () => ({ u: Ea + rand() * (1 - Ea), v: rand(), m: c.ball(10, [0, 0, 0], 0.9, gold) }))
+  const dots = loop(90, () => ({
+    u: mix(threshold, 1, rand()), v: rand() * 0.2,
+    m: c.ball(10, [0, 0, 0], 0.63, gold),
+  }))
   c.animate((t) => {
-    const f = dist(T(t))
-    const n = Math.round(60 * fraction(T(t)) / fraction(0.3))
-    dots.forEach(({ u, v, m }, i) => {
-      m.position.set(...g.at(u, f(u) * v))
-      show(m, i < n, 0.9)
+    const f = dist(thermal(t))
+    dots.forEach(({ u, v, m }) => {
+      m.position.set(...g.at(u, v))
+      show(m, v < f(u), 0.63)
     })
   })
 }
@@ -113,8 +120,8 @@ export default {
     [5, "Etkisiz çarpışma", "Ürün yok", "Çarpışma yönelimi", "Enerji yeterli olsa da yönelim uygun değilse tepkime olmaz.", "Etkin çarpışma için hem enerji hem uygun yönelim gerekir."],
     [6, "Çarpışma anı", "Aktifleşmiş kompleks", "Çarpışma yönelimi", "Eski bağların koptuğu ve yenilerinin oluştuğu anlık yapı.", "Kararsızdır ve çok kısa sürer."],
     [7, "Düşük sıcaklık", "Dağılım eğrisi", "Enerji dağılımı", "Taneciklerin çoğunun kinetik enerjisi düşüktür.", "Maxwell–Boltzmann dağılımı"],
-    [8, "Yüksek sıcaklık", "Dağılım eğrisi", "Enerji dağılımı", "Eğri sağa kayar ve yayvanlaşır.", "Eğrinin altındaki alan (tanecik sayısı) değişmez."],
-    [9, "Aktifleşme enerjisi", "Ea", "Enerji dağılımı", "Bu değeri aşan tanecikler etkin çarpışma yapabilir.", "Sıcaklık 10 °C artınca hız yaklaşık iki katına çıkar."],
+    [8, "Yüksek sıcaklık", "Dağılım eğrisi", "Enerji dağılımı", "Eğri sağa kayar ve yayvanlaşır.", "Toplam olasılık 1’dir. Hesaba grafiğin sağında kalan kuyruk da katılır."],
+    [9, "Aktifleşme enerjisi", "Ea", "Enerji dağılımı", "Bu değeri aşan tanecikler etkin çarpışma yapabilir.", "Örnekte eşik 0,62 bağıl enerji birimidir. Uygun yönelim de gerekir."],
     [10, "Yeterli enerjili tanecikler", "E ≥ Ea", "Enerji dağılımı", "Sıcaklık arttıkça sayıları hızla artar.", "Bu yüzden sıcaklık tepkime hızını artırır."],
     [11, "Enerji diyagramı", "Potansiyel enerji", "Aktifleşmiş kompleks", "Tepkimenin enerji engelini gösterir.", "Engel ne kadar yüksekse tepkime o kadar yavaştır."],
     [12, "Tepkime yolu", "A–B + C → A + B–C", "Aktifleşmiş kompleks", "Tanecikler engeli aşarak ürüne dönüşür.", "Ekzotermik bir tepkime."],
@@ -145,7 +152,7 @@ export default {
       eye: [0, 0, 1],
       samples: [0.5],
       draw: boltzmann,
-      caption: (t) => "Aktifleşme enerjisini aşan taneciklerin oranı: %" + num(100 * fraction(T(t)), 1),
+      caption: (t) => "Bağıl enerji · kBT = " + num(thermal(t), 3) + " · E ≥ 0,62 olan tanecikler %" + num(100 * fraction(thermal(t)), 1),
     },
     {
       name: "Aktifleşmiş kompleks",

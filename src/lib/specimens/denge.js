@@ -1,11 +1,17 @@
+import { finish } from "./lab/materials.js"
 import { dimer as closeup } from "./lab/molecular.js"
-import { compound, crate, chart, glass, tint, palette, seeded, bounce, mix, ease, span, clamp, exp, sin, cos, tau, loop, num, int, show, place } from "./lab/kit.js"
-const { rust, blue, gold, ink, steel, green, red, plum, sky, white, brown, cream } = palette
+import { compound, crate, chart, glass, tint, palette, seeded, bounce, mix, exp, sin, cos, tau, loop, num, show } from "./lab/kit.js"
+const { rust, ink, steel, plum, sky, brown } = palette
 
 // N₂O₄(g) ⇌ 2 NO₂(g), 100 °C, Kc = 0,36. Başlangıç: 0,10 M N₂O₄ → dengede 0,04 M N₂O₄ ve 0,12 M NO₂.
-const x = (t) => 0.06 * (1 - exp(-7 * t))
+const Kc = 0.36
+// Zaman çubuğunun sonu denge durumunu temsil eder.
+const progress = (t) => (1 - exp(-7 * t)) / (1 - exp(-7))
+const x = (t) => 0.06 * progress(t)
 const n2o4 = (t) => 0.1 - x(t),
   no2 = (t) => 2 * x(t)
+const quotient = (t) => no2(t) ** 2 / n2o4(t)
+const balanced = (t) => Math.abs(quotient(t) - Kc) < 1e-10
 function dynamic(c) {
   crate(c, 0, [-28, 0, 0], [40, 40, 16], 0.4, steel, null, false)
   const rand = seeded(11)
@@ -44,8 +50,8 @@ function dynamic(c) {
   })
 }
 // İleri ve geri tepkime hızları eşitlenince denge kurulur.
-const forward = (t) => 0.9 * mix(1, 0.4, 1 - exp(-7 * t)) // ∝ [N₂O₄]; dengede ikisi de 0,36
-const backward = (t) => 0.9 * 0.4 * (1 - exp(-7 * t)) ** 2 // ∝ [NO₂]²
+const forward = (t) => 9 * n2o4(t)
+const backward = (t) => 9 * no2(t) ** 2 / Kc
 function rates(c) {
   const g = chart(c, 6, [-40, -22, 0], 80, 44)
   g.plot(7, forward, rust, 0.55)
@@ -59,30 +65,35 @@ function rates(c) {
 }
 // Kapalı kaplarda renk: denge kurulunca renk değişmez.
 function color(c) {
-  const flasks = [
-    [9, -24, 0.1, 0],
-    [10, 24, 0, 0.2],
-  ].map(([id, xx, a0, b0]) => {
-    c.ball(id, [xx, -6, 0], [13, 13, 13], 0xe9e4da)
-    c.tube(id, [[xx, 6, 0], [xx, 18, 0]], 3.4, 0xe9e4da)
+  for (const [id, xx, initial] of [[9, -24, 0], [10, 24, 1]]) {
+    finish(c.ball(id, [xx, -6, 0], 13, 0xe9e4da), "glass", 0.12)
+    finish(c.tube(id, [[xx, 6, 0], [xx, 18, 0]], 3.4, 0xe9e4da), "glass", 0.18)
     c.box(11, [xx, 19, 0], [8, 3, 8], ink)
-    const rand = seeded(id)
-    const mols = loop(6, (u, i) => ({ p: [rand() * 2 - 1, rand() * 2 - 1], a: rand() * tau, g: compound(c, id, i % 2 ? "NO2" : "N2O4", [0, 0, 0], 0.3).group }))
-    return { m: c.ball(id, [xx, -6, 6], [9, 9, 8], brown), a0, b0, xx, mols }
-  })
-  c.animate((t) => {
-    flasks.forEach(({ xx, mols }) =>
-      mols.forEach(({ p, a, g }, i) => {
-        g.position.set(xx + bounce(p[0] * 6 + 30 * t * cos(a), 6), -6 + bounce(p[1] * 6 + 30 * t * sin(a), 6), 14)
-        g.rotation.z = tau * t + i
-      }),
-    )
-    // Biri saf N₂O₄ ile, diğeri saf NO₂ ile başlar; ikisi aynı dengeye ulaşır.
-    const k = 1 - exp(-7 * t)
-    const [A, B] = flasks
-    tint(A.m, 0xf1ede2, brown, (no2(t) / 0.12) * 0.75)
-    tint(B.m, 0xf1ede2, brown, mix(1, 0.75, k))
-  })
+    const gas = finish(c.ball(id, [xx, -6, 0], 12.6, brown), "solution", 0.36)
+    // Beş N₂O₄ eşdeğeri. Dengedeki %60 ayrışma iki kapta da tam sayıda molekül verir.
+    const pairs = loop(5, (u) => ({
+      angle: tau * u,
+      dimer: compound(c, id, "N2O4", [0, 0, 0], 0.32).group,
+      monomers: loop(2, () => compound(c, id, "NO2", [0, 0, 0], 0.32).group),
+    }))
+    c.animate((t) => {
+      const fraction = mix(initial, 0.6, progress(t))
+      tint(gas, 0xfaf8ef, brown, fraction)
+      pairs.forEach(({ angle, dimer, monomers }, i) => {
+        const a = angle + t * 2
+        const split = i < Math.round(5 * fraction)
+        dimer.position.set(xx + 7 * cos(a), -6 + 7 * sin(a), 2 * sin(3 * a))
+        dimer.rotation.z = a
+        show(dimer, !split, 0.32)
+        monomers.forEach((m, j) => {
+          const r = j ? 8.7 : 4.6
+          m.position.set(xx + r * cos(a + j * 0.55), -6 + r * sin(a + j * 0.55), j ? 2 : -2)
+          m.rotation.z = a + j
+          show(m, split, 0.32)
+        })
+      })
+    })
+  }
 }
 
 export default {
@@ -98,7 +109,7 @@ export default {
     [7, "İleri tepkime hızı", "N₂O₄ → 2 NO₂", "Hızların eşitlenmesi", "N₂O₄ azaldıkça yavaşlar.", "Hız(ileri) = k₁[N₂O₄]"],
     [8, "Geri tepkime hızı", "2 NO₂ → N₂O₄", "Hızların eşitlenmesi", "NO₂ arttıkça hızlanır.", "Hız(geri) = k₂[NO₂]²"],
     [9, "Saf N₂O₄ ile başlayan kap", "Renksizden kahverengiye", "Renk", "NO₂ oluştukça renk koyulaşır.", "Denge iki yönden de kurulabilir."],
-    [10, "Saf NO₂ ile başlayan kap", "Koyudan açığa", "Renk", "NO₂ birleştikçe renk açılır.", "Aynı sıcaklıkta iki kap aynı renge ulaşır."],
+    [10, "Saf NO₂ ile başlayan kap", "Koyudan açığa", "Renk", "NO₂ birleştikçe renk açılır.", "Bu iki kapta sıcaklık, hacim ve toplam azot miktarı aynıdır."],
     [11, "Tıpa", "Kapalı sistem", "Renk", "Denge yalnızca kapalı sistemde kurulur.", "Makroskobik özellikler (renk, basınç) sabitleşir."],
   ],
   views: [
@@ -112,7 +123,12 @@ export default {
       eye: [0, 0, 1],
       samples: [0.5],
       draw: dynamic,
-      caption: (t) => "[N₂O₄] = " + num(n2o4(t), 3) + " M · [NO₂] = " + num(no2(t), 3) + " M · Qc = " + (n2o4(t) ? num(no2(t) ** 2 / n2o4(t), 3) : "0") + (t > 0.7 ? " = Kc" : ""),
+      caption: (t) => {
+        const q = quotient(t)
+        const relation = balanced(t) ? " = Kc" : Math.abs(q - Kc) < 0.0005 ? " ≈ Kc" : " < Kc"
+        return "[N₂O₄] = " + num(n2o4(t), 3) + " M · [NO₂] = " + num(no2(t), 3) +
+          " M · Qc = " + num(q, 3) + relation + " (" + num(Kc, 3) + ")"
+      },
     },
     {
       name: "Hızların eşitlenmesi",
@@ -123,7 +139,7 @@ export default {
       eye: [0, 0, 1],
       samples: [0.5],
       draw: rates,
-      caption: (t) => (Math.abs(forward(t) - backward(t)) < 0.01 ? "İleri hız = geri hız: denge kuruldu." : "İleri tepkime hâlâ geri tepkimeden hızlı."),
+      caption: (t) => (balanced(t) ? "İleri hız = geri hız: denge kuruldu." : "İleri tepkime hâlâ geri tepkimeden hızlı."),
     },
     {
       name: "Renk",
@@ -133,7 +149,7 @@ export default {
       motion: "Zaman",
       eye: [0, 0.1, 1],
       draw: color,
-      caption: (t) => (t > 0.7 ? "İki kap aynı dengeye ulaştı: renkler aynı." : "Tepkimeler dengeye doğru ilerliyor."),
+      caption: (t) => (balanced(t) ? "İki kapta da 2 N₂O₄ ve 6 NO₂ var. Renkler aynı." : "Aynı sıcaklık ve hacimde, eşit sayıda azot atomuyla iki yönden dengeye yaklaşılıyor."),
     },
   ],
 }

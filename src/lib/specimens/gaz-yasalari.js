@@ -105,7 +105,7 @@ function gayLussac(c) {
 // Avogadro: sabit sıcaklık ve basınçta V / n sabit.
 const n = (t) => mix(1, 4, t)
 function avogadro(c) {
-  const balloon = c.ball(9, [0, 0, 0], 1, red)
+  const balloon = finish(c.ball(9, [0, 0, 0], 1, red), "enamel", 0.22)
   c.tube(
     0,
     [
@@ -134,10 +134,9 @@ function avogadro(c) {
     balloon.position.y = r * 1.1 - 8
     g.position.y = balloon.position.y
     const k = Math.round(10 * n(t))
-    particles.move(t, r * 0.55, r * 0.55)
+    particles.move(t, r * 0.55, r * 0.6)
     particles.items.forEach(({ m }, i) => {
       show(m, i < k, 1)
-      m.position.z = r + 1.2
     })
     pump.scale.y = 1 - 0.15 * Math.abs(Math.sin(PI * 6 * t))
   })

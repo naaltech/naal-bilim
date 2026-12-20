@@ -1,6 +1,6 @@
 import { osmosis as closeup } from "./lab/bench.js"
-import { glass, liquid, flame, chart, thermometer, place, palette, seeded, mix, clamp, sin, tau, loop, show, num, ease, span } from "./lab/kit.js"
-const { rust, blue, gold, ink, steel, aqua, white, green, iris, sky, cream, red, brown } = palette
+import { glass, liquid, flame, chart, place, palette, seeded, clamp, loop, show, num, span } from "./lab/kit.js"
+const { rust, blue, gold, ink, aqua, white, iris, sky } = palette
 
 // 1 molal NaCl (i = 2): kaynama noktası 0,52 × 2 = 1,04 °C yükselir, donma noktası 1,86 × 2 = 3,72 °C düşer.
 const Tb = 101.04,
@@ -38,7 +38,9 @@ function boiling(c) {
   })
 }
 // Donma: saf su 0 °C'de, tuzlu su −3,72 °C'de donar.
-const cool = (t, bottom) => Math.max(bottom, 15 - 40 * t)
+// Donan su tuzu sıvıda bırakır. Örnek süreçte suyun en çok %40’ı donar.
+const iceFraction = (t, onset) => 0.4 * span(t, (15 - onset) / 40, 1)
+const cool = (t, onset) => Math.max(onset / (1 - iceFraction(t, onset)), 15 - 40 * t)
 function freezing(c) {
   const rigs = [
     [5, -36, aqua, 0],
@@ -47,7 +49,7 @@ function freezing(c) {
     glass(c, 0, [x, -18, 0], 9, 24, blue)
     liquid(c, id, [x, -18, 0], 8.6, 18, color)
     const rand = seeded(id + 4)
-    const ice = loop(12, () => c.box(5, [x + (rand() - 0.5) * 12, -2 + rand() * 1.5, 1 + rand() * 5], [3, 1.6, 3], white, [rand(), rand(), 0]))
+    const ice = loop(12, () => c.box(id, [x + (rand() - 0.5) * 12, -2 + rand() * 1.5, 1 + rand() * 5], [3, 1.6, 3], white, [rand(), rand(), 0]))
     return { bottom, ice }
   })
   const g = chart(c, 7, [6, 0, 0], 44, 20, ink, null, { below: true })
@@ -58,7 +60,7 @@ function freezing(c) {
   c.animate((t) => {
     rigs.forEach(({ bottom, ice }, i) => {
       const T = cool(t, bottom)
-      const frozen = clamp((15 - 40 * t - bottom) / -6)
+      const frozen = iceFraction(t, bottom) / 0.4
       ice.forEach((m, k) => show(m, T <= bottom && k < 12 * frozen, 1))
       dots[i].move(t, y(T))
     })
@@ -94,11 +96,11 @@ export default {
     ...closeup.parts,
     [1, "Saf su", "100 °C'de kaynar", "Kaynama noktası", "Deniz seviyesinde 100 °C'de kaynar.", "Kaynarken sıcaklık sabit kalır."],
     [2, "Tuzlu su", "1 molal NaCl", "Kaynama noktası", "Çözünen tanecikler buhar basıncını düşürür; kaynama noktası yükselir.", "ΔTk = Kk · m · i = 0,52 × 1 × 2 = 1,04 °C"],
-    [3, "Isınma grafiği", "Sıcaklık–zaman", "Kaynama noktası", "Tuzlu suyun eğrisi daha yüksek sıcaklıkta düzleşir.", "Koligatif özellikler tanecik sayısına bağlıdır, cinsine bağlı değildir."],
+    [3, "Isınma grafiği", "Sıcaklık–zaman", "Kaynama noktası", "Model buharlaşma ile derişim değişimini ihmal eder. Tuzlu su daha yüksek sıcaklıkta kaynamaya başlar.", "Koligatif özellikler tanecik sayısına bağlıdır, cinsine bağlı değildir."],
     [4, "Isıtıcı", "Bek alevi", "Kaynama noktası", "İki kabı aynı hızla ısıtır.", "Makarna suyuna tuz eklemek kaynama noktasını çok az yükseltir."],
     [5, "Saf su buzu", "0 °C", "Donma noktası", "Saf su 0 °C'de donar.", "Donarken sıcaklık sabit kalır."],
-    [6, "Tuzlu su", "−3,72 °C", "Donma noktası", "Çözünen tanecikler donmayı zorlaştırır.", "ΔTd = Kd · m · i = 1,86 × 1 × 2 = 3,72 °C"],
-    [7, "Soğuma grafiği", "Sıcaklık–zaman", "Donma noktası", "Tuzlu suyun eğrisi daha düşük sıcaklıkta düzleşir.", "Deniz suyu yaklaşık −2 °C'de donar."],
+    [6, "Tuzlu su", "İlk buz −3,72 °C", "Donma noktası", "Çözünen tanecikler donmayı zorlaştırır.", "ΔTd = Kd · m · i = 1,86 × 1 × 2 = 3,72 °C"],
+    [7, "Soğuma grafiği", "Sıcaklık–zaman", "Donma noktası", "Buz oluştukça kalan sıvı tuzca zenginleşir ve donma sıcaklığı düşer.", "Modelin sonunda başlangıçtaki suyun %40’ı buz hâlindedir."],
     [8, "Buz", "Yol yüzeyi", "Yollara tuz", "Tuz serpilen buzun yüzeyinde tuzlu su oluşur.", "Tuzlu suyun donma noktası düşük olduğundan buz erir."],
     [9, "Tuz taneleri", "NaCl veya CaCl₂", "Yollara tuz", "Kışın karayollarına serpilir.", "CaCl₂ üç iyona ayrıştığı için daha etkilidir."],
     [10, "Tuzlama aracı", "Kamyon", "Yollara tuz", "Yola tuz serper.", "Antifriz de aynı ilkeyle motor suyunun donmasını önler."],
@@ -125,7 +127,7 @@ export default {
       eye: [0, 0.1, 1],
       samples: [0.8],
       draw: freezing,
-      caption: (t) => "Saf su " + num(cool(t, 0), 1) + " °C · tuzlu su " + num(cool(t, Tf), 2) + " °C",
+      caption: (t) => "Saf su " + num(cool(t, 0), 1) + " °C · tuzlu su " + num(cool(t, Tf), 2) + " °C · İdeal çözeltide ilk buz −3,72 °C’de oluşur.",
     },
     {
       name: "Yollara tuz",

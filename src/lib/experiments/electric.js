@@ -24,7 +24,7 @@ function connect(s, i) {
 function route(i, j) {
   const a = terminals[i],
     b = terminals[j]
-  if (i === 2 && j === 3) return [a, [268, 32], [452, 32], b]
+  if (i === 2 && j === 3) return [a, [268, 54], [452, 54], b]
   if ((i >= 2 && i <= 3) || (j >= 2 && j <= 3)) {
     const [r, p] = i >= 2 ? [a, b] : [b, a]
     const near = r[0] < 360 === p[0] < 360
@@ -74,12 +74,13 @@ export const electric = {
     return true
   },
   draw(s, { ctx, path, label, dot }) {
-    const { current, power, short } = circuit(s.wires, s.volts, s.resistance)
-    for (const [a, b] of s.wires) {
+    const { current, power, short, active } = circuit(s.wires, s.volts, s.resistance)
+    for (const wire of s.wires) {
+      const [a, b] = wire
       const points = route(Math.min(a, b), Math.max(a, b))
       path(points, "white", 13)
       path(points, ink, 8)
-      path(points, short ? red : current ? teal : gray, 4)
+      path(points, active.has(wire) ? (short ? red : teal) : gray, 4)
     }
     path(
       [

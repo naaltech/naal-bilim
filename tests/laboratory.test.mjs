@@ -1,0 +1,293 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { Scene, MeshBasicMaterial, Vector3, LinearSRGBColorSpace, Triangle } from "three"
+import { buildView } from "../src/lib/specimen/geometry.js"
+import { shapes } from "../src/lib/specimens/lab/kit.js"
+import { lens } from "../src/lib/experiments/physics.js"
+import { escape, circuit } from "../src/lib/experiments/model.js"
+
+const frames = Array.from({ length: 101 }, (_, i) => i / 100)
+const sphere = (m) => m.geometry.type === "SphereGeometry"
+const color = (m) => m.userData.pigment.getHex(LinearSRGBColorSpace)
+const molecules = (meshes) => new Set(meshes.filter(sphere).map((m) => m.parent)).size
+const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-7, a + " ≠ " + b)
+
+async function experiment(slug, hash) {
+  const { default: specimen } = await import("../src/lib/specimens/" + slug + ".js")
+  const view = specimen.views.find((v) => v.hash === hash)
+  const scene = new Scene()
+  const model = buildView(view, 0, scene, new MeshBasicMaterial(), slug)
+  const scale = new Vector3()
+  function at(t) {
+    model.advance(t)
+    scene.updateMatrixWorld(true)
+    return (id) =>
+      model.objects.filter(
+        (m) => m.userData.id === id && m.visible && m.getWorldScale(scale).length() > 0.005,
+      )
+  }
+  return { at, caption: view.caption }
+}
+
+test("Bağımsız direnç teli pilin kapalı çevrimine katılmaz", () => {
+  const wires = [
+    [0, 4],
+    [2, 3],
+    [5, 1],
+  ]
+  const result = circuit(wires, 6, 10)
+  near(result.current, 0.6)
+  assert.deepEqual([...result.active], [wires[0], wires[2]])
+  assert.equal(circuit(wires.slice(0, 2), 6, 10).active.size, 0)
+})
+
+test("Mandelbrot kümesinden uzakta kaçış rengi negatif olmaz", () => {
+  for (const x of [-4.6, -16, 20]) assert.ok(escape(x, 0, 100) >= 0)
+  for (const x of [-2, 0]) assert.equal(escape(x, 0, 100), -1)
+})
+
+test("Mercekte iki odak, aynada doğru tarafta bir odak çizilir", () => {
+  const noop = () => {}
+  for (const choice of [0, 1, 2, 3]) {
+    const marks = []
+    lens.draw(
+      { choice, distance: 36, focus: 14 },
+      {
+        ctx: { save: noop, restore: noop, beginPath: noop, rect: noop, clip: noop },
+        path: noop,
+        dot: noop,
+        arrow: noop,
+        label: (label, x) => {
+          if (label.startsWith("F")) marks.push(x)
+        },
+      },
+    )
+    assert.equal(marks.length, choice < 2 ? 2 : 1)
+    if (choice >= 2) near(marks[0], 360 + (choice === 2 ? -1 : 1) * 14 * 5.4)
+  }
+})
+
+test("Amonyağın üç H–N–H açısı da 107°", () => {
+  const [n, ...h] = shapes.NH3[0].map(([, ...xyz]) => new Vector3(...xyz))
+  h.forEach((v) => v.sub(n))
+  h.forEach((v, i) => near((v.angleTo(h[(i + 1) % 3]) * 180) / Math.PI, 107))
+})
+
+test("Kesirli pH korunur, zayıf asitte 75 birimden biri iyonlaşır", async () => {
+  const { caption } = await experiment("asit-baz", "ph")
+  assert.match(caption(0.25), /3,16 × 10⁻⁴/)
+  assert.match(caption(4 / 14), /1,00 × 10⁻⁴/)
+  const acid = await experiment("asit-baz", "kuvvet")
+  assert.match(acid.caption(0.5), /%1,33/)
+  const bulbs = (t) =>
+    acid
+      .at(t)(9)
+      .filter((m) => sphere(m) && m.scale.x >= 5)
+  assert.equal(bulbs(0).length, 2)
+  assert.equal(bulbs(0.5).length, 4)
+  const part = acid.at(0.5)
+  assert.deepEqual(
+    [6, 7, 10, 16].map((id) => part(id).length),
+    [75, 74, 76, 1],
+  )
+})
+
+test("Denge iletisi tepkime bölümüne uyar ve H₂ eklenince Kc değişmez", async () => {
+  const { caption } = await experiment("denge", "dinamik")
+  assert.match(caption(0.71), /< Kc/)
+  assert.match(caption(1), /0,360 = Kc/)
+  const ammonia = await experiment("le-chatelier", "derisim")
+  const q = (t) => {
+    const part = ammonia.at(t)
+    const [h, n, a] = [2, 3, 4].map((id) => (part(id).find(sphere).position.y + 22) / 44)
+    return a ** 2 / (n * h ** 3)
+  }
+  near(q(0), 1.0416666667)
+  assert.ok(q(0.55) < q(0))
+  near(q(1), q(0))
+})
+
+test("Saf gazlar aynı bileşime ulaşır, basınç artarken azot sayısı korunur", async () => {
+  const flasks = await experiment("denge", "renk")
+  function composition(id, t) {
+    const atoms = flasks
+      .at(t)(id)
+      .filter((m) => sphere(m) && !m.parent.isScene)
+    const groups = [...new Set(atoms.map((m) => m.parent))]
+    return [3, 6].map((n) => groups.filter((g) => g.children.filter(sphere).length === n).length)
+  }
+  assert.deepEqual(composition(9, 0), [0, 5])
+  assert.deepEqual(composition(10, 0), [10, 0])
+  for (const id of [9, 10]) assert.deepEqual(composition(id, 1), [6, 2])
+  const { at } = await experiment("le-chatelier", "basinc")
+  for (const t of frames) {
+    const part = at(t)
+    const n = molecules(part(13)),
+      d = molecules(part(14))
+    assert.equal(n + 2 * d, 14)
+    assert.ok(n > 0 && d > 0)
+  }
+  assert.ok(molecules(at(1)(13)) < 8)
+})
+
+test("Peroksit her adımda 2 H₂O₂ → 2 H₂O + O₂ oranıyla ayrışır", async () => {
+  const { at } = await experiment("tepkime-hizi", "derisim")
+  for (const t of frames) {
+    const part = at(t)
+    const [peroxide, water, oxygen] = [1, 2, 3].map((id) => molecules(part(id)))
+    assert.equal(peroxide + water, 16)
+    assert.equal(water, 2 * oxygen)
+  }
+})
+
+test("NaCl eklenirken çözelti ve yeni çöken AgCl ayrı ayrı yüksüzdür", async () => {
+  const { at } = await experiment("cozunurluk-dengesi", "ortak-iyon")
+  for (const t of frames) {
+    const part = at(t)
+    const silver = part(2).length
+    assert.equal(silver + part(4).length, part(3).length)
+    const deposit = part(5)
+    assert.equal(deposit.length, 2 * (8 - silver))
+    assert.equal(deposit.filter((m) => color(m) === 0xf7f5ef).length, 8 - silver)
+  }
+  assert.equal(at(1)(2).length, 1)
+})
+
+test("ClO oluşurken ve ayrışırken toplam 42 oksijen ve bir klor atomu var", async () => {
+  const { at } = await experiment("atmosfer", "ozon")
+  for (const t of frames) {
+    const part = at(t)
+    assert.equal([1, 4, 14, 15].flatMap((id) => part(id)).filter(sphere).length, 42)
+    assert.equal(part(3).length, 1)
+  }
+  assert.equal(at(0.1)(15).length, 1)
+  assert.equal(at(1)(15).length, 0)
+  assert.equal(molecules(at(1)(4)), 12)
+})
+
+test("Elektrolizde gaz suyun yerini alır, yakıt pilinde elektronlar filamandan geçer", async () => {
+  const { at } = await experiment("yesil-hidrojen", "elektroliz")
+  for (const t of [0.1, 0.5, 1]) {
+    const part = at(t)
+    const [h, o] = [3, 4].map((id) => {
+      const tubes = part(id).filter((m) => m.geometry.type === "CylinderGeometry")
+      const water = tubes.find((m) => m.userData.liquidEdges)
+      const gas = tubes.find((m) => m.position.y > 0 && m.geometry.parameters.height === 1)
+      near(water.position.y + water.scale.y, gas.position.y)
+      near(gas.position.y + gas.scale.y, 18)
+      return gas.scale.y
+    })
+    near(h, 2 * o)
+  }
+  const fuel = await experiment("yesil-hidrojen", "yakit-pili")
+  for (const id of [12, 15, 16]) assert.equal(fuel.at(0)(id).length, 0)
+  const glowing = (t) =>
+    fuel
+      .at(t)(10)
+      .some((m) => sphere(m) && m.scale.x > 5)
+  assert.equal(glowing(0), false)
+  assert.equal(glowing(0.6), true)
+  assert.ok(
+    frames.some((t) =>
+      fuel
+        .at(t)(15)
+        .some(({ position: p }) => Math.abs(p.x) < 2 && Math.abs(p.z) < 5),
+    ),
+  )
+  assert.ok(
+    frames.some((t) =>
+      fuel
+        .at(t)(12)
+        .some((m) => m.position.y > 36),
+    ),
+  )
+})
+
+test("Avogadro modelinde tanecikler her yönde balonun içinde kalır", async () => {
+  const { at } = await experiment("gaz-yasalari", "avogadro")
+  for (const t of frames) {
+    const part = at(t)
+    const [balloon] = part(9)
+    for (const m of part(2)) {
+      const p = balloon.worldToLocal(m.getWorldPosition(new Vector3()))
+      assert.ok(p.length() + 1 / balloon.scale.x <= 1)
+    }
+  }
+  assert.equal(at(1)(2).length, 40)
+})
+
+test("Maxwell–Boltzmann enerji olasılığı grafiğin ötesini de kapsar", async () => {
+  const { caption } = await experiment("carpisma", "dagilim")
+  // E ≥ 0,62 alanını geniş aralıkta orta nokta yöntemiyle bağımsız hesapla.
+  for (const t of [0, 0.5, 1]) {
+    const kT = 0.16 + 0.14 * t
+    let total = 0
+    for (let e = 0.62005; e < 15; e += 0.0001)
+      total += (2 * Math.sqrt(e / Math.PI) * Math.exp(-e / kT) * 0.0001) / kT ** 1.5
+    assert.ok(caption(t).endsWith("%" + (100 * total).toFixed(1).replace(".", ",")))
+  }
+})
+
+test("Buz oluşunca saf su sabit sıcaklıkta kalır, tuzlu suyun sıcaklığı düşer", async () => {
+  const { caption } = await experiment("koligatif", "donma")
+  assert.match(caption(18.72 / 40), /0,0 °C · tuzlu su -3,72 °C/)
+  assert.match(caption(1), /0,0 °C · tuzlu su -6,20 °C/)
+})
+
+test("mRNA kalıp DNA ile eşleşir ve T yerine U taşır", async () => {
+  const { at } = await experiment("dna", "yazim")
+  const part = at(1)
+  const template = part(0).filter((m) => sphere(m) && m.position.y < 0)
+  const bases = part(11).filter((m) => m.scale.y === 2)
+  const pairs = new Map([
+    [0xd66759, 0xf39e6d],
+    [0xe4b24c, 0xd66759],
+    [0x588ece, 0x83a957],
+    [0x83a957, 0x588ece],
+  ])
+  assert.equal(new Set(bases.map(color)).size, 4)
+  for (const base of bases) {
+    const partner = template.find((m) => m.position.x === base.position.x)
+    assert.equal(color(base), pairs.get(color(partner)))
+  }
+})
+
+function measure(mesh) {
+  const { attributes, index } = mesh.geometry
+  let area = 0,
+    volume = 0
+  const tri = new Triangle(),
+    cross = new Vector3()
+  for (let i = 0; i < index.count; i += 3) {
+    tri.setFromAttributeAndIndices(attributes.position, ...index.array.subarray(i, i + 3))
+    area += tri.getArea()
+    volume += tri.a.dot(cross.crossVectors(tri.b, tri.c)) / 6
+  }
+  return { area: area * mesh.scale.x ** 2, volume: Math.abs(volume) * mesh.scale.x ** 3 }
+}
+
+test("Ozmozda zar alanı korunur, iki alyuvarın hacmi zıt yönde değişir", async () => {
+  const { at } = await experiment("zar", "ozmoz")
+  const [initial] = at(0)(15).map(measure)
+  for (const t of [0.25, 0.5, 0.75, 1]) {
+    const part = at(t)
+    const [left, right] = part(15).map(measure)
+    for (const cell of [left, right]) near(cell.area / initial.area, 1)
+    assert.ok(left.volume > initial.volume && right.volume < initial.volume)
+    const distances = part(17).map((m) => Math.hypot(Math.abs(m.position.x) - 28, m.position.y, m.position.z))
+    assert.ok(Math.min(...distances) < 9 && Math.max(...distances) > 20)
+  }
+})
+
+test("Mikroplastikler örnek canlıların içinde kalır, her basamakta sayıları artmaz", async () => {
+  const { at } = await experiment("mikroplastik", "biyobirikim")
+  const part = at(1)
+  const particles = part(9)
+  for (const id of [6, 7, 8]) {
+    const host = part(id).filter(sphere)
+    const contained = particles.filter((particle) =>
+      host.some((m) => m.worldToLocal(particle.getWorldPosition(new Vector3())).length() < 1),
+    )
+    assert.equal(contained.length, [2, 6, 4][id - 6])
+  }
+})

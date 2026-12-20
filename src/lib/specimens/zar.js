@@ -1,3 +1,4 @@
+import { Vector3 } from "three"
 import { sheet, loop, beads, stream, tau, sin, cos, PI, ease } from "./biyoloji/forms.js"
 import { jade, green, lime, gold, rust, pink, blue, aqua, plum, iris } from "./biyoloji/atlas.js"
 
@@ -98,26 +99,61 @@ function vesicles(c, out) {
   })
 }
 
+// Zarın alanını korurken hipotonik ortamda çukurlukları doldur,
+// hipertonik ortamda ise yüzeyi kırıştırıp hücre hacmini azalt.
+function erythrocyte(c, side, parent) {
+  const geometry = sheet(72, 32, (u, v) => {
+    const r = sin(v * PI)
+    return [17 * r * cos(u * tau), 17 * r * sin(u * tau), cos(v * PI) * (3 + 12 * r * r)]
+  })
+  const p = geometry.attributes.position
+  const rest = p.clone()
+  geometry.setAttribute("rest", rest)
+  const cell = c.mesh(15, geometry, rust, parent)
+  const a = new Vector3(), b = new Vector3(), d = new Vector3()
+  const indices = geometry.index.array
+  function area() {
+    let total = 0
+    for (let i = 0; i < indices.length; i += 3) {
+      a.fromBufferAttribute(p, indices[i])
+      b.fromBufferAttribute(p, indices[i + 1]).sub(a)
+      d.fromBufferAttribute(p, indices[i + 2]).sub(a)
+      total += b.cross(d).length() / 2
+    }
+    return total
+  }
+  const initialArea = area()
+  const target = rest.clone()
+  for (let i = 0; i < p.count; i++) {
+    const x = rest.getX(i), y = rest.getY(i), z = rest.getZ(i)
+    const r = Math.hypot(x, y) / 17
+    const wrinkle = 1 + 0.14 * r ** 3 * cos(12 * Math.atan2(y, x))
+    if (side < 0) target.setZ(i, 17 * z / (3 + 12 * r * r))
+    else target.setXYZ(i, x * wrinkle, y * wrinkle, z * 0.72)
+  }
+  c.animate((t) => {
+    const f = ease(t)
+    for (let i = 0; i < p.array.length; i++)
+      p.array[i] = rest.array[i] + f * (target.array[i] - rest.array[i])
+    cell.scale.setScalar(Math.sqrt(initialArea / area()))
+    p.needsUpdate = true
+    geometry.computeVertexNormals()
+    geometry.computeBoundingBox()
+    geometry.computeBoundingSphere()
+    geometry.boundsTree?.refit()
+  })
+}
+
 function osmosis(c) {
   for (const s of [-1, 1]) {
     const g = c.group()
     g.position.x = 28 * s
-    // Alyuvarın iki yüzü ortada içbükeydir.
-    const cell = c.mesh(
-      15,
-      sheet(72, 32, (u, v) => {
-        const r = sin(v * PI)
-        return [17 * r * cos(u * tau), 17 * r * sin(u * tau), cos(v * PI) * (5 + 14 * r * r)]
-      }),
-      rust,
-      g,
-    )
-    c.animate((t) => cell.scale.setScalar(1 - 0.21 * s * ease(t)))
+    erythrocyte(c, s, g)
     const n = s < 0 ? 7 : 29
     loop(n, (t) => c.ball(16, [28 * s + 23 * cos(tau * t), 26 * sin(tau * t), 6 * sin(t * 41)], 1.5, plum))
     for (let j = 0; j < 7; j++) {
       const a = (tau * j) / 7
-      const path = [9, 21, 34].map((r) => [28 * s + r * 0.74 * cos(a), r * sin(a), 12])
+      const path = [6, 18, 29].map((r) => [28 * s + r * 0.86 * cos(a), r * sin(a), 0])
       stream(c, 17, s > 0 ? path : path.reverse(), blue, 1.22, 2, j / 9)
     }
   }
@@ -244,7 +280,7 @@ export default {
       "Eritrosit",
       "Ozmoz",
       "Hücre duvarı bulunmaz. Su alışverişiyle hacmi değişebilir.",
-      "Soldaki ve sağdaki hücrelerin son boyutlarını karşılaştır.",
+      "Su alan hücre küreselleşir, su kaybeden hücre büzüşür. Modelde zar alanı yaklaşık sabittir.",
     ],
     [
       16,

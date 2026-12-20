@@ -1,6 +1,7 @@
 // Kimya modellerinin ortak parçaları. Bütün hareketler zaman çubuğunun
 // 0–1 arasındaki değerinden hesaplanır; oynatma ve elle sürükleme aynı sonucu verir.
 import * as T from "three"
+import { show as present } from "../biyoloji/forms.js"
 import { finish, lathe } from "./materials.js"
 
 // Izgara yüzey: point(u, v) → [x, y, z]. Bütün üçgenler aynı yönde sarılır; böylece
@@ -308,20 +309,26 @@ export function cell(c, id, p, rot = [0, 0, 0], parent, len = 12) {
 export function bulb(c, id, p, parent, glowId = id) {
   const g = place(c, p, 1, null, parent)
   cylinder(c, id, [0, -4, 0], 2.4, 3.2, palette.steel, g, 24)
-  c.ball(glowId, [0, 3, 0], 5, palette.cream, null, g)
-  c.tube(id, [[-1.4, -0.8, 0], [-0.7, 3, 0], [0, 2.2, 0], [0.7, 3, 0], [1.4, -0.8, 0]], 0.25, palette.brown, g)
-  // Parlaklık arttıkça sarı ışık küresi cam kürenin dışına taşar.
-  const glow = c.ball(glowId, [0, 3, 0], 5.6, palette.gold, null, g)
+  finish(c.ball(glowId, [0, 3, 0], 5, palette.cream, null, g), "glass", 0.22)
+  const filament = [[-1.4, -4, 0], [-1.4, -0.8, 0], [-0.7, 3, 0], [0, 2.2, 0], [0.7, 3, 0], [1.4, -0.8, 0], [1.4, -4, 0]]
+  wire(c, id, filament, palette.brown, 0.25, g)
+  const glow = finish(c.ball(glowId, [0, 3, 0], 1, palette.gold, null, g), "glass", 0.4)
   return {
     group: g,
+    path: filament.map((point) => point.map((x, i) => x + p[i])),
     set(k) {
-      glow.scale.setScalar(k > 0.02 ? 5.3 + 2.4 * clamp(k) : 0.0001)
+      glow.scale.setScalar(k > 0 ? 5.3 + 2.4 * clamp(k) : 0.0001)
+      glow.userData.alpha = 0.08 + 0.37 * clamp(k)
     },
   }
 }
 // Kablo: köşelerden geçen yol ve üzerinde akan yük taşıyıcıları.
 export function wire(c, id, path, color = palette.copper, r = 0.55, parent) {
-  return c.tube(id, path, r, color, parent)
+  // Kablo ve taşıyıcılar aynı doğrusal parçaları izler.
+  for (let i = 1; i < path.length; i++) {
+    c.tube(id, [path[i - 1], path[i]], r, color, parent)
+    if (i < path.length - 1) c.ball(id, path[i], r, color, null, parent)
+  }
 }
 export function flow(c, id, path, count, color, r = 0.9, parent) {
   const curve = new T.CurvePath()
@@ -330,7 +337,7 @@ export function flow(c, id, path, count, color, r = 0.9, parent) {
   const update = (s, visible = true) => {
     for (const { f, b } of items) {
       curve.getPointAt((((s + f) % 1) + 1) % 1, b.position)
-      b.scale.setScalar(visible ? r : 0.0001)
+      present(b, visible)
     }
   }
   return update
@@ -417,6 +424,10 @@ export function molecule(c, ids, atoms, bonds, p = [0, 0, 0], s = 1, parent, rot
   }
   return { group: g, atoms: meshes }
 }
+// H atomları eşkenar üçgendir. İki N–H vektörünün skaler çarpımı 107° açıyı belirler.
+const nhRadius = 5.4
+const nhCos = cos(107 * PI / 180)
+const nhHeight = nhRadius * sqrt((nhCos + 0.5) / (1 - nhCos))
 // Sık kullanılan moleküller (Å yerine şematik birim; bağ boyu ~6).
 export const shapes = {
   H2O: [[["O", 0, 0, 0], ["H", -4.6, -3.6, 0], ["H", 4.6, -3.6, 0]], [[0, 1], [0, 2]]],
@@ -426,7 +437,7 @@ export const shapes = {
     [[0, 1], [0, 2], [0, 3], [0, 4]],
   ],
   NH3: [
-    [["N", 0, 1.2, 0], ["H", 5.4, -1.6, 0], ["H", -2.7, -1.6, 4.7], ["H", -2.7, -1.6, -4.7]],
+    [["N", 0, 1.2, 0], ...loop(3, (u) => ["H", nhRadius * cos(tau * u), 1.2 - nhHeight, nhRadius * sin(tau * u)])],
     [[0, 1], [0, 2], [0, 3]],
   ],
   O2: [[["O", -3.1, 0, 0], ["O", 3.1, 0, 0]], [[0, 1, 2]]],

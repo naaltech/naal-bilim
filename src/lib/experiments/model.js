@@ -29,21 +29,23 @@ export function circuit(wires, volts, resistance) {
     lamp = false,
     resistor = false
   const seen = new Set()
+  const active = new Set()
   while (!seen.has(pin)) {
     seen.add(pin)
     const wire = wires.find((w) => w.includes(pin))
     if (!wire) break
+    active.add(wire)
     const to = wire.find((p) => p !== pin)
     if (to === 1) {
       const total = (lamp ? 10 : 0) + (resistor ? resistance : 0)
       const current = total ? volts / total : 0
-      return { short: !total, current, power: lamp ? 10 * current ** 2 : 0 }
+      return { active, short: !total, current, power: lamp ? 10 * current ** 2 : 0 }
     }
     if (to >= 4) lamp = true
     else resistor = true
     pin = to ^ 1
   }
-  return { short: false, current: 0, power: 0 }
+  return { active: new Set(), short: false, current: 0, power: 0 }
 }
 
 export function field(charges, x, y) {
@@ -78,7 +80,8 @@ export function escape(x, y, limit) {
     b = 2 * a * b + y
     a = next
     const r = a * a + b * b
-    if (r > 4) return i + 1 - Math.log2(Math.log2(r) / 2)
+    // −1 yalnızca kaçışı gözlenmeyen noktalara ayrılmıştır.
+    if (r > 4) return Math.max(0, i + 1 - Math.log2(Math.log2(r) / 2))
   }
   return -1
 }

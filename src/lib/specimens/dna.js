@@ -4,6 +4,10 @@ const backbone = 0x378b9e,
   phosphate = 0xdda045,
   rna = 0x50a58e
 const colors = [0xd66759, 0xe4b24c, 0x588ece, 0x83a957]
+// DNA renk dizisinde A–T ve G–C bitişiktir. RNA’da T yerine U kullanılır.
+const rnaColors = [colors[0], 0xf39e6d, colors[2], colors[3]]
+const template = (i) => (i % 4) ^ 1
+const transcript = (i) => rnaColors[template(i) ^ 1]
 const structure = "DNA",
   copy = "Transkripsiyon",
   protein = "Translasyon"
@@ -105,7 +109,7 @@ function transcription(c) {
       ),
     )
     const bases = pts.map((x, i) =>
-      c.ball(0, [x, 0, 0], [1.4, 2.65, 1.28], colors[(i % 4) ^ (side === 1 ? 0 : 1)]),
+      c.ball(0, [x, 0, 0], [1.4, 2.65, 1.28], colors[side === 1 ? template(i) ^ 1 : template(i)]),
     )
     c.animate((t) => {
       const y = (x) => side * (6 + 6 * ease(1 - Math.abs(x - (58 * t - 29)) / 20))
@@ -120,11 +124,12 @@ function transcription(c) {
       })
     })
   }
-  loop(24, (_, i) => {
+  // Kopyalanan ilk kalıp bazı x = −38 konumundadır. Polimeraz her 4 birimde bir baz okur.
+  for (let i = 4; i <= 20; i++) {
     const m = c.ball(11, [0, 0, 0], 1.85, rna)
-    const b = c.ball(11, [0, 0, 0], [1.18, 2, 1.2], i % 4 === 0 ? 0xf39e6d : colors[i % 4])
+    const b = c.ball(11, [0, 0, 0], [1.18, 2, 1.2], transcript(i))
     c.animate((t) => {
-      const len = 10 + 58 * t - i * 3.2
+      const len = 58 * t - 29 - (4 * i - 54)
       const x = 58 * t - 29 - Math.max(len, 0)
       const y = -8 - 22 * ease((len - 2) / 23) + 1.4 * sin(0.22 * len)
       const f = Math.max(0.001, clamp(len))
@@ -133,7 +138,7 @@ function transcription(c) {
       b.position.set(x, y - 2.65, 10)
       b.scale.set(1.18 * f, 2 * f, 1.2 * f)
     })
-  })
+  }
 }
 function translation(c) {
   const g = c.group()
@@ -153,7 +158,7 @@ function translation(c) {
   for (let i = -5; i <= 5; i++) {
     const k = i * 12
     for (let j = 0; j < 3; j++)
-      c.box(14, [k + (j - 1) * 3.55, -2.6, 6], [2.7, 3.9, 2.5], colors[(i + 7 + j * 3) % 4])
+      c.box(14, [k + (j - 1) * 3.55, -2.6, 6], [2.7, 3.9, 2.5], transcript(3 * (i + 5) + j + 3))
   }
   const transfer = c.group(g)
   c.tube(
@@ -287,7 +292,7 @@ export default {
       "mRNA",
       copy,
       "Protein üretiminde okunan genetik bilgiyi ribozoma taşır.",
-      "Tek zincirin bir ucunun büyüyüşünü izle.",
+      "Kırmızı A, turuncu U, mavi G ve yeşil C’dir. Kalıptaki A’nın karşısına U gelir.",
     ],
     [
       12,
@@ -368,7 +373,7 @@ export default {
     {
       name: "Transkripsiyon",
       hash: "yazim",
-      hint: "RNA polimeraz DNA üzerinde ilerlerken altta tek bir RNA zinciri uzar. Yeşil omurga, yeni RNA’yı gösterir.",
+      hint: "RNA polimeraz kalıbı okurken mRNA uzar. RNA bazları kırmızı A, turuncu U, mavi G ve yeşil C’dir.",
       labels: [1, 9, 10, 11],
       samples: [0.5, 1],
       motion: "RNA sentezi",

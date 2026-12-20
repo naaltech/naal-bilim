@@ -1,13 +1,32 @@
 import { compression as closeup } from "./lab/gases.js"
-import { chart, glass, liquid, cylinder, thermometer, flame, crate, compound, tint, palette, seeded, bounce, mix, ease, span, clamp, exp, sin, cos, tau, PI, loop, num, int, show, place } from "./lab/kit.js"
-const { rust, blue, gold, ink, steel, green, red, plum, sky, white, brown, cream, aqua } = palette
+import { chart, glass, liquid, cylinder, thermometer, flame, compound, tint, palette, seeded, bounce, mix, ease, span, exp, sqrt, sin, cos, tau, PI, loop, num, int, show, place } from "./lab/kit.js"
+const { blue, ink, steel, plum, sky, brown, aqua } = palette
 
 // N₂ + 3 H₂ ⇌ 2 NH₃: dengeye H₂ eklenince denge ürünler yönüne kayar.
 const add = 0.3
-const relax = (t) => (t < add ? 0 : 1 - exp(-9 * (t - add)))
-const H2 = (t) => (t < add ? 0.6 : 0.9 - 0.15 * relax(t))
-const N2 = (t) => (t < add ? 0.4 : 0.4 - 0.05 * relax(t))
-const NH3 = (t) => (t < add ? 0.3 : 0.3 + 0.1 * relax(t))
+const Kc = 0.3 ** 2 / (0.4 * 0.6 ** 3)
+const ammoniaQ = (n, h, a) => a ** 2 / (n * h ** 3)
+// H₂ eklendikten sonra Qc, tüketilen N₂ miktarıyla monoton artar.
+function equilibriumExtent() {
+  let lo = 0, hi = 0.9 / 3
+  for (let i = 0; i < 48; i++) {
+    const x = (lo + hi) / 2
+    if (ammoniaQ(0.4 - x, 0.9 - 3 * x, 0.3 + 2 * x) < Kc) lo = x
+    else hi = x
+  }
+  return (lo + hi) / 2
+}
+const target = equilibriumExtent()
+const relax = (t) => (1 - exp(-9 * Math.max(0, t - add))) / (1 - exp(-9 * (1 - add)))
+const H2 = (t) => (t < add ? 0.6 : 0.9 - 3 * target * relax(t))
+const N2 = (t) => 0.4 - target * relax(t)
+const NH3 = (t) => 0.3 + 2 * target * relax(t)
+function concentrationCaption(t) {
+  const q = ammoniaQ(N2(t), H2(t), NH3(t))
+  const status = t < add ? "Başlangıç dengesi" : Math.abs(q - Kc) < 1e-10
+    ? "Yeni denge kuruldu" : "H₂ eklendi, denge NH₃ yönüne kayıyor"
+  return status + " · Qc = " + num(q, 4) + " · Kc = " + num(Kc, 4)
+}
 function concentration(c) {
   const g = chart(c, 1, [-44, -22, 0], 88, 44)
   g.plot(2, H2, sky, 0.5, 200)
@@ -42,7 +61,11 @@ function temperature(c) {
 // Basınç: piston itilince hacim yarıya iner. Önce renk koyulaşır, sonra denge daha az gaz molekülü olan N₂O₄ yönüne kayar.
 const push = [0.15, 0.3]
 const vol = (t) => mix(1, 0.5, ease(span(t, ...push)))
-const shift = (t) => (t < push[1] ? 0 : 1 - exp(-8 * (t - push[1])))
+// Başlangıç hacmi 1, toplam NO₂ eşdeğeri 14. Yeni yarı hacimde de
+// [NO₂]² / [N₂O₄] = 8²/3 ve n(NO₂) + 2 n(N₂O₄) = 14.
+const halfK = (8 ** 2 / 3) * 0.5
+const finalNO2 = (sqrt(halfK ** 2 + 112 * halfK) - halfK) / 4
+const shift = (t) => (1 - exp(-8 * Math.max(0, t - push[1]))) / (1 - exp(-8 * (1 - push[1])))
 function pressure(c) {
   const body = place(c, [-30, 0, 0], 1, [0, 0, -PI / 2])
   glass(c, 10, [0, 0, 0], 9, 60, blue, body, 10, 0.24)
@@ -62,11 +85,11 @@ function pressure(c) {
     gas.level(L)
     plunger.position.x = -30 + L + 0.4
     // Koyuluk derişimle artar, kaymayla kısmen azalır.
-    const dark = mix(0.45, 0.9, ease(span(t, ...push))) - 0.25 * shift(t)
-    tint(gas, 0xf3efe2, brown, dark)
-    const pairs = Math.round(3 + 4 * shift(t))
+    const amount = mix(8, finalNO2, shift(t))
+    tint(gas, 0xf3efe2, brown, 0.45 * amount / (8 * vol(t)))
+    const pairs = Math.round((14 - amount) / 2)
     parts.forEach(({ p, a, i, no2, n2o4 }) => {
-      const x = -29 + bounce(p[0] * L + 50 * t * cos(a), L / 2) + L / 2
+      const x = -30 + L / 2 + bounce(p[0] * L + 50 * t * cos(a), L / 2 - 5)
       const y = bounce(p[1] * 6 + 50 * t * sin(a), 6)
       const joined = i < pairs * 2 && i % 2 === 0
       const partner = i < pairs * 2 && i % 2 === 1
@@ -108,7 +131,7 @@ export default {
       eye: [0, 0, 1],
       samples: [0.5],
       draw: concentration,
-      caption: (t) => (t < add ? "Sistem dengede." : t < add + 0.25 ? "H₂ eklendi: denge ürünler yönüne kayıyor." : "Yeni denge kuruldu: NH₃ arttı, N₂ azaldı."),
+      caption: concentrationCaption,
     },
     {
       name: "Sıcaklık",
@@ -130,7 +153,7 @@ export default {
       eye: [0, 0.1, 1],
       samples: [0, 1],
       draw: pressure,
-      caption: (t) => (t < push[0] ? "Sistem dengede." : t < push[1] ? "Hacim yarıya iniyor: renk koyulaşıyor." : "Denge daha az molekül olan N₂O₄ yönüne kaydı; renk biraz açıldı."),
+      caption: (t) => (t < push[0] ? "Sistem dengede." : t < push[1] ? "Hacim yarıya iniyor: renk koyulaşıyor." : "NO₂ kısmen N₂O₄ oluşturur. Renk biraz açılır. Tanecik sayıları yuvarlanmıştır."),
     },
   ],
 }

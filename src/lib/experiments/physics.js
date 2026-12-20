@@ -212,7 +212,7 @@ export const lens = {
       gray,
       1.6,
     )
-    for (const sign of [-1, 1]) {
+    for (const sign of mirror ? [dir] : [-1, 1]) {
       const x = center + sign * f * k
       dot(x, y, 5, ink)
       label(sign === dir ? "F" : "F′", x, y + 22, ink, 18)

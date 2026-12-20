@@ -1,16 +1,21 @@
+import { show as present } from "./biyoloji/forms.js"
 import { interfaceStudy as closeup } from "./lab/bench.js"
-import { glass, liquid, chart, palette, seeded, bounce, mix, ease, span, clamp, sin, cos, tau, loop, num, sci, show, place } from "./lab/kit.js"
-const { rust, blue, gold, ink, steel, green, red, plum, sky, white, aqua, cream, iris } = palette
+import { glass, liquid, chart, palette, seeded, bounce, mix, span, sin, cos, tau, loop, sci, show } from "./lab/kit.js"
+const { rust, blue, ink, green, white, aqua, iris } = palette
 
 // AgCl(k) ⇌ Ag⁺(suda) + Cl⁻(suda), Ksp = 1,8 × 10⁻¹⁰ (25 °C)
 const Ksp = 1.8e-10
 const s = (cl) => (-cl + Math.sqrt(cl * cl + 4 * Ksp)) / 2
+// Kristalin komşu yerlerinde zıt yüklü iyonlar bulunur.
+function latticeIon(c, id, x, i) {
+  const row = Math.floor(i / 6), column = i % 6
+  const chloride = (row + column) % 2
+  return c.ball(id, [x - 10 + column * 4, -21.6 + row * 3.6, 3], chloride ? 1.9 : 1.4, chloride ? green : white)
+}
 function scene(c, x) {
   glass(c, 0, [x, -24, 0], 17, 40, blue)
   liquid(c, 0, [x, -24, 0], 16.4, 34, aqua)
-  const lattice = []
-  for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) lattice.push([x - 10 + i * 4, -21.6 + j * 3.6, 3 + (i + j) % 2])
-  lattice.forEach((p, k) => c.ball(1, p, k % 2 ? 1.9 : 1.4, k % 2 ? green : white))
+  loop(12, (_, i) => latticeIon(c, 1, x, i))
 }
 // Doygun çözelti: iyonlar katıdan ayrılır, başka iyonlar katıya katılır; sayıları sabit kalır.
 function saturated(c) {
@@ -35,27 +40,31 @@ function saturated(c) {
 }
 // Ortak iyon etkisi: NaCl eklenince Cl⁻ artar, AgCl çözünürlüğü azalır.
 const added = (t) => 1e-4 * t
+// Sekiz çift saf sudaki çözünürlüğü temsil eder. Eklenen tuzu da aynı ölçekte say.
+const maxSalt = Math.round(8 * added(1) / s(0))
 function common(c) {
   scene(c, -26)
   const rand = seeded(9)
   const ag = loop(8, () => ({ p: [rand() * 2 - 1, rand(), rand()], a: rand() * tau, m: c.ball(2, [0, 0, 0], 1.4, white) }))
-  const cl = loop(20, () => ({ p: [rand() * 2 - 1, rand(), rand()], a: rand() * tau, m: c.ball(3, [0, 0, 0], 1.9, green) }))
-  const na = loop(12, () => ({ p: [rand() * 2 - 1, rand(), rand()], a: rand() * tau, m: c.ball(4, [0, 0, 0], 1.6, iris) }))
-  const precipitate = loop(6, (u, i) => c.ball(5, [-36 + i * 4, -14.4, 3], i % 2 ? 1.9 : 1.4, i % 2 ? green : white))
+  const cl = loop(8 + maxSalt, () => ({ p: [rand() * 2 - 1, rand(), rand()], a: rand() * tau, m: c.ball(3, [0, 0, 0], 1.9, green) }))
+  const na = loop(maxSalt, () => ({ p: [rand() * 2 - 1, rand(), rand()], a: rand() * tau, m: c.ball(4, [0, 0, 0], 1.6, iris) }))
+  const precipitate = loop(16, (_, i) => latticeIon(c, 5, -26, 12 + i))
   const g = chart(c, 6, [2, -22, 0], 46, 40)
   g.plot(7, (u) => s(1e-4 * u) / s(0), rust, 0.5, 100)
   const dot = g.dot(7, ink, 1.4)
   const move = (list, t, n, r) =>
     list.forEach(({ p, a, m }, i) => {
-      m.position.set(-26 + bounce(p[0] * 13 + 40 * t * cos(a), 13), -10 + bounce(p[1] * 14 + 40 * t * sin(a), 12), 2 + p[2] * 8)
-      show(m, i < n, r)
+      m.position.set(-26 + bounce(p[0] * 13 + 40 * t * cos(a), 13), 2 + bounce(p[1] * 6 + 40 * t * sin(a), 5.5), (p[2] - 0.5) * 12)
+      show(m, i < n, r * 0.55)
     })
   c.animate((t) => {
     const k = s(added(t)) / s(0)
-    move(ag, t, Math.round(8 * k), 1.4)
-    move(cl, t, Math.round(8 * k + 12 * t), 1.9)
-    move(na, t, Math.round(12 * t), 1.6)
-    precipitate.forEach((m, i) => show(m, i < Math.round(6 * (1 - k)), i % 2 ? 1.9 : 1.4))
+    const dissolved = Math.round(8 * k)
+    const salt = Math.round(8 * added(t) / s(0))
+    move(ag, t, dissolved, 1.4)
+    move(cl, t, dissolved + salt, 1.9)
+    move(na, t, salt, 1.6)
+    precipitate.forEach((m, i) => present(m, i < 2 * (8 - dissolved)))
     dot.move(t, k)
   })
 }
@@ -88,6 +97,7 @@ export default {
     {
       name: "Ortak iyon etkisi",
       hash: "ortak-iyon",
+      inspectAt: { 5: 1 },
       labels: [4, 5, 6, 7, 2, 3],
       hint: "Doygun AgCl çözeltisine NaCl ekle.",
       motion: "Eklenen NaCl",

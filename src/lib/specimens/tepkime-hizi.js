@@ -1,6 +1,6 @@
 import { peroxide as closeup } from "./lab/bench.js"
-import { compound, molecule, crate, chart, glass, liquid, cylinder, arrow, fixedArrow, dashed, tint, palette, seeded, bounce, mix, ease, span, clamp, exp, sin, cos, tau, loop, num, int, show, place } from "./lab/kit.js"
-const { rust, blue, gold, ink, steel, green, red, plum, sky, white, aqua, brown, cream } = palette
+import { compound, molecule, crate, chart, glass, liquid, arrow, tint, palette, seeded, bounce, exp, sin, cos, tau, loop, num, int, show, place } from "./lab/kit.js"
+const { rust, blue, ink, steel, plum, sky, white, aqua, brown } = palette
 
 // 2 H₂O₂ → 2 H₂O + O₂ (katalizörlü). [H₂O₂] = 1,0 · e^(−kt), süre 0–100 s.
 const k = 0.023
@@ -27,9 +27,11 @@ function concentration(c) {
   const chord = arrow(c, 7, plum, 0.35)
   c.animate((t) => {
     const left = conc(sec(t))
+    // Tek bir olayda iki peroksit, iki su ve bir oksijen molekülüne dönüşür.
+    const remaining = 2 * Math.round(8 * left)
     items.forEach(({ go, h2o2, h2o, o2, i }) => {
       const p = go(t)
-      const done = i >= Math.round(16 * left)
+      const done = i >= remaining
       h2o2.position.set(...p)
       h2o.position.set(p[0], p[1], p[2])
       if (o2) o2.position.set(p[0] + 3, p[1] + 4, 3)
@@ -100,13 +102,13 @@ export default {
   sources: ["Kimya 11 · MEB ders kitabı · 1. tema, 1.2.2. Tepkime Hızı ve Hız Ölçüm Yöntemleri, s. 60–69"],
   parts: [
     ...closeup.parts,
-    [1, "Hidrojen peroksit", "H₂O₂", "Derişim–zaman", "Tepken olduğu için zamanla azalır.", "Ortalama hız = −Δ[H₂O₂] / Δt"],
+    [1, "Hidrojen peroksit", "H₂O₂", "Derişim–zaman", "Tepken olduğu için zamanla azalır.", "Ortalama harcanma hızı = −Δ[H₂O₂] / Δt"],
     [2, "Su", "H₂O", "Derişim–zaman", "Ürün olarak oluşur.", "2 H₂O₂ → 2 H₂O + O₂"],
     [3, "Oksijen", "O₂", "Derişim–zaman", "Her 2 H₂O₂ molekülünden 1 O₂ oluşur.", "Oksijenin oluşma hızı H₂O₂'nin harcanma hızının yarısıdır."],
     [4, "Derişim–zaman grafiği", "mol/L ve s", "Derişim–zaman", "Tepken derişimi azalır, ürün derişimi artar.", "Tepkime ilerledikçe hız azalır: eğri yatıklaşır."],
     [5, "[H₂O₂]", "Tepken eğrisi", "Derişim–zaman", "Başlangıçta 1,0 mol/L.", "Eğim en büyük başlangıçtadır."],
-    [6, "Ürünler", "Ürün eğrisi", "Derişim–zaman", "Tepken harcandıkça artar.", "Tepken bitince tepkime durur."],
-    [7, "Ortalama hız", "Kiriş", "Derişim–zaman", "İki an arasındaki derişim değişiminin süreye oranıdır.", "Birimi mol/L·s"],
+    [6, "Oluşan su", "Δ[H₂O]", "Derişim–zaman", "Tepken harcandıkça artar.", "Tepken bitince tepkime durur."],
+    [7, "Ortalama hız", "Kiriş", "Derişim–zaman", "İki an arasındaki derişim değişiminin süreye oranıdır.", "Birimi mol/(L·s)"],
     [8, "Asit çözeltisi", "HCl(suda)", "Gaz hacmi", "Magnezyumla tepkimeye girer.", "Mg(k) + 2 HCl(suda) → MgCl₂(suda) + H₂(g)"],
     [9, "Magnezyum şerit", "Mg(k)", "Gaz hacmi", "Tepkime ilerledikçe küçülür.", "Katı kütlesindeki azalma da hız ölçmekte kullanılabilir."],
     [10, "Gaz şırıngası", "Hacim ölçümü", "Gaz hacmi", "Açığa çıkan H₂ gazı pistonu iter.", "Gaz çıkışı olan tepkimelerde hız hacim değişimiyle ölçülür."],
@@ -129,7 +131,7 @@ export default {
       draw: concentration,
       caption: (t) => {
         const s = sec(t)
-        return int(s) + " s · [H₂O₂] = " + num(conc(s), 2) + " mol/L" + (s > 1 ? " · ortalama hız = " + num((1 - conc(s)) / s, 4) + " mol/L·s" : "")
+        return int(s) + " s · [H₂O₂] = " + num(conc(s), 2) + " mol/L" + (s > 1 ? " · H₂O₂ harcanma hızı (ortalama) = " + num((1 - conc(s)) / s, 4) + " mol/(L·s)" : "")
       },
     },
     {

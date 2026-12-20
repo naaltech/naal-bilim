@@ -1,35 +1,50 @@
+import { show as present } from "./biyoloji/forms.js"
 import { atmosphere as closeup } from "./lab/environment.js"
-import { arrow, compound, atom, thermometer, place, palette, seeded, mix, clamp, ease, span, sin, cos, tau, PI, loop, show, sheet, num } from "./lab/kit.js"
-const { rust, blue, gold, ink, steel, aqua, white, green, sky, cream, red, plum, brown, lime } = palette
+import { arrow, compound, atom, thermometer, place, palette, seeded, mix, ease, sin, tau, PI, loop, show, sheet, num } from "./lab/kit.js"
+const { rust, blue, gold, steel, green, cream, red, plum, brown } = palette
 
-// Ozon tabakası morötesi ışınları soğurur; CFC'den gelen klor atomu ozonu zincirleme parçalar.
+// Altı kez aynı klor atomu kullanılır. Her adımda O₃ + O → 2 O₂.
+const cycles = 6
+function ozoneState(t) {
+  const index = Math.min(cycles - 1, Math.floor(t * cycles))
+  const phase = t * cycles - index
+  return { index, phase, broken: index + Number(phase >= 0.35), bound: phase >= 0.35 && phase < 0.8 }
+}
 function ozone(c) {
-  const rand = seeded(5)
-  const o3 = loop(12, (u, i) => ({ i, p: [-40 + (i % 6) * 14 + rand() * 4, 6 + Math.floor(i / 6) * 10, (rand() - 0.5) * 6], g: compound(c, 1, "O3", [0, 0, 0], 0.6).group }))
-  const uv = loop(4, (u, i) => ({ x: -36 + i * 22, a: arrow(c, 2, plum, 0.5) }))
+  const x = (i) => -35 + i * 14
+  const sites = loop(cycles, (_, i) => {
+    const p = x(i)
+    compound(c, 1, "O3", [p, 1, 0], 0.6)
+    return {
+      ozone: compound(c, 1, "O3", [p, 14, 0], 0.6).group,
+      oxygen: atom(c, 14, "O", [p, 28, 0], 0.6),
+      first: compound(c, 4, "O2", [p, 14, 0], 0.6).group,
+      second: compound(c, 4, "O2", [p, 28, 0], 0.6).group,
+    }
+  })
   const cl = atom(c, 3, "Cl", [0, 0, 0], 0.7)
-  const o2 = o3.map(() => compound(c, 4, "O2", [0, 0, 0], 0.6).group)
-  c.box(0, [0, -24, 0], [100, 2, 16], green)
+  const boundO = atom(c, 15, "O", [0, 0, 0], 0.6)
+  const uv = loop(4, (u, i) => ({ x: -36 + i * 22, a: arrow(c, 2, plum, 0.5) }))
+  c.box(0, [0, -12, 0], [100, 2, 16], green)
   c.animate((t) => {
-    // Klor atomu soldan sağa gezerek üst sıradaki ozonları sırayla parçalar.
-    const hit = Math.floor(clamp(t) * 6.999)
-    const k = (t * 6.999) % 1
-    o3.forEach(({ i, p, g }) => {
-      const gone = i >= 6 && i - 6 < hit
-      g.position.set(...p)
-      g.rotation.z = 0.3 * sin(tau * 2 * t + i)
-      show(g, !gone, 0.6)
-      show(o2[i], gone, 0.6)
-      o2[i].position.set(p[0], p[1] + 3, p[2])
+    const { index, phase, broken, bound } = ozoneState(t)
+    sites.forEach(({ ozone, oxygen, first, second }, i) => {
+      const done = i < index || (i === index && phase >= 0.8)
+      present(ozone, i >= broken)
+      present(first, i < broken)
+      present(oxygen, !done)
+      present(second, done)
     })
-    const target = o3[6 + Math.min(5, hit)].p
-    const prev = hit ? o3[6 + hit - 1].p : [-52, 16, 0]
-    cl.position.set(mix(prev[0], target[0], ease(k)), mix(prev[1], target[1], ease(k)) + 3, 2)
-    // Morötesi ışınlar: ozon tabakasında soğurulur.
-    uv.forEach(({ x, a }) => a.set([x + 6, 40, 0], [x, mix(30, 4, ((t * 3) % 1)), 0]))
+    const approach = ease(phase / 0.35)
+    const y = 14 + 14 * ease((phase - 0.35) / 0.45)
+    const exit = ease((phase - 0.8) / 0.2)
+    cl.position.set(x(index) - 7 + 4.8 * approach + 9.2 * exit, y + 7 * (1 - approach - exit), 6)
+    boundO.position.set(x(index) + 2.2, y, 6)
+    present(boundO, bound)
+    uv.forEach(({ x, a }) => a.set([x + 6, 44, -4], [x, mix(38, 1, (t * 3) % 1), -4]))
   })
 }
-// Sera etkisi: CO₂ arttıkça yeryüzünden yayılan kızılötesi ışınların daha çoğu geri döner.
+// Sera etkisi: Atmosfer kızılötesi ışınımı soğurur ve her iki yönde yayar.
 const ppm = (t) => mix(280, 560, t)
 function greenhouse(c) {
   c.mesh(8, sheet(12, 4, (u, v) => [(u - 0.5) * 100, -20 - 4 * sin(u * PI) * 0, (v - 0.5) * 30]), green)
@@ -37,25 +52,26 @@ function greenhouse(c) {
   const sun = loop(3, (u, i) => arrow(c, 5, gold, 0.5))
   const rand = seeded(13)
   const gases = loop(16, (u, i) => ({ i, g: compound(c, 7, "CO2", [-42 + (i % 8) * 12 + rand() * 4, 14 + Math.floor(i / 8) * 8, (rand() - 0.5) * 8], 0.5).group }))
-  const ir = loop(6, (u, i) => ({ x: -30 + i * 12, up: arrow(c, 6, red, 0.45), back: arrow(c, 6, red, 0.45) }))
+  const ir = loop(6, (u, i) => ({ x: -30 + i * 12, up: arrow(c, 6, red, 0.45), back: arrow(c, 6, rust, 0.35), emitted: arrow(c, 6, rust, 0.35) }))
   const th = thermometer(c, 9, [46, -18, 6], 30)
   c.animate((t) => {
-    const n = Math.round(mix(5, 16, t))
+    const n = Math.round(mix(8, 16, t))
     gases.forEach(({ i, g }) => {
       show(g, i < n, 0.5)
       g.rotation.y = tau * t + i
     })
     sun.forEach((a, i) => a.set([-44 + i * 4, 38, 0], [-20 + i * 14, -18, 0]))
     const trapped = Math.round(mix(2, 5, t))
-    ir.forEach(({ x, up, back }, i) => {
+    ir.forEach(({ x, up, back, emitted }, i) => {
       const caught = i < trapped
       up.set([x, -18, 4], [x + 3, caught ? 10 : 40, 4])
-      back.set([x + 4, 10, 4], [x + 7, -16, 4], caught ? 1 : 0)
+      back.set([x + 4, 13, 4], [x + 9, -16, 4], caught ? 1 : 0)
+      emitted.set([x + 4, 15, 4], [x + 9, 40, 4], caught ? 1 : 0)
     })
     th.set(0.4 + 0.25 * t)
   })
 }
-// Asit yağmuru: SO₂ su ile birleşerek asit oluşturur, kireç taşını aşındırır.
+// Asit yağmuru: Atmosferdeki yükseltgenme ürünleri yağışın asitliğini artırır.
 function acidRain(c) {
   c.box(0, [0, -22, 0], [110, 2, 30], brown)
   const factory = place(c, [-38, -21, 0])
@@ -94,12 +110,14 @@ export default {
     [1, "Ozon molekülleri", "O₃", "Ozon tabakası", "Stratosferde Güneş'ten gelen zararlı morötesi ışınları soğurur.", "O₃ + UV → O₂ + O"],
     [2, "Morötesi ışınlar", "UV", "Ozon tabakası", "Deri kanseri ve göz hastalıklarına yol açabilir.", "Ozon tabakası UV-B ışınlarının çoğunu tutar."],
     [3, "Klor atomu", "Cl", "Ozon tabakası", "CFC moleküllerinden kopar; ozonu parçalar ve yeniden serbest kalır.", "Cl + O₃ → ClO + O₂; ClO + O → Cl + O₂. Tek bir Cl atomu binlerce ozonu parçalayabilir."],
-    [4, "Oksijen molekülleri", "O₂", "Ozon tabakası", "Parçalanan ozondan oluşur.", "Montreal Protokolü (1987) CFC kullanımını yasakladı."],
+    [4, "Oksijen molekülleri", "O₂", "Ozon tabakası", "Parçalanan ozondan oluşur.", "Montreal Protokolü (1987) CFC üretim ve tüketiminin aşamalı olarak durdurulmasını öngördü."],
+    [14, "Atomik oksijen", "O", "Ozon tabakası", "ClO ile birleşince O₂ oluşur ve klor serbest kalır.", "Klor döngüsünün net tepkimesi O₃ + O → 2 O₂."],
+    [15, "Klor monoksit", "ClO", "Ozon tabakası", "Klorun ozondan aldığı oksijenle oluşturduğu ara üründür.", "Yeşil klora bağlı kırmızı atomu izle."],
     [5, "Güneş ışınları", "Görünür ışık", "Sera etkisi", "Atmosferden geçerek yeryüzünü ısıtır.", "Yeryüzünün ortalama sıcaklığı sera etkisi sayesinde yaklaşık 15 °C'dir."],
-    [6, "Kızılötesi ışınlar", "Isı ışıması", "Sera etkisi", "Isınan yeryüzü kızılötesi ışın yayar; sera gazları bunların bir kısmını geri yansıtır.", "Sera gazları: CO₂, CH₄, N₂O ve su buharı."],
+    [6, "Kızılötesi ışınlar", "Isı ışıması", "Sera etkisi", "Sera gazları yeryüzünden gelen kızılötesi ışınımın bir bölümünü soğurur. Atmosfer hem yere hem uzaya ışınım yayar.", "Sera gazları: CO₂, CH₄, N₂O ve su buharı."],
     [7, "Karbon dioksit", "CO₂", "Sera etkisi", "Fosil yakıtların yanmasıyla atmosferdeki miktarı artar.", "Sanayi devriminden önce 280 ppm olan CO₂ derişimi 420 ppm'i aştı."],
     [8, "Yeryüzü", "Kara ve deniz", "Sera etkisi", "Güneş ışınlarını soğurup ısınır.", "Küresel ısınma buzulları eritir, deniz seviyesini yükseltir."],
-    [9, "Termometre", "Ortalama sıcaklık", "Sera etkisi", "Sera gazları arttıkça ortalama sıcaklık yükselir.", "Paris Anlaşması ısınmayı 1,5 °C ile sınırlamayı hedefler."],
+    [9, "Termometre", "Ortalama sıcaklık", "Sera etkisi", "Bu örnek hesapta CO₂ iki katına çıktığında denge sıcaklığı 3 °C artar. Oklar yalnız yönleri gösterir.", "Paris Anlaşması ısınmayı 1,5 °C ile sınırlamayı hedefler."],
     [10, "Fabrika", "Fosil yakıt", "Asit yağmuru", "Kükürt içeren kömür yakıldığında SO₂ açığa çıkar.", "S + O₂ → SO₂"],
     [11, "Kükürt dioksit", "SO₂", "Asit yağmuru", "Havada SO₃'e yükseltgenir ve su ile sülfürik asit oluşturur.", "SO₃ + H₂O → H₂SO₄. Azot oksitler de nitrik asit oluşturur."],
     [12, "Asit yağmuru", "pH < 5,6", "Asit yağmuru", "Ormanlara, göllere ve yapılara zarar verir.", "Normal yağmur suyu da CO₂ nedeniyle hafif asidiktir (pH ≈ 5,6)."],
@@ -110,13 +128,18 @@ export default {
     {
       name: "Ozon tabakası",
       hash: "ozon",
-      labels: [1, 2, 3, 4],
+      labels: [1, 2, 3, 4, 14, 15],
+      inspectAt: { 4: 0.1, 14: 0, 15: 0.1 },
       hint: "Klor atomunun yolunu izle.",
       motion: "Zaman",
       eye: [0, 0.1, 1],
       samples: [0.55],
       draw: ozone,
-      caption: (t) => Math.floor(clamp(t) * 6.999) + " ozon molekülü parçalandı; klor atomu tükenmeden yoluna devam ediyor.",
+      caption: (t) => {
+        const { phase, broken, bound } = ozoneState(t)
+        const step = bound ? "Cl + O₃ → ClO + O₂" : phase >= 0.8 ? "ClO + O → Cl + O₂" : "Cl ozona yaklaşıyor."
+        return step + " · Parçalanan O₃ sayısı " + broken + " · Toplam 42 oksijen atomu"
+      },
     },
     {
       name: "Sera etkisi",
@@ -127,7 +150,7 @@ export default {
       eye: [0, 0.15, 1],
       samples: [0.6],
       draw: greenhouse,
-      caption: (t) => "CO₂: " + Math.round(ppm(t)) + " ppm · ortalama sıcaklık yaklaşık " + num(13.8 + 3 * Math.log2(ppm(t) / 280), 1) + " °C",
+      caption: (t) => "CO₂: " + Math.round(ppm(t)) + " ppm · Örnek denge sıcaklığı (iki kat CO₂ için +3 °C) ≈ " + num(13.8 + 3 * Math.log2(ppm(t) / 280), 1) + " °C",
     },
     {
       name: "Asit yağmuru",
@@ -138,7 +161,7 @@ export default {
       eye: [0, 0.1, 1],
       samples: [0.6],
       draw: acidRain,
-      caption: () => "SO₂ + H₂O → asit yağmuru; mermer ve kireç taşı aşınır.",
+      caption: () => "SO₂ ve azot oksitleri atmosferde yükseltgenerek asit oluşumuna katkıda bulunur. Asitli yağış mermeri aşındırır.",
     },
   ],
 }

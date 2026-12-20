@@ -1,6 +1,8 @@
+import { finish } from "./lab/materials.js"
+import { show as present } from "./biyoloji/forms.js"
 import { polymer as closeup } from "./lab/environment.js"
-import { cylinder, cone, surface, place, palette, seeded, mix, ease, span, clamp, sin, cos, tau, PI, loop, num, show } from "./lab/kit.js"
-const { rust, blue, gold, ink, steel, green, red, plum, sky, white, aqua, cream, jade, brown, lime } = palette
+import { cylinder, cone, surface, place, palette, seeded, ease, span, sin, cos, tau, PI, loop, show } from "./lab/kit.js"
+const { ink, steel, green, red, plum, sky, white, aqua, jade, brown, lime } = palette
 
 // Plastik atık güneş ışığı ve dalgalarla parçalanır: makro → mikro (< 5 mm) → nano (< 100 nm).
 const stages = [
@@ -35,35 +37,36 @@ function breakdown(c) {
       })
   })
 }
-// Biyobirikim: plankton → küçük balık → büyük balık; besin zincirinde yukarı çıktıkça mikroplastik birikir.
+// Biyobirikim: plankton → küçük balık → büyük balık; sayılar yalnızca örnek bir senaryoya aittir.
 function fish(c, id, p, s, color) {
   const g = place(c, p, s)
-  c.ball(id, [0, 0, 0], [8, 4, 3], color, null, g)
+  finish(c.ball(id, [0, 0, 0], [8, 4, 3], color, null, g), "enamel", 0.38)
   cone(c, id, [-9, 0, 0], 3, 4, color, [0, 0, PI / 2], g)
   c.ball(0, [5, 1.2, 2.4], 0.7, ink, null, g)
   return g
 }
-const chain = [
-  [6, -40, 0.25, 2],
-  [7, -8, 0.9, 6],
-  [8, 30, 1.6, 18],
-]
 function food(c) {
   const rand = seeded(2)
-  const plankton = loop(10, () => c.ball(6, [-46 + rand() * 14, (rand() - 0.5) * 16, (rand() - 0.5) * 8], 1.6, lime))
-  const hosts = [null, fish(c, 7, [-8, 0, 0], 0.9, steel), fish(c, 8, [30, 0, 0], 1.6, plum)]
-  const dots = chain.map(([, x, s, n], k) =>
-    loop(n, () => {
-      const p = k === 0 ? [-46 + rand() * 14, (rand() - 0.5) * 16, 5] : [x + (rand() - 0.5) * 10 * s, (rand() - 0.5) * 4 * s, 3.2 * s]
-      return c.ball(9, p, 0.6, red)
-    }),
-  )
+  const plankton = loop(10, () => {
+    const pos = [-46 + rand() * 14, (rand() - 0.5) * 16, (rand() - 0.5) * 8]
+    return finish(c.ball(6, pos, 1.6, lime), "enamel", 0.38)
+  })
+  const small = fish(c, 7, [-8, 0, 0], 0.9, steel)
+  const large = fish(c, 8, [30, 0, 0], 1.6, plum)
+  // Noktalar canlının yerel koordinatlarında kalır. Sayılar ölçüm verisi değildir.
+  const dots = [
+    plankton.slice(0, 2).map((m) => c.ball(9, [0, 0, 0], 0.38, red, null, m)),
+    ...[small, large].map((g, k) => loop(k ? 4 : 6, (u) =>
+      c.ball(9, [4 * cos(tau * u), 1.8 * sin(tau * u), rand() - 0.5], 0.65 / g.scale.x, red, null, g),
+    )),
+  ]
   c.animate((t) => {
     dots.forEach((list, k) => {
       const shown = Math.round(list.length * ease(span(t, k * 0.3, k * 0.3 + 0.4)))
-      list.forEach((m, i) => show(m, i < shown, 0.6))
+      list.forEach((m, i) => present(m, i < shown))
     })
-    hosts.forEach((g, k) => g && (g.rotation.z = 0.1 * sin(tau * 2 * t + k)))
+    small.rotation.z = 0.1 * sin(tau * 2 * t + 1)
+    large.rotation.z = 0.1 * sin(tau * 2 * t + 2)
   })
 }
 // Lotus etkisi: nano yapılı yüzeyde su damlası küreleşir ve kirleri alıp yuvarlanır.
@@ -91,7 +94,10 @@ function lotus(c) {
 }
 
 export default {
-  sources: ["Kimya 11 · MEB ders kitabı · 3. tema, 3.1.2–3.1.3. Nanoteknoloji Ürünleri, Mikroplastikler ve Nanoplastikler, s. 296–311"],
+  sources: [
+    "Kimya 11 · MEB ders kitabı · 3. tema, 3.1.2–3.1.3. Nanoteknoloji Ürünleri, Mikroplastikler ve Nanoplastikler, s. 296–311",
+    ["Miller ve ark. · Deniz canlılarında mikroplastik birikimi", "https://doi.org/10.1371/journal.pone.0240792"],
+  ],
   parts: [
     ...closeup.parts,
     [1, "Plastik şişe", "Makroplastik", "Parçalanma", "Denize ulaşan plastik atık yüzyıllarca yok olmaz.", "Pek çok plastik doğada çok yavaş bozunur. Küçük parçalara ayrıldığında da ortamda kalabilir."],
@@ -99,9 +105,9 @@ export default {
     [3, "Mikroplastikler", "< 5 mm", "Parçalanma", "Gözle zor görülen plastik tanecikler.", "Kozmetik ürünlerdeki mikro boncuklar ve sentetik lifler de kaynaktır."],
     [4, "Nanoplastikler", "< 100 nm", "Parçalanma", "Hücre zarından geçebilecek kadar küçüktür.", "Su arıtma tesislerinde tutulmaları çok zordur."],
     [5, "Deniz", "Okyanus", "Parçalanma", "Plastik atıkların büyük kısmı denizlerde birikir.", "Atıkları azaltmak, yeniden kullanmak ve geri dönüştürmek gerekir."],
-    [6, "Planktonlar", "Besin zincirinin başı", "Biyobirikim", "Mikroplastikleri besin sanarak yutar.", "Mikroplastikler zararlı kimyasalları yüzeylerinde toplar."],
-    [7, "Küçük balık", "Birincil tüketici", "Biyobirikim", "Çok sayıda plankton yer.", "Alınan ve atılan miktarlar, birikimi birlikte belirler."],
-    [8, "Büyük balık", "Üst tüketici", "Biyobirikim", "Çok sayıda küçük balık yer; en çok mikroplastik onda birikir.", "İnsan da besin zincirinin ucundadır."],
+    [6, "Planktonlar", "Besin zincirinin başı", "Biyobirikim", "Bazı zooplanktonlar mikroplastikleri besinle birlikte alabilir.", "Mikroplastikler zararlı kimyasalları yüzeylerinde toplar."],
+    [7, "Küçük balık", "Plankton tüketicisi", "Biyobirikim", "Çok sayıda plankton yer.", "Alınan ve atılan miktarlar, birikimi birlikte belirler."],
+    [8, "Büyük balık", "Üst tüketici", "Biyobirikim", "Avıyla birlikte mikroplastik alabilir.", "Besinle aktarım, üst basamaklarda derişimin mutlaka artacağı anlamına gelmez."],
     [9, "Mikroplastik tanecikleri", "Birikim", "Biyobirikim", "Bazı parçalar vücuttan atılırken bazıları dokularda kalabilir.", "Biyobirikim, bir maddenin zamanla bir canlıda birikmesidir."],
     [10, "Nano yapılı yüzey", "Lotus yaprağı", "Lotus etkisi", "Yüzeydeki nano çıkıntılar suyun tutunmasını engeller.", "Süper hidrofobik yüzey"],
     [11, "Düz yüzey", "Sıradan yüzey", "Lotus etkisi", "Su damlası yayılır ve kiri bırakmaz.", "Temas açısı küçüktür."],
@@ -126,13 +132,14 @@ export default {
     {
       name: "Biyobirikim",
       hash: "biyobirikim",
+      inspectAt: { 9: 1 },
       labels: [6, 7, 8, 9],
       hint: "Mikroplastiğin besin zincirinde birikmesini izle.",
       motion: "Zaman",
       eye: [0, 0.1, 1],
       samples: [1],
       draw: food,
-      caption: () => "Plankton → küçük balık → büyük balık: her basamakta daha çok mikroplastik birikir.",
+      caption: () => "Örnek senaryo · Mikroplastikler besinle aktarılabilir. Birikim, alınan ve atılan miktara bağlıdır.",
     },
     {
       name: "Lotus etkisi",
