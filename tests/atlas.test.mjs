@@ -252,6 +252,10 @@ test("Faj DNA’sı baştan hücreye geçer ve geri sarınca ilk konumuna döner
   assert.ok(height(1).max.y < 15)
   assert.ok(height(0).equals(initial))
   const burst = build(lytic)
+  assert.equal(burst(0, 4).length, 1)
+  assert.ok(burst(0.21, 4).length > 1)
+  assert.equal(burst(0.6, 4).length, 0)
+  assert.equal(burst(0, 4).length, 1)
   assert.equal(burst(0, 5).length, 0)
   assert.ok(burst(1, 5).length > 0)
   assert.equal(burst(1, 2).length, 0)
@@ -262,4 +266,30 @@ test("Faj DNA’sı baştan hücreye geçer ve geri sarınca ilk konumuna döner
   assert.equal(copies.length, 2)
   assert.ok(copies[0].matrixWorld.elements[12] < copies[1].matrixWorld.elements[12])
   assert.equal(division(0, 7).length, 0)
+})
+
+test("Burun kesiti koku yolunu, ağız ve geniz sekmesi dili ve dişleri gösterir", () => {
+  const { views } = files.get("burun")
+  const ids = (hash) => {
+    const view = views.find((v) => v.hash === hash)
+    const model = buildView(view, 0, new Scene(), new MeshBasicMaterial(), "burun")
+    return new Set(model.objects.map((m) => m.userData.id))
+  }
+  const profile = ids("kesit")
+  const throat = ids("geniz")
+  for (const id of [1, 2, 3, 6, 11, 12, 13, 14]) assert.ok(profile.has(id))
+  for (const id of [25, 26]) assert.ok(throat.has(id) && !profile.has(id))
+})
+
+test("Lizozomda sindirim ürünleri ve koful geri sarıldığında doğru zamanda görünür", () => {
+  for (const view of files.get("lizozom").views.slice(1)) {
+    const { objects, advance } = buildView(view, 0, new Scene(), new MeshBasicMaterial(), "lizozom")
+    const cargo = view.hash === "otofaji" ? [7, 8] : [5]
+    for (const t of [0, 0.65, 1, 0]) {
+      advance(t)
+      const visible = new Set(objects.filter((m) => m.visible).map((m) => m.userData.id))
+      assert.equal(visible.has(6), t > 0)
+      for (const id of cargo) assert.equal(visible.has(id), t < 1)
+    }
+  }
 })

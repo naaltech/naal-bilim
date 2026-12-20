@@ -1,5 +1,5 @@
 import { references } from "./hareket/atlas.js"
-import { bones, profile } from "./duyu/nasal.js"
+import { bones, profile, throat } from "./duyu/nasal.js"
 import { cells, path, pulse, series, wave } from "./duyu/form.js"
 
 const nose = "Burun boşluğu",
@@ -151,11 +151,7 @@ function bulb(c) {
       )
       tube(
         12,
-        path(20, (t) => [
-          x + 4 * wave(t * 1.7 + j * 0.15),
-          -12 + y + 3.2 * wave(t * 2.55),
-          14 + wave(t * 2),
-        ]),
+        path(20, (t) => [x + 4 * wave(t * 1.7 + j * 0.15), -12 + y + 3.2 * wave(t * 2.55), 14 + wave(t * 2)]),
         0.46,
         0xffd67d,
       )
@@ -234,7 +230,7 @@ export default {
       "Palatum durum",
       nose,
       "Ağız ile burun boşluklarını ayıran kemik bölmedir.",
-      "Dilin hemen üstündeki bu bölmenin arkasında iki yol yutakta birleşir.",
+      "Ağız ve geniz görünümünde bu bölmenin arkasındaki yumuşak damağı bul.",
     ],
     [
       5,
@@ -409,7 +405,7 @@ export default {
       "Dişler",
       "Dentes",
       nose,
-      "Kesitte ön dişler, iskelette üst diş sırası görünür.",
+      "Ağız ve geniz görünümünde ön dişler, iskelette üst diş sırası görünür.",
       "Diş köklerinin burun tabanıyla ilişkisine bak.",
     ],
     [
@@ -455,7 +451,7 @@ export default {
   ],
   sources: [
     ...references,
-    "Yüz, kemik ve kıkırdaklar anatomik yüzeylerden uyarlandı. Yan duvarı göstermek için kesitte burun bölmesi kaldırıldı. Sinüsler, koku alanı ve sinirlerin seyri şematiktir.",
+    "Yüz iskeletindeki kemik ve kıkırdaklar anatomik yüzeylerden uyarlandı. Yan duvarı göstermek için kesitte burun bölmesi kaldırıldı. Sinüsler, koku alanı ve sinirlerin seyri şematiktir.",
     ["NCBI · Burun boşluğu", "https://www.ncbi.nlm.nih.gov/books/NBK544232/"],
     ["NCBI · Konkalar", "https://www.ncbi.nlm.nih.gov/books/NBK546636/"],
     "Biyotik 2026 · Föy 3, s. 17",
@@ -466,11 +462,19 @@ export default {
       name: "Burun kesiti",
       hash: "kesit",
       hint: "Solunan havayla gelen koku moleküllerinin burun tavanındaki sarı bölgeye ulaşmasını izle.",
-      eye: [-0.055, 0.04, 1],
-      labels: [1, 2, 3, 6, 12, 14, 4, 10, 13, 25],
+      eye: [-0.27, 0.14, 1],
+      labels: [1, 2, 3, 6, 12, 14, 4, 31, 13, 30],
       motion: "Koklama",
       seconds: 7,
       draw: profile,
+    },
+    {
+      name: "Ağız ve geniz",
+      hash: "geniz",
+      eye: [-0.12, 0.04, 1],
+      labels: [2, 4, 23, 24, 25, 26],
+      hint: "Sert damağın ayırdığı ağız ve burun boşluklarının geniz tarafında nasıl birleştiğine bak.",
+      draw: throat,
     },
     {
       name: "Yüz iskeleti",

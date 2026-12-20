@@ -49,3 +49,15 @@ export function stream(c, id, path, color, r, count = 1, offset = 0) {
     })
   })
 }
+
+// Kaybolan yapılar için ne seçilebilir bir yüzey ne de havada bir etiket kalsın.
+export function show(group, visible) {
+  if (group.userData.present === visible) return
+  group.userData.present = visible
+  group.traverse((m) => {
+    if (m.isMesh) {
+      m.userData.absent = !visible
+      m.visible = visible
+    }
+  })
+}

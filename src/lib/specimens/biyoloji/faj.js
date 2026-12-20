@@ -64,8 +64,11 @@ export function phage(c, { id, dna = 2, cut = false, small = false, surface, par
     if (cut) c.pin(2, [2, 8.2, 2])
   }
   const part = (n) => id ?? (n === 11 && !cut ? 4 : n)
-  capsid(c, part(1), g, cut, small)
-  const genome = place(c, [0, 1.8, 0], 1, 0, g)
+  const head = c.group(g)
+  const shaft = c.group(g)
+  const sheath = c.group(g)
+  capsid(c, part(1), head, cut, small)
+  const genome = place(c, [0, 1.8, 0], 1, 0, head)
   if (cut) {
     const strand = line(112, (t) => {
       const a = tau * 6.7 * t
@@ -75,14 +78,15 @@ export function phage(c, { id, dna = 2, cut = false, small = false, surface, par
     c.tube(dna, strand, 0.34, rust, genome)
   }
   const collar = (n, y, h, top, bottom, color, sides = 12) => {
-    const m = c.mesh(part(n), new CylinderGeometry(top, bottom, h, sides), color, g)
+    const mount = n === 3 ? head : n === 4 ? sheath : n === 11 ? shaft : g
+    const m = c.mesh(part(n), new CylinderGeometry(top, bottom, h, sides), color, mount)
     m.position.y = y
   }
   collar(3, 1.48, 1.45, 1.6, 1.28, gold)
   collar(3, 0.72, 0.48, 2.16, 2.16, plum)
   if (cut) {
     const tube = new CylinderGeometry(0.69, 0.69, 11.2, 20, 1, true, 0.82, tau - 1.64)
-    c.mesh(part(11), tube.translate(0, -5, 0), blue, g)
+    c.mesh(part(11), tube.translate(0, -5, 0), blue, shaft)
   } else collar(11, -5, 11.2, 0.69, 0.69, blue)
   if (small) {
     collar(4, -3.95, 8.9, 1.52, 1.52, jade)
@@ -96,7 +100,7 @@ export function phage(c, { id, dna = 2, cut = false, small = false, surface, par
         if (!cut || sin(a) < 0.65) knots.push([1.17 * cos(a), y, 1.17 * sin(a), 0.69, 0.49, 0.69])
       })
     })
-    beads(c, part(4), jade, knots, g)
+    beads(c, part(4), jade, knots, sheath)
     if (!cut) collar(4, -3.95, 8.8, 1.26, 1.26, aqua)
   }
   collar(5, -8.7, 1.1, 1.66, 3.15, plum, 6)
@@ -109,7 +113,7 @@ export function phage(c, { id, dna = 2, cut = false, small = false, surface, par
     ],
     [0.67, 0.12],
     blue,
-    g,
+    shaft,
   )
   tip.position.y = -9.65
   const joints = [],
@@ -129,5 +133,5 @@ export function phage(c, { id, dna = 2, cut = false, small = false, surface, par
   })
   beads(c, part(6), gold, joints, g, 10)
   beads(c, part(6), blue, ends, g, 8)
-  return { g, genome, tip }
+  return { g, genome, head, sheath, shaft }
 }
