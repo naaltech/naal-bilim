@@ -104,6 +104,12 @@ const biology = [
     "Doku sıvısının lenf kılcallarından toplardamarlara dönüşünü, lenf düğümünü ve yağların taşınmasını izle.",
   ],
   [
+    "bagisiklik",
+    "Bağışıklık",
+    "İç organlar",
+    "Deri yarasından lenf düğümüne, doğal savunmadan antikor ve hafıza hücrelerine geç. Alerjik yanıtı aynı dokuda izle.",
+  ],
+  [
     "akciger",
     "Akciğer ve alveoller",
     "İç organlar",
