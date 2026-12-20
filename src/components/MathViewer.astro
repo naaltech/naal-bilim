@@ -3,41 +3,50 @@ import Layout from "@/layouts/Layout.astro"
 import ModelLicense from "@/components/ModelLicense.astro"
 import NumberTag from "@/components/NumberTag.astro"
 import { icons } from "@/lib/atlas/icons"
-import { atlases } from "@/lib/topics"
+import { guide } from "@/lib/experiments/guide"
+import { atlases, disciplines } from "@/lib/topics"
 import { toRoman } from "@/lib/supabase"
 import play from "heroicons/24/outline/play.svg?raw"
 import pause from "heroicons/24/outline/pause.svg?raw"
 
-const models = atlases.filter((item) => item.discipline === "matematik")
-const index = models.findIndex((item) => Astro.url.pathname.replace(/(\.html|\/)$/, "") === item.href)
-const { href, name, slug, description } = models[index]
+const path = Astro.url.pathname.replace(/(\.html|\/)$/, "")
+const model = atlases.find((item) => item.href === path)!
+const { href, name, slug, description, discipline } = model
+const models = atlases.filter((item) => item.discipline === discipline)
+const index = models.indexOf(model)
+const experiment = guide[slug]
+const fractal = slug === "mandelbrot"
 const previous = models[(index + models.length - 1) % models.length]
 const next = models[(index + 1) % models.length]
 const cube = slug === "tesseract",
   ribbon = slug === "mobius-seridi",
   klein = slug === "klein-sisesi"
-const options = [
-  ["Dörtyüzlü", "Küp", "Sekizyüzlü", "Onikiyüzlü", "Yirmiyüzlü"],
-  ["Möbius şeridi", "Silindir"],
-  ["Bütün yüzey", "İki şerit", "Tek şerit"],
-  ["Nokta", "Doğru parçası", "Kare", "Küp", "Tesseract"],
-][index]
+const options =
+  experiment?.options ??
+  [
+    ["Dörtyüzlü", "Küp", "Sekizyüzlü", "Onikiyüzlü", "Yirmiyüzlü"],
+    ["Möbius şeridi", "Silindir"],
+    ["Bütün yüzey", "İki şerit", "Tek şerit"],
+    ["Nokta", "Doğru parçası", "Kare", "Küp", "Tesseract"],
+  ][index]
 const source = ["PlatonicSolid", "MoebiusStrip", "KleinBottle", "Tesseract"][index]
-const explanation = [
-  "Her yüzü aynı düzgün çokgen olan ve her köşesinde eşit sayıda yüz buluşan beş dışbükey düzgün çokyüzlü vardır. Bir cisim seç ve köşe sayısından ayrıt sayısını çıkarıp yüz sayısını ekle.",
-  "Kâğıt şeridin bir ucunu yarım tur çevirip diğer uca yapıştır. İki boyutlu yüzeyin üç boyutlu uzayda nasıl kıvrıldığını incele. Şemadaki oklar birleşen uçların yönünü gösterir. Kırmızı nokta tek sınır eğrisini izler. Bir tur sonunda başladığı yerin karşısına, ikinci tur sonunda başlangıca gelir. Şeridi bükmeden birleştirirsen iki ayrı sınır elde edersin.",
-  "Klein şişesi iki boyutlu, tek taraflı bir yüzeydir. Sınır eğrisi yoktur. Şemada üst ve alt kenarları aynı yönde birleştirerek bir tüp oluştur. Tüpün iki ucunu da oklar eşleşecek şekilde ters yönde birleştir. Kırmızı nokta yüzeyde seçilen yolu izler. İlk turda A’dan B’ye, ikinci turda B’den A’ya gider. Boyun ile gövdenin kesiştiği yerde yolunu değiştirmez. Üç boyutta boyun gövdeden geçer. Bu kesişim, yüzeyin dört boyutlu uzayda kesişmeden kurulabilen hâlinde yoktur. Boyuna keserek iki Möbius şeridi elde edebilirsin.",
-  "Her adımda şeklin bir kopyasını yeni bir eksende öteleyip karşılıklı köşeleri birleştir. W dördüncü uzay eksenidir. Dönüş düzlemini seçip açıyı değiştir. W kesiti, döndürülmüş hiperküpün sabit bir W değerinde kalan kısmını gösterir. Soluk çizgiler bütünün izdüşümüdür.",
-][index]
+const explanation =
+  experiment?.explanation ??
+  [
+    "Her yüzü aynı düzgün çokgen olan ve her köşesinde eşit sayıda yüz buluşan beş dışbükey düzgün çokyüzlü vardır. Bir cisim seç ve köşe sayısından ayrıt sayısını çıkarıp yüz sayısını ekle.",
+    "Kâğıt şeridin bir ucunu yarım tur çevirip diğer uca yapıştır. İki boyutlu yüzeyin üç boyutlu uzayda nasıl kıvrıldığını incele. Şemadaki oklar birleşen uçların yönünü gösterir. Kırmızı nokta tek sınır eğrisini izler. Bir tur sonunda başladığı yerin karşısına, ikinci tur sonunda başlangıca gelir. Şeridi bükmeden birleştirirsen iki ayrı sınır elde edersin.",
+    "Klein şişesi iki boyutlu, tek taraflı bir yüzeydir. Sınır eğrisi yoktur. Şemada üst ve alt kenarları aynı yönde birleştirerek bir tüp oluştur. Tüpün iki ucunu da oklar eşleşecek şekilde ters yönde birleştir. Kırmızı nokta yüzeyde seçilen yolu izler. İlk turda A’dan B’ye, ikinci turda B’den A’ya gider. Boyun ile gövdenin kesiştiği yerde yolunu değiştirmez. Üç boyutta boyun gövdeden geçer. Bu kesişim, yüzeyin dört boyutlu uzayda kesişmeden kurulabilen hâlinde yoktur. Boyuna keserek iki Möbius şeridi elde edebilirsin.",
+    "Her adımda şeklin bir kopyasını yeni bir eksende öteleyip karşılıklı köşeleri birleştir. W dördüncü uzay eksenidir. Dönüş düzlemini seçip açıyı değiştir. W kesiti, döndürülmüş hiperküpün sabit bir W değerinde kalan kısmını gösterir. Soluk çizgiler bütünün izdüşümüdür.",
+  ][index]
 ---
 
 <Layout title={name + " | NAAL Bilim"} {description} path={href}>
-  <div id="math" data-model={slug}>
+  <div id="math" data-model={slug} data-experiment={!!experiment || undefined}>
     <header>
       <a
-        href={"/laboratuvar?alan=matematik#" + slug}
+        href={"/laboratuvar?alan=" + discipline + "#" + slug}
         class="outline-btn"
-        aria-label="Matematik modellerine dön"
+        aria-label={disciplines.find((d) => d.slug === discipline)?.name + " modellerine dön"}
       >
         <Fragment set:html={icons.previous} />
         <span>Laboratuvar</span>
@@ -54,7 +63,7 @@ const explanation = [
     </header>
     <main>
       <section class="picker" aria-label="Model seçimi">
-        <h2>{["Düzgün çokyüzlüler", "Yüzey", "Görünüm", "Boyut"][index]}</h2>
+        <h2>{experiment?.heading ?? ["Düzgün çokyüzlüler", "Yüzey", "Görünüm", "Boyut"][index]}</h2>
         <div class="choices">
           {options.map((option, i) => (
             <button data-choice={i} aria-pressed="false">
@@ -66,7 +75,9 @@ const explanation = [
         <p id="note"></p>
         {(ribbon || klein) && (
           <figure id="flat-strip" aria-describedby="note">
-            <figcaption>{klein ? "2B şema" : "2B açılım"} · <span id="route"></span></figcaption>
+            <figcaption>
+              {klein ? "2B şema" : "2B açılım"} · <span id="route"></span>
+            </figcaption>
             <div class="paper" aria-hidden="true">
               <i class="join left"></i>
               <i class="join right"></i>
@@ -86,22 +97,33 @@ const explanation = [
         <canvas
           tabindex="0"
           aria-label={
-            name + ". Sürükleyerek veya yön tuşlarıyla döndür. Artı ve eksi ile yakınlığı değiştir."
+            experiment
+              ? name + ". " + experiment.hint
+              : name + ". Sürükleyerek veya yön tuşlarıyla döndür. Artı ve eksi ile yakınlığı değiştir."
           }
         ></canvas>
         <div class="tools">
-          {klein && <button id="spin" aria-pressed="false">Döndür</button>}
-          <button id="minus" aria-label="Uzaklaştır">
-            <Fragment set:html={icons.minus} />
-          </button>
-          <button id="scale" title="Yakınlaştırmayı sıfırla">
-            100%
-          </button>
-          <button id="plus" aria-label="Yakınlaştır">
-            <Fragment set:html={icons.plus} />
-          </button>
+          {klein && (
+            <button id="spin" aria-pressed="false">
+              Döndür
+            </button>
+          )}
+          {(!experiment || fractal) && (
+            <Fragment>
+              <button id="minus" aria-label="Uzaklaştır">
+                <Fragment set:html={icons.minus} />
+              </button>
+              <button id="scale" title="Yakınlaştırmayı sıfırla">
+                100%
+              </button>
+              <button id="plus" aria-label="Yakınlaştır">
+                <Fragment set:html={icons.plus} />
+              </button>
+            </Fragment>
+          )}
           <button id="reset" title="Görünümü sıfırla" aria-label="Görünümü sıfırla">
             <Fragment set:html={icons.reset} />
+            {experiment && !fractal && "Sıfırla"}
           </button>
         </div>
       </section>
@@ -136,8 +158,33 @@ const explanation = [
             </div>
           </div>
         )}
-        {!cube && (
+        {experiment && (
           <Fragment>
+            <h2>{fractal ? "Merkez" : "Ayarlar"}</h2>
+            {experiment.ranges.map(([id, title, min, max, value, unit]) => (
+              <label>
+                {title}
+                <output id={id + "-value"} />
+                <input type="range" {id} {min} {max} {value} data-unit={unit} aria-label={title} />
+              </label>
+            ))}
+            {fractal && <output id="coordinates"></output>}
+            <p id="reading" aria-live="polite"></p>
+          </Fragment>
+        )}
+        {!experiment && !cube && (
+          <Fragment>
+            {(ribbon || klein) && (
+              <div id="folding">
+                <label>
+                  Katlama <output id="stage"></output>
+                  <input type="range" id="fold" value="100" aria-label="Katlama" />
+                </label>
+                <button id="assemble" class="outline-btn">
+                  Katlamayı izle
+                </button>
+              </div>
+            )}
             <h2>{ribbon ? "Sınır boyunca hareket" : klein ? "Yüzeyde hareket" : "Çizim"}</h2>
             {(ribbon || klein) && (
               <label id="travel">
@@ -156,16 +203,18 @@ const explanation = [
             </label>
           </Fragment>
         )}
-        <button id="motion">
-          <span id="play">
-            <Fragment set:html={play} />
-          </span>
-          <span id="pause" hidden>
-            <Fragment set:html={pause} />
-          </span>
-          <span id="action"></span>
-        </button>
-        <p class="hint">Modeli döndürmek için sürükle.</p>
+        {(!experiment || experiment.action) && (
+          <button id="motion" data-action={experiment?.action}>
+            <span id="play">
+              <Fragment set:html={play} />
+            </span>
+            <span id="pause" hidden>
+              <Fragment set:html={pause} />
+            </span>
+            <span id="action"></span>
+          </button>
+        )}
+        <p class="hint">{experiment?.hint ?? "Modeli döndürmek için sürükle."}</p>
       </section>
     </main>
     <footer>
@@ -187,26 +236,38 @@ const explanation = [
         </button>
       </form>
       <p>{explanation}</p>
-      <p>
-        Çizimi sürükleyerek veya yön tuşlarıyla döndür. Yakınlaştırmak için +, uzaklaştırmak için −,
-        başlangıca dönmek için 0 tuşuna bas.
-      </p>
-      <a href={"https://mathworld.wolfram.com/" + source + ".html"} target="_blank" rel="noopener">
-        Wolfram MathWorld · {name}
-      </a>
-      {klein && (
-        <p>
-          <a href="https://threejs.org/docs/#module:ParametricFunctions.klein" target="_blank" rel="noopener">
-            Yüzey denklemi · Three.js, ParametricFunctions
+      {experiment ? (
+        <p>{experiment.hint}</p>
+      ) : (
+        <Fragment>
+          <p>
+            Çizimi sürükleyerek veya yön tuşlarıyla döndür. Yakınlaştırmak için +, uzaklaştırmak için −,
+            başlangıca dönmek için 0 tuşuna bas.
+          </p>
+          <a href={"https://mathworld.wolfram.com/" + source + ".html"} target="_blank" rel="noopener">
+            Wolfram MathWorld · {name}
           </a>
-        </p>
+          {klein && (
+            <p>
+              <a
+                href="https://threejs.org/docs/#module:ParametricFunctions.klein"
+                target="_blank"
+                rel="noopener"
+              >
+                Yüzey denklemi · Three.js, ParametricFunctions
+              </a>
+            </p>
+          )}
+        </Fragment>
       )}
       <ModelLicense {slug} {name} url={new URL(href, Astro.site)} />
     </dialog>
   </div>
 </Layout>
 <script>
-  import "@/lib/math/main.js"
+  import "@/lib/math/toolbar.js"
+  if (document.querySelector("[data-experiment]")) import("@/lib/experiments/main.js")
+  else import("@/lib/math/main.js")
 </script>
 <style>
   @media (prefers-reduced-motion: reduce) {
@@ -218,6 +279,26 @@ const explanation = [
   }
   #math [hidden] {
     display: none !important;
+  }
+  #folding {
+    margin-bottom: 18px;
+    grid-column: 1/-1;
+  }
+  #assemble {
+    width: 100%;
+  }
+  @media (max-width: 820px) {
+    #folding {
+      display: grid;
+      align-items: center;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      margin: 0;
+    }
+    #assemble,
+    #folding label {
+      font-size: 12px;
+    }
   }
   #motion:disabled {
     opacity: 0.45;
@@ -713,7 +794,7 @@ const explanation = [
       grid-row: auto;
       grid-column: auto;
     }
-    .settings label:has(input[type="range"]):not(#higher label) {
+    .settings > label:has(input[type="range"]) {
       grid-column: 1/-1;
     }
     #stats {
@@ -744,6 +825,55 @@ const explanation = [
     }
     header :global(.tag) {
       display: none;
+    }
+  }
+  #math[data-experiment] #reading:empty {
+    display: none;
+  }
+  #math[data-experiment] #reset:only-child {
+    border: none;
+    padding: 0 14px;
+  }
+  #reading,
+  #coordinates {
+    display: block;
+    font-size: 14px;
+    margin-top: 14px;
+    line-height: 1.55;
+    color: var(--soft);
+    overflow-wrap: anywhere;
+  }
+  #reading:empty {
+    display: none;
+  }
+  #math[data-experiment] canvas {
+    height: clamp(290px, 46vw, 68dvh);
+    cursor: crosshair;
+  }
+  @media (max-width: 820px) {
+    #math[data-experiment] canvas {
+      height: clamp(220px, 68vw, 380px);
+    }
+    #math[data-experiment] .settings label,
+    #math[data-experiment] #motion,
+    #coordinates,
+    #reading,
+    #math[data-experiment] .hint {
+      display: flex;
+      justify-content: center;
+      grid-column: 1/-1;
+      text-align: center;
+      margin: 0;
+    }
+    #math[data-experiment] .settings label {
+      justify-content: start;
+    }
+    #math[data-model="mercek-ve-aynalar"] .choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    #math[data-experiment] .choices button {
+      padding-inline: 4px;
     }
   }
 </style>

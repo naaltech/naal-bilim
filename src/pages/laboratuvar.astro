@@ -24,14 +24,14 @@ const categories = disciplines.flatMap(({ slug }) => {
 const fold = (text: string) =>
   text.toLocaleLowerCase("tr-TR").replace(/ı/g, "i").normalize("NFD").replace(/[̀-ͯ]/g, "")
 ---
-<Layout title="Sanal Laboratuvar | NAAL Bilim" description="Biyoloji, kimya ve matematik konularını üç boyutlu modeller ve simülasyonlarla incele." path="/laboratuvar">
+<Layout title="Sanal Laboratuvar | NAAL Bilim" description="Biyoloji, kimya, fizik ve matematik konularını üç boyutlu modeller ve simülasyonlarla incele." path="/laboratuvar">
 <Header />
 <main id="modeller" class="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
   <div class="flex justify-center pt-7 sm:pt-8">
     <div class="inline-flex gap-1 rounded-lg border bg-card p-1 shadow-sm" role="group" aria-label="Alan seç">
       {disciplines.map(({ slug, name }) =>
         <button data-discipline={slug} aria-pressed={slug === first ? "true" : "false"}
-          class="rounded-md px-3 py-2 text-sm font-semibold hover:bg-muted aria-pressed:bg-primary sm:px-7 sm:text-base">
+          class="rounded-md px-2 py-2 text-xs font-semibold min-[370px]:text-sm hover:bg-muted aria-pressed:bg-primary sm:px-7 sm:text-base">
           {name}
         </button>
       )}
@@ -46,7 +46,7 @@ const fold = (text: string) =>
         class="w-full rounded-lg border bg-card py-3 pl-11 pr-4 text-base shadow-sm outline-none placeholder:text-muted-foreground focus:border-foreground/40 focus:ring-2 focus:ring-primary" />
     </div>
   </search>
-  <section aria-label="Üç boyutlu modeller">
+  <section aria-label="Modeller ve simülasyonlar">
     <div class="mb-6 flex flex-wrap justify-center gap-1.5" role="group" aria-label="Konu seç">
       <button data-category="" aria-pressed="true"
         class="rounded-md px-3 py-2 text-sm font-medium hover:bg-muted aria-pressed:bg-primary">Tümü</button>

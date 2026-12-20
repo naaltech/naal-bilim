@@ -346,6 +346,17 @@ export const mathematics = [
   ["mobius-seridi", "Möbius Şeridi", "Topoloji", "Yarım tur bükülmüş bir şeridin tek kenarını izle ve silindirle karşılaştır."],
   ["klein-sisesi", "Klein Şişesi", "Topoloji", "Klein şişesinin üç boyutlu modelindeki kesişimi ve iki Möbius şeridini incele."],
   ["tesseract", "Tesseract", "Geometri", "Noktadan dördüncü boyuta geç. Dört boyutlu hiperküpü döndür ve W kesitlerini incele."],
+  ["birim-cember", "Birim Çember", "Trigonometri", "Noktayı döndürerek sinüs ve kosinüs grafiklerini çiz."],
+  ["koni-kesitleri", "Koni Kesitleri", "Geometri", "Düzlemi eğerek çember, elips, parabol ve hiperbol elde et."],
+  ["mandelbrot", "Mandelbrot Kümesi", "Fraktallar", "Fraktalın kıyılarına yaklaş ve farklı ölçeklerde benzer desenler bul."],
+] as const
+
+export const physics = [
+  ["egik-atis", "Eğik Atış", "Mekanik", "İlk hızı ve açıyı değiştirerek yörüngeyi, menzili ve uçuş süresini karşılaştır."],
+  ["dalgalar", "Dalgalar ve Çift Yarık", "Dalgalar", "İki kaynağın girişimini ve çift yarık deneyinde oluşan saçakları incele."],
+  ["mercek-ve-aynalar", "Mercek ve Aynalar", "Optik", "Cismi sürükle, merceklerde ve aynalarda görüntünün nerede oluştuğunu gör."],
+  ["elektrik-devresi", "Elektrik Devresi", "Elektrik", "Pil, direnç ve ampulü kablolarla bağla. Akım ve parlaklığı karşılaştır."],
+  ["elektrik-alani", "Elektrik Alan Çizgileri", "Elektrik", "Yükleri sürükleyerek elektrik alan çizgilerinin yönünü incele."],
 ] as const
 
 export const topics = [...biology, ...chemistry]
@@ -353,6 +364,7 @@ export const topics = [...biology, ...chemistry]
 export const disciplines = [
   { slug: "biyoloji", name: "Biyoloji" },
   { slug: "kimya", name: "Kimya" },
+  { slug: "fizik", name: "Fizik" },
   { slug: "matematik", name: "Matematik" },
 ] as const
 export type Discipline = (typeof disciplines)[number]["slug"]
@@ -378,6 +390,7 @@ const tag = (discipline: Discipline, rows: readonly Row[]) =>
   }))
 const entries = [
   ...tag("kimya", chemistry),
+  ...tag("fizik", physics),
   ...tag("matematik", mathematics),
   ...tag("biyoloji", [...originals, ...biology]),
 ]

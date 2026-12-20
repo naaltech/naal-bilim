@@ -1,5 +1,16 @@
-import { Euler, Quaternion, Vector3 } from "three"
-import { bottle, bottlePath, hypercube, section, solids, strip, stripPosition, tau } from "./geometry.js"
+import { Box3, Euler, Quaternion, Vector3 } from "three"
+import {
+  foldedBottle,
+  foldedStrip,
+  bottle,
+  bottlePath,
+  hypercube,
+  section,
+  solids,
+  strip,
+  stripPosition,
+  tau,
+} from "./geometry.js"
 
 const ink = "#253948",
   copper = "#b44325",
@@ -177,10 +188,12 @@ export function draw(ctx, state) {
   }
 
   const ribbon = slug === "mobius-seridi"
-  const n = ribbon ? 108 : 120,
-    m = ribbon ? 18 : 32
   const tracing = ribbon || choice === 0
-  const key = [slug, width, height, choice, zoom, state.wire, ...rotation.toArray()].join("/")
+  const fold = state.fold / 100
+  const folding = tracing && fold < 1
+  const n = folding ? 72 : ribbon ? 108 : 120,
+    m = folding ? (ribbon ? 12 : 24) : ribbon ? 18 : 32
+  const key = [fold, slug, width, height, choice, zoom, state.wire, ...rotation.toArray()].join("/")
   if (tracing && surfaceLayer?.key === key) {
     ctx.save()
     ctx.resetTransform()
@@ -193,20 +206,40 @@ export function draw(ctx, state) {
     for (const half of halves) {
       const rows = []
       if (choice === 2 && !ribbon && half) continue
+      const points = []
       for (let i = 0; i <= n; i++) {
         const row = []
         for (let j = 0; j <= m / halves.length; j++) {
           const u = i / n,
             v = j / m + half / 2
-          const p = ribbon ? strip(u, v, 1 - choice) : bottle(u, v)
+          const p = ribbon
+            ? foldedStrip(u, v, !choice, fold)
+            : folding
+              ? foldedBottle(u, v - 0.25, fold)
+              : bottle(u, v)
           if (halves.length > 1) {
             p.z += ((half ? 1 : -1) * state.gap) / 170
             p.multiplyScalar(0.87)
           }
-          row.push(project(p))
+          row.push(p)
+          points.push(p)
         }
         rows.push(row)
-        if (!i) continue
+      }
+      if (folding && !ribbon && fold > 0.4) {
+        const box = new Box3().setFromPoints(points)
+        const center = box.getCenter(new Vector3())
+        const scale = Math.min(
+          1.02 + Math.min(1, (fold - 0.4) * 5),
+          1.9 / Math.max(...box.getSize(new Vector3()).toArray()),
+        )
+        const end = Math.min(1, (1 - fold) * 8)
+        center.multiplyScalar(end)
+        for (const p of points) p.sub(center).multiplyScalar(1 + (scale - 1) * end)
+      }
+      for (const p of points) p.copy(project(p))
+      for (let i = 1; i <= n; i++) {
+        const row = rows[i]
         const prev = rows[i - 1]
         for (let j = 1; j < row.length; j++) {
           const a = prev[j - 1],
@@ -229,12 +262,21 @@ export function draw(ctx, state) {
     for (const { a, b, c, d, i, j, fill } of patches) {
       if (!state.wire) path([a, b, c, d], fill, 1.25, fill, true)
       path([b, a, d, c, b], line, 0.4)
+      if (folding && i === 1) path([a, d], copper, 3)
+      if (folding && i === n) path([b, c], copper, 3)
       if (j % 4 === 1) path([a, b], line, 0.88)
       if (i % 4 === 1) path([a, d], line, 0.84)
       if ((ribbon || halves.length === 2) && j === 1) path([a, b], ink, 2)
       if ((ribbon || halves.length === 2) && j === m / halves.length) path([c, d], ink, 2)
     }
-    if (!ribbon && !choice && !state.wire) {
+    if (folding && !ribbon && fold > 0.84 && !state.wire) {
+      ctx.setLineDash([4, 4])
+      const last = patches.filter((p) => p.i === 1)
+      for (const { a, d } of last) path([a, d], copper, 1.6)
+      for (const { i, j, a, b } of patches) if (i <= n * 0.15 && j % 4 === 1) path([a, b], "#12385888", 1)
+      ctx.setLineDash([])
+    }
+    if (!folding && !ribbon && !choice && !state.wire) {
       // Gövdenin içinde kalan boynun kesikli izdüşümü.
       ctx.setLineDash([3, 4])
       for (let i = 0; i < 8; i++) {
@@ -244,7 +286,7 @@ export function draw(ctx, state) {
       ctx.setLineDash([])
     }
 
-    if (tracing && !state.spin) {
+    if (tracing && !folding && !state.spin) {
       const canvas = surfaceLayer?.canvas ?? document.createElement("canvas")
       if (canvas.width !== width) canvas.width = width
       if (canvas.height !== height) canvas.height = height
@@ -253,7 +295,7 @@ export function draw(ctx, state) {
       surfaceLayer = { key, canvas }
     }
   }
-  if (tracing) {
+  if (tracing && !folding) {
     const at = (turns) => project(ribbon ? strip(turns, 1, !choice) : bottlePath(turns))
     const { turns: t } = stripPosition(state.progress, !choice)
     const trace = []

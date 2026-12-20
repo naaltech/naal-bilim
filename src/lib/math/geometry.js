@@ -142,3 +142,56 @@ export function section({ vertices, squares }, w) {
   }
   return { vertices: points, edges }
 }
+
+// Yayın orta noktasını sabit tutarak şeridi kıvır. Son kare mevcut yüzeyle aynıdır.
+export function foldedStrip(u, v, twist, t) {
+  if (t === 1) return strip(u, v, twist)
+  const arc = Math.PI * t
+  const a = (2 * u - 1) * arc
+  const tilt = twist ? (Math.PI / 2) * (1 - t) + u * arc : Math.PI / 2
+  const w = (v - 0.5) * (0.38 + 0.3 * t)
+  const r = 0.69 / Math.max(0.00001, t)
+  const x = r * ((1 + Math.cos(arc)) / 2 - Math.cos(a)) - w * Math.cos(tilt) * Math.cos(a)
+  const z = t ? -(r + w * Math.cos(tilt)) * Math.sin(a) : 0.69 * Math.PI * (1 - 2 * u)
+  const angle = ((t - 1) * Math.PI) / 2
+  const scale = 1 / (1 + 1.22 * (1 - t) ** 1.5)
+  return new Vector3(
+    x * Math.cos(angle) + z * Math.sin(angle),
+    w * Math.sin(tilt),
+    z * Math.cos(angle) - x * Math.sin(angle),
+  ).multiplyScalar(scale)
+}
+
+// v = −1/4 ve 3/4 kenarlarını sar. Ardından u = 1 ucundan başlayarak
+// tüpü şişenin merkez eğrisine yatır. Kalan düz kısım eğriye teğettir.
+export function foldedBottle(u, v, t) {
+  if (t === 1) return u < 0.25 ? bottle(u + 0.75, 0.5 - v) : bottle(u - 0.25, v)
+  if (t <= 0.4) {
+    const f = t / 0.4,
+      a = (v - 0.25) * tau * f
+    const r = 0.66 / Math.PI / Math.max(f, 1e-6)
+    return new Vector3(
+      1.32 * (u - 0.5),
+      f ? -r * Math.sin(a) : 1.32 * (0.25 - v),
+      r * (Math.cos(a) - (1 + Math.cos(Math.PI * f)) / 2),
+    )
+  }
+  const k = (t - 0.4) / 0.6
+  const cut = 0.75 - k
+  u -= 0.25
+  const a = cut * tau
+  const dx = 3 * (Math.sin(a) - Math.cos(2 * a)),
+    dy = 8 * Math.cos(a)
+  const length = ((u - cut) * tau * 0.206) / Math.max(1e-8, Math.hypot(dx, dy))
+  const q = Math.max(cut, u)
+  const p = q < 0 ? bottle(q + 1, 0.5 - v) : bottle(q, v)
+  if (u < cut) {
+    p.x += dx * length
+    p.y += dy * length
+  }
+
+  const angle = (Math.PI / 2) * Math.max(0, 1 - k * 3)
+  const c = Math.cos(angle),
+    s = Math.sin(angle)
+  return new Vector3(p.x * c - p.y * s, p.x * s + p.y * c, p.z)
+}

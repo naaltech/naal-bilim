@@ -27,6 +27,8 @@ function reset() {
     angles: [0, 0, 0],
     dimension: 4,
     progress: 0,
+    fold: 100,
+    assembling: false,
     w: 0,
     wire: false,
     spin: false,
@@ -111,9 +113,21 @@ function update() {
       [["Üçgen", "Kare", "Üçgen", "Beşgen", "Üçgen"][i], "yüz tipi"],
     ])
   }
+  if (ribbon || klein) {
+    $("#folding").hidden = !tracing()
+    $("#assemble").textContent = state.assembling
+      ? "Duraklat"
+      : state.fold === 100
+        ? "Katlamayı izle"
+        : "Katla"
+    $("#progress").disabled = state.fold < 100
+    $("#marker").hidden = state.fold < 100
+    if (state.fold < 100)
+      stats([[klein ? "Kare → tüp → şişe" : i ? "Şerit → silindir" : "Şerit → yarım tur → Möbius", ""]])
+  }
   const label = ribbon ? "Sınırı izle" : tracing() ? "Yolu izle" : cube && i === 4 ? "4D döndür" : "Döndür"
   $("#action").textContent = playing ? "Duraklat" : label
-  $("#motion").disabled = cube && i === 0
+  $("#motion").disabled = (cube && i === 0) || state.fold < 100
   $("#play").hidden = playing
   $("#pause").hidden = !playing
   $("#scale").textContent = Math.round(state.zoom * 100) + "%"
@@ -138,6 +152,13 @@ function render(now) {
       transition = null
     } else request()
   }
+  if (state.assembling) {
+    state.fold = Math.min(100, state.fold + dt * (ribbon ? 18 : 12))
+    if (state.fold === 100) {
+      state.assembling = false
+      update()
+    } else request()
+  }
   if (state.spin) rotate(0, dt * 0.4)
   if (playing) {
     if (tracing()) {
@@ -156,6 +177,19 @@ function render(now) {
     $("#degrees").textContent = $("#angle").value + "°"
   }
   if (tracing()) {
+    $("#fold").value = state.fold
+    $("#stage").textContent =
+      state.fold === 100
+        ? "Birleşti"
+        : state.fold === 0
+          ? "Düz"
+          : klein
+            ? state.fold <= 40
+              ? "Tüp"
+              : "Boyun"
+            : state.choice
+              ? "Kıvrılma"
+              : "Bükülme"
     $("#progress").value = state.progress
     const { turns, u, v } = stripPosition(state.progress, !state.choice)
     $("#turns").textContent = turns.toFixed(2).replace(".", ",") + " tur"
@@ -175,6 +209,8 @@ choices.forEach(
   (button, i) =>
     (button.onclick = () => {
       playing = false
+      state.assembling = false
+      state.fold = 100
       state.spin = false
       state.progress = 0
       if (cube) {
@@ -199,9 +235,23 @@ planes.forEach(
 for (const input of document.querySelectorAll(".settings input")) {
   input.oninput = () => {
     const key = input.id
+    if (key === "fold") {
+      playing = state.assembling = state.spin = false
+      state.progress = 0
+    }
     if (key === "angle" || key === "progress") playing = false
     if (key === "angle") state.angles[plane] = +input.value
     else state[key] = input.type === "checkbox" ? input.checked : +input.value
+    update()
+  }
+}
+if (ribbon || klein) {
+  $("#assemble").onclick = () => {
+    playing = state.spin = false
+    state.progress = 0
+    if (state.fold === 100) state.fold = 0
+    state.assembling = !state.assembling
+    last = performance.now()
     update()
   }
 }
@@ -262,24 +312,4 @@ new ResizeObserver(() => {
   canvas.height = Math.round(canvas.clientHeight * ratio)
   request()
 }).observe(canvas)
-const full = $("#full")
-full.hidden = !document.fullscreenEnabled
-full.onclick = () =>
-  document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()
-document.onfullscreenchange = () => {
-  full.setAttribute("aria-label", document.fullscreenElement ? "Tam ekrandan çık" : "Tam ekran")
-  full.querySelector("span").textContent = full.getAttribute("aria-label")
-}
-const dialog = $("dialog")
-dialog.append($("#model-license").content)
-$("#info").onclick = () => dialog.showModal()
-$("#copy-citation").onclick = async () => {
-  try {
-    await navigator.clipboard.writeText($("#citation").textContent)
-    $("#copy-status").textContent = "Atıf kopyalandı."
-  } catch {
-    window.getSelection().selectAllChildren($("#citation"))
-    $("#copy-status").textContent = "Seçili metni kopyalayabilirsin."
-  }
-}
 reset()
