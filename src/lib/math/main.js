@@ -1,6 +1,6 @@
 import { Euler, Quaternion } from "three"
 import { draw, view } from "./draw.js"
-import { solids } from "./geometry.js"
+import { solids, stripPosition } from "./geometry.js"
 
 const $ = (selector) => document.querySelector(selector)
 const canvas = $("canvas")
@@ -9,6 +9,8 @@ const slug = $("#math").dataset.model
 const cube = slug === "tesseract",
   ribbon = slug === "mobius-seridi",
   klein = slug === "klein-sisesi"
+const [upper, lower] = document.querySelectorAll("#flat-strip .edge")
+const marker = $("#marker")
 const choices = [...document.querySelectorAll("[data-choice]")]
 const planes = [...document.querySelectorAll("[data-plane]")]
 const reduced = matchMedia("(prefers-reduced-motion: reduce)")
@@ -71,8 +73,11 @@ function update() {
     stats(counts.map((v, j) => [v, ["köşe", "ayrıt", "kare yüz", "kübik hücre"][j]]))
   } else if (ribbon) {
     $("#note").textContent = i
-      ? "Silindirin yan yüzünde iki ayrı sınır eğrisi vardır. Nokta bir turda ilk konumuna döner."
-      : "Kırmızı noktayı izle. Bir tur sonunda şeridin karşı kenarına, ikinci turda başladığın noktaya gelirsin."
+      ? "Şeridi bükmeden birleştirince iki ayrı sınır oluşur. Kırmızı nokta bir turda A’ya döner."
+      : "Yarım tur bükülen şeritte aynı harfler birleşir. Kırmızı nokta ilk turda A’dan B’ye, ikinci turda B’den A’ya gider."
+    upper.dataset.end = i ? "A" : "B"
+    lower.dataset.end = i ? "B" : "A"
+    lower.querySelector("span").hidden = Boolean(i)
     stats([
       [i ? 0 : 180, "derece büküm"],
       [i ? 2 : 1, "sınır eğrisi"],
@@ -145,8 +150,12 @@ function render(now) {
   }
   if (ribbon) {
     $("#progress").value = state.progress
-    $("#turns").textContent =
-      (state.progress / (state.choice ? 100 : 50)).toFixed(2).replace(".", ",") + " tur"
+    const { turns, u, v } = stripPosition(state.progress, !state.choice)
+    $("#turns").textContent = turns.toFixed(2).replace(".", ",") + " tur"
+    upper.style.setProperty("--length", Math.min(1, turns) * 100 + "%")
+    lower.style.setProperty("--length", Math.max(0, turns - 1) * 100 + "%")
+    marker.style.left = u * 100 + "%"
+    marker.style.top = v ? "0%" : "100%"
   }
   if (klein) $("#distance").textContent = "%" + state.gap
   const hits = draw(ctx, state)

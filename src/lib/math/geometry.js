@@ -52,6 +52,12 @@ export const solids = [
   IcosahedronGeometry,
 ].map(polyhedron)
 
+// Birleşim çizgisinde noktayı yeni turun başında göster.
+export function stripPosition(progress, twist) {
+  const turns = (progress / 100) * (twist ? 2 : 1)
+  return { turns, u: turns % 1, v: twist && Math.floor(turns) === 1 ? 0 : 1 }
+}
+
 export function strip(u, v, twist) {
   const t = u * tau,
     a = twist ? t / 2 : Math.PI / 2,

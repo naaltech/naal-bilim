@@ -1,5 +1,5 @@
 import { Euler, Quaternion, Vector3 } from "three"
-import { bottle, hypercube, section, solids, strip, tau } from "./geometry.js"
+import { bottle, hypercube, section, solids, strip, stripPosition, tau } from "./geometry.js"
 
 const ink = "#253948",
   copper = "#b44325",
@@ -253,7 +253,7 @@ export function draw(ctx, state) {
     }
   }
   if (ribbon) {
-    const t = (state.progress / 100) * (choice ? 1 : 2)
+    const { turns: t } = stripPosition(state.progress, !choice)
     const trace = []
     for (let i = 0; i < t * n; i++) trace.push(project(strip(i / n, 1, 1 - choice)))
     const p = project(strip(t, 1, 1 - choice))

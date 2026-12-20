@@ -64,6 +64,20 @@ const explanation = [
           ))}
         </div>
         <p id="note"></p>
+        {ribbon && (
+          <figure id="flat-strip" aria-describedby="note">
+            <figcaption>Şeridin açık hâli</figcaption>
+            <div class="paper" aria-hidden="true">
+              <div class="edge" data-start="A" data-end="B">
+                <span>1. tur →</span>
+              </div>
+              <div class="edge" data-start="B" data-end="A">
+                <span>2. tur →</span>
+              </div>
+              <i id="marker"></i>
+            </div>
+          </figure>
+        )}
       </section>
       <section class="drawing" aria-label="Etkileşimli çizim">
         <canvas
@@ -325,6 +339,63 @@ const explanation = [
     padding-top: 15px;
     border-top: 1px solid var(--line);
   }
+  #flat-strip {
+    --teal: #096f70;
+    --trace: #b44325;
+    max-width: 300px;
+    margin: 18px auto 0;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 550;
+  }
+  .paper {
+    position: relative;
+    margin: 12px 22px 8px;
+    background: #e6f6f4;
+    color: var(--teal);
+    border-inline: 1px dashed;
+  }
+  .edge {
+    position: relative;
+    height: 28px;
+    line-height: 28px;
+    background: linear-gradient(var(--trace) 0 0) left top / var(--length, 0%) 3px no-repeat;
+    box-shadow: inset 0 1.5px;
+  }
+  .edge + .edge {
+    background-position: left bottom;
+    box-shadow: inset 0 -1.5px;
+  }
+  .edge::before,
+  .edge::after {
+    position: absolute;
+    top: 0;
+    transform: translateY(-50%);
+    font-weight: 650;
+  }
+  .edge + .edge::before,
+  .edge + .edge::after {
+    top: 100%;
+  }
+  .edge::before {
+    content: attr(data-start);
+    right: calc(100% + 10px);
+  }
+  .edge::after {
+    content: attr(data-end);
+    left: calc(100% + 10px);
+  }
+  #marker {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 1.5px solid white;
+    background: var(--trace);
+    transform: translate(-50%, -50%);
+  }
   .drawing {
     display: flex;
     flex-direction: column;
@@ -526,6 +597,12 @@ const explanation = [
       margin: 8px 0 0;
       text-align: center;
       font-size: 13px;
+    }
+    #flat-strip {
+      margin-top: 8px;
+    }
+    #math[data-model="mobius-seridi"] canvas {
+      height: clamp(214px, 33dvh, 430px);
     }
     canvas {
       height: clamp(245px, 39dvh, 510px);

@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { bottle, hypercube, section, solids, strip } from "../src/lib/math/geometry.js"
+import { bottle, hypercube, section, solids, strip, stripPosition } from "../src/lib/math/geometry.js"
 
 test("Beş düzgün çokyüzlünün yüzleri ve ayrıtları", () => {
   const counts = [
@@ -24,6 +24,17 @@ test("Möbius şeridinin sınırı iki turda, silindirinki bir turda kapanır", 
   assert.ok(strip(2, 1, true).distanceTo(strip(0, 1, true)) < 1e-9)
   assert.ok(strip(1, 1, false).distanceTo(strip(0, 1, false)) < 1e-9)
   assert.ok(strip(0, 1, false).distanceTo(strip(0, 0, false)) > 0.5)
+})
+
+test("Düz şeritteki nokta birleşimlerde de üç boyutlu sınırı izler", () => {
+  for (const twist of [true, false]) {
+    for (const progress of [0, 25, 49.9, 50, 50.1, 75, 100]) {
+      const { turns, u, v } = stripPosition(progress, twist)
+      assert.equal(turns, progress / (twist ? 50 : 100))
+      assert.ok(u >= 0 && u < 1)
+      assert.ok(strip(u, v, twist).distanceTo(strip(turns, 1, twist)) < 1e-9)
+    }
+  }
 })
 
 test("Klein şişesinin iki yarısında da birleşme yönü tersine döner", () => {
