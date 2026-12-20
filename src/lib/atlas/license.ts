@@ -10,7 +10,7 @@ export const lung = [
 ] as const
 
 const bodyPartsModels = new Set([
-  "bobrek", "burun", "cevresel", "eklem", "endokrin", "iskelet", "kalp", "kemik", "kol", "otonom", "sindirim",
+  "bobrek", "burun", "cevresel", "eklem", "endokrin", "iskelet", "kalp", "kan", "kemik", "kol", "lenf", "otonom", "sindirim",
 ])
 const structures = new Map([["enzim", "1LYZ"], ["protein", "4HHB"], ["ribozom", "4V9D"]])
 

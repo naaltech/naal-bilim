@@ -92,6 +92,18 @@ const biology = [
     "Kalbin boşlukları, kapakçıkları ve damarlar boyunca kanın yolunu izle.",
   ],
   [
+    "kan",
+    "Kan ve damarlar",
+    "İç organlar",
+    "Kalpten çıkan damarları dokuya kadar izle. Damar duvarını, kılcal alışverişi, kanın bileşenlerini ve pıhtılaşmayı incele.",
+  ],
+  [
+    "lenf",
+    "Lenf sistemi",
+    "İç organlar",
+    "Doku sıvısının lenf kılcallarından toplardamarlara dönüşünü, lenf düğümünü ve yağların taşınmasını izle.",
+  ],
+  [
     "akciger",
     "Akciğer ve alveoller",
     "İç organlar",
