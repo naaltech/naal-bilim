@@ -1,6 +1,7 @@
-import { s, layout } from "./display"
+import { s, layout, spiralTargets } from "./display"
 import { canal } from "./outer"
-import { hearing, spiral } from "./inner"
+import { hearing } from "./inner"
+import { spiral } from "./channels"
 import { curve } from "./geometry"
 
 const $ = (id) => document.getElementById(id)
@@ -74,11 +75,14 @@ function controls(mode) {
     "",
     play,
     play + range("İletim", "route", 0, 100, progress),
-    range("Frekans", "pitch", 0, 100, Math.round(Math.log2(frequency / 62.5) * 12.5)) +
+    button("shell", "Dış yüzey", s.shell) +
+      button("ducts", "Üç kanal", !s.shell) +
+      '<button data-ear="section">Enine kesit →</button>' +
+      range("Frekans", "pitch", 0, 100, Math.round(Math.log2(frequency / 62.5) * 12.5)) +
       button("low", "Kalın ses") +
-      button("high", "İnce ses") +
-      '<button data-mode="4">Korti organına geç →</button>',
-    button("channels", "Üç kanal", s.section) +
+      button("high", "İnce ses"),
+    (s.section ? '<button data-ear="ducts">← Sarmal</button>' : "") +
+      button("channels", "Üç kanal", s.section) +
       button("cells", "Tüylü hücreler", !s.section) +
       (s.section ? "" : play),
     button("canals", "Kanallar", !s.balance) +
@@ -107,16 +111,22 @@ function controls(mode) {
       api.invalidate(true)
     }
   if (mode === 3) {
+    for (const id of ["shell", "ducts"])
+      bind(id, () => {
+        s.shell = id === "shell"
+        api.view(3)
+      })
     const tune = (n) => {
       $("pitch").value = n
       frequency = Math.round(62.5 * 2 ** (n / 12.5))
       $("reading").textContent = frequency.toLocaleString("tr-TR") + " Hz"
       $("pitch").setAttribute("aria-valuetext", $("reading").textContent)
-      const area = n > 65 ? "tabana yakın" : n < 35 ? "tepeye yakın" : "orta"
+      const area = n > 65 ? "tabana yakın" : n < 35 ? "tepeye yakın" : "sarmalın ortasında"
       info(
-        "Kırmızı bant, baziler zarın en güçlü titreştiği bölgeyi gösteriyor. Bu seste en büyük titreşim sarmalın " +
+        (s.shell ? "" : "Kohlear kanal, vestibüler ve timpanik kanalların arasında uzanır. ") +
+          "Baziler zarın en çok titreştiği yer " +
           area +
-          " bölümünde.",
+          ". Kırmızı bant bu bölgeyi gösterir.",
       )
       api.invalidate(true)
     }
@@ -170,6 +180,16 @@ export function setup(ctx) {
   api = ctx
   uniforms = ctx.meshes[0].material.uniforms
   document.body.classList.add("ear-atlas")
+  document.addEventListener("click", (event) => {
+    const target = event.target.closest("[data-ear]")?.dataset.ear
+    if (target === "ducts") {
+      s.shell = false
+      api.view(3)
+    } else if (target === "section") {
+      s.section = true
+      api.view(4)
+    }
+  })
   panel = document.createElement("section")
   panel.id = "ear-controls"
   panel.setAttribute("aria-label", "Model ayarları")
@@ -182,6 +202,9 @@ export function setup(ctx) {
 export function changed(mode, focus) {
   playing = false
   last = phase = force = angle = drift = 0
+  s.mode = mode
+  if (mode !== 3 || spiralTargets[focus]) s.shell = false
+  if (focus === 9) s.shell = true
   if (mode === 4 && focus)
     s.section = [21, 22, 23, 31].includes(focus) || ([24, 25, 28, 30].includes(focus) && s.section)
   if (mode === 5 && focus) s.balance = focus === 33 ? 2 : focus === 32 ? 1 : focus >= 34 ? s.balance || 1 : 0
@@ -197,6 +220,7 @@ export function changed(mode, focus) {
 export function reset(mode) {
   frequency = 1000
   progress = 14
+  s.shell = false
   s.section = false
   s.balance = 0
   changed(mode, 0)

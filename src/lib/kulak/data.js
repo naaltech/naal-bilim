@@ -220,9 +220,9 @@ part(
   "Scala vestibuli",
   [-24, 26, 1],
   "Salyangoz kesitinde üstte kalan, perilenf dolu kanaldır. Oval pencereden iç kulağa aktarılan basınç değişimleri bu kanala ulaşır.",
-  "Salyangozun tepesinde timpanik kanalla birleşir.",
-  [7, 31, 23],
-  "perilenf",
+  "Salyangozun tepesinde helikotrema adı verilen açıklıkla timpanik kanala bağlanır.",
+  [7, 31, 22, 23],
+  "perilenf helikotrema",
 )
 part(
   22,
@@ -231,7 +231,7 @@ part(
   [35, 12, 0],
   "İki perilenf kanalı arasında bulunur. İçinde potasyum iyonları bakımından zengin endolenf sıvısı vardır.",
   "Korti organı bu kanalın tabanında yer alır.",
-  [31, 30, 24],
+  [31, 30, 24, 21, 23],
   "skala media scala media endolenf koklear kanal",
 )
 part(
@@ -241,7 +241,7 @@ part(
   [-13, -28, 1],
   "Salyangozun alt kanalını perilenf doldurur. Baziler zar bu kanalı kohlear kanaldan ayırır.",
   "Tabana doğru izlediğinde yuvarlak pencereye ulaşırsın.",
-  [8, 24, 21],
+  [8, 24, 22, 21],
   "perilenf",
 )
 part(

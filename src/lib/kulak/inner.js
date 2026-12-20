@@ -1,4 +1,6 @@
-import { list, path, tau, grid, ball, sweep, taper, tube, curve } from "./geometry"
+import { list, path, tau, grid, ball, sweep, taper, tube, curve } from "./geometry.js"
+import { channels, spiral } from "./channels.js"
+
 const { cos, sin, PI } = Math
 
 export function ossicles(add) {
@@ -167,12 +169,6 @@ export function ossicles(add) {
   }
 }
 
-export const turns = 2.55
-export function spiral(t) {
-  const r = 28 - 27.9 * t,
-    a = PI - 0.12 + turns * t * tau
-  return [61 + r * cos(a), -10 + r * sin(a), -2 + 26 * t]
-}
 export const hearing = [
   [61, -11, -8],
   [74, 0, -14],
@@ -204,6 +200,7 @@ function bundle(add, id, knots, w) {
   add(id, 0xf3bc50, cords)
 }
 function cochlea(add) {
+  channels(add)
   const shell = sweep(
     path(224, spiral),
     (t) => (9.2 - 3.8 * t) * Math.min(1, Math.sqrt((1 - t) * 65)),

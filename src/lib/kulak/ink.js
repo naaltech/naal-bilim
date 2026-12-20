@@ -41,8 +41,9 @@ void main(){
  if(id==3.)c-=.058*hatch(atan(p.z,p.y+5.)*23.);
  if(id==9.||id==11.)c-=.048*hatch(coord.y*41.+.12*sin(p.x*.45));
  c*=1.-vec3(.37,.59,.64)*(1.-smoothstep(.015,.24,N.z));
- if(id==9. && place>=0.){
+ if((id==9. || id==24. || id==22.) && place>=0.){
    float area=1.-smoothstep(.012,.053,abs(coord.x-place));
+   if(id==22.)area*=smoothstep(.64,.94,coord.y);
    c=mix(c,vec3(.99,.22,.06),area*.87);
    c+=area*.22*hatch(coord.x*80.-time);
  }

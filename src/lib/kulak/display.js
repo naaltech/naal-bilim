@@ -1,5 +1,5 @@
 import * as T from "three"
-import { parts } from "./data"
+import { parts } from "./data.js"
 
 const view = (name, center, eye, width, height, left, right) => {
   const rows = (arr) => arr.map((_, i) => (arr.length === 1 ? 0.5 : 0.14 + (0.72 * i) / (arr.length - 1)))
@@ -24,11 +24,13 @@ const section = view("Korti organı", [-4, 0, -13], [0.21, 0.17, 1], 175, 131, [
 const inner = view("Denge", [59, 24, 1], [-0.19, 0.76, 1], 128, 87, [11, 12, 13], [16, 14])
 const cup = view("Denge", [0, 1, -8], [0.14, 0.13, 1], 103, 105, [32, 34], [35])
 const stones = view("Denge", [0, -6, -8], [0.14, 0.13, 1], 110, 94, [33, 34], [35])
+const shell = view("Salyangoz", [67, -8, 4], [-0.28, 0.34, 1], 115, 84, [7, 8, 9], [10])
+const ducts = view("Salyangoz", [67, -9, 6], [-0.18, -0.14, 1], 108, 78, [7, 8, 23], [10, 21, 22])
 export const modes = [
   overview,
   view("Kemikçikler", [10, 3, 2], [-0.72, 0.12, 1], 61, 51, [4, 3], [5, 6, 7, 8]),
   view("Sesin yolu", [-8, 0, 0], [-0.09, 0.09, 1], 274, 156, [1, 2, 3], [6, 10, 9]),
-  view("Salyangoz", [67, -8, 4], [-0.28, 0.34, 1], 115, 84, [7, 8, 9], [10]),
+  ducts,
   cells,
   inner,
 ]
@@ -46,8 +48,8 @@ export const mobile = [
     [2, 3, 9],
   ],
   [
-    [7, 10],
-    [8, 9],
+    [7, 21, 10],
+    [8, 23, 22],
   ],
   [
     [25, 29],
@@ -58,8 +60,25 @@ export const mobile = [
     [12, 13, 14],
   ],
 ]
-export const s = { section: false, balance: 0 }
+export const spiralTargets = {
+  21: [76, 1, 8],
+  22: [80, -23, 6],
+  23: [46, -32, -2],
+  24: [60, -36, 3],
+  31: [81, -12, 9],
+}
+export const s = { mode: 0, shell: false, section: false, balance: 0 }
 export function layout() {
+  modes[3] = s.shell ? shell : ducts
+  mobile[3] = s.shell
+    ? [
+        [7, 10],
+        [8, 9],
+      ]
+    : [
+        [7, 21, 10],
+        [8, 23, 22],
+      ]
   modes[4] = s.section ? section : cells
   mobile[4] = s.section
     ? [
@@ -78,7 +97,9 @@ export function layout() {
         [12, 13, 14],
       ]
 }
-export function destination(id) {
+export function destination(id, mode) {
+  if (mode !== 4 && [21, 22, 23].includes(id)) return 3
+  if (mode === 3 && !s.shell && spiralTargets[id]) return 3
   if (id === 36) return 0
   if (id === 37) return 3
   if (id >= 32) return 5
@@ -91,6 +112,8 @@ export function destination(id) {
 export function visible(mesh, mode, focus, solo, split) {
   const d = mesh.userData,
     id = d.id
+  if (d.spiral) return mode === 3 && !s.shell && (!solo || focus === id)
+  if (mode === 3 && id === 9 && !s.shell) return false
   if (mode === 4) {
     if (solo && focus === 30) return !!d.corti
     return !!(s.section ? d.section : d.corti) && (!solo || focus === id)
@@ -140,6 +163,10 @@ export function frame({
         ),
         y,
       }
+    }
+    if (mode === 3 && spiralTargets[focus]) {
+      center.set(59, -10, 7)
+      return { size: Math.min(width / 81, height / 76), y }
     }
     const point = new T.Vector3(...parts[focus].xyz)
     if (mode === 4 && s.section && [24, 25, 28].includes(focus))

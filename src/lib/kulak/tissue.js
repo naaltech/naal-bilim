@@ -1,5 +1,7 @@
 import * as T from "three"
 import { list, path, ball, sweep, taper, tube, slab, curve, tau } from "./geometry"
+import { fluids } from "./channels"
+
 const { sin, cos, PI } = Math
 function smooth(points) {
   return curve(
@@ -17,11 +19,11 @@ export function section(make) {
   const add = (id, c, g) => make(id, c, g, { section: true })
   const upper = path(70, (t) => [-65 * cos(PI * t), 8 + 44 * sin(t * PI)])
   const lower = path(70, (t) => [-65 * cos(PI * t), -9 - 42 * sin(t * PI)])
-  add(21, 0x9dd7e6, slab([...upper, [64, 12], [55, 31], [42, 37], [-27, -5], [-62, -5]], 32, 0, 0.6))
-  add(23, 0x90c6de, slab([...lower, [64, -7], [-65, -7]], 32, 0, 0.6))
+  add(21, fluids[21], slab([...upper, [64, 12], [55, 31], [42, 37], [-27, -5], [-62, -5]], 32, 0, 0.6))
+  add(23, fluids[23], slab([...lower, [64, -7], [-65, -7]], 32, 0, 0.6))
   add(
     22,
-    0x74c5bd,
+    fluids[22],
     slab(
       [
         [-25, -5],
