@@ -223,7 +223,7 @@ export function atlas(config) {
     settle()
     const motion = animate && !reduce.matches
     const passage = motion ? transition?.(previous, mode, meshes, scene.scale, from, dir) : null
-    flight = {
+    const next = {
       passage,
       time: performance.now(),
       duration: motion ? (passage?.duration ?? 470) : 0,
@@ -249,6 +249,10 @@ export function atlas(config) {
         if (focus) u.strength.value = t
       },
     }
+    // İlk dokunuş veya yeniden boyutlandırma ile çizim arasına giren bir sürükleme
+    // kamerayı eski en-boy oranında bırakmasın.
+    flight = motion ? next : null
+    if (!motion) next.step(1)
     invalidate(true)
   }
   function invalidate(update = false) {

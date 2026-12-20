@@ -143,6 +143,9 @@ body.specimen {
     padding: 4px 9px 8px;
     font-size: 12px;
   }
+  #sequence[data-slug="virus-dongusu"] p {
+    min-height: 2lh;
+  }
   #sequence div {
     gap: 6px;
     margin-bottom: 5px;

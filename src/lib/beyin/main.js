@@ -154,6 +154,7 @@ atlas({
   destination,
   describe,
   scaleX: 1.078,
+  spacePins: true,
   bentPin: 13,
   hashes: ["dis", "kesit", "derin"],
   pictures: [view0, view1, view2],

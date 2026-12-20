@@ -228,3 +228,38 @@ test("Titrasyonda ilk damladan itibaren pH artar ve eşdeğerlik 25 mL’de ger�
     }
   }
 })
+
+test("Faj DNA’sı baştan hücreye geçer ve geri sarınca ilk konumuna döner", () => {
+  const slug = "virus-dongusu"
+  const [entry, lytic, latent] = files.get(slug).views
+  const build = (view) => {
+    const scene = new Scene()
+    const { advance, objects } = buildView(view, 0, scene, new MeshBasicMaterial(), slug)
+    return (t, id) => {
+      advance(t)
+      scene.updateMatrixWorld(true)
+      return objects.filter((m) => m.userData.id === id && m.visible)
+    }
+  }
+  const at = build(entry)
+  const height = (t) => {
+    const dna = at(t, 4)
+    assert.equal(dna.length, 1)
+    return dna[0].geometry.boundingBox.clone().applyMatrix4(dna[0].matrixWorld)
+  }
+  const initial = height(0)
+  assert.ok(initial.min.y > 15)
+  assert.ok(height(1).max.y < 15)
+  assert.ok(height(0).equals(initial))
+  const burst = build(lytic)
+  assert.equal(burst(0, 5).length, 0)
+  assert.ok(burst(1, 5).length > 0)
+  assert.equal(burst(1, 2).length, 0)
+  assert.ok(burst(0, 2).length > 0)
+  const division = build(latent)
+  assert.equal(division(0, 6).length, 1)
+  const copies = division(1, 6)
+  assert.equal(copies.length, 2)
+  assert.ok(copies[0].matrixWorld.elements[12] < copies[1].matrixWorld.elements[12])
+  assert.equal(division(0, 7).length, 0)
+})

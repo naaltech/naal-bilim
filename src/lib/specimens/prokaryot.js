@@ -1,62 +1,7 @@
-import { line, loop, beads, tau, sin, cos, PI, sqrt } from "./biyoloji/forms.js"
-import {
-  jade,
-  lime,
-  gold,
-  rust,
-  blue,
-  aqua,
-  plum,
-  iris,
-  place,
-  oval,
-  cup,
-  coil,
-  frill,
-} from "./biyoloji/atlas.js"
+import { line, loop, sin, cos, PI } from "./biyoloji/forms.js"
+import { jade, lime, gold, blue, plum, iris } from "./biyoloji/atlas.js"
+import { bacterium } from "./biyoloji/bakteri.js"
 
-function bacterium(c) {
-  for (const [id, w, h, d, col, z] of [
-    [1, 45, 25, 23, aqua, -3],
-    [2, 43, 22, 21, gold, -1],
-    [3, 40, 19, 19, jade, 1],
-  ]) {
-    const g = place(c, [-10, 0, z])
-    cup(c, id, w, h, d, 1.6, col, g, 0.76)
-  }
-  c.ball(3, [-10, 0, -4], [40, 19, 5], 0xc1e3d6)
-  coil(c, 4, [-11, 0, 4], 20, 7, 15, 1.1, plum)
-  coil(c, 4, [-11, 0, 5], 12, 4, 8, 0.7, iris)
-  for (const x of [-40, 18]) oval(c, 5, [x, 0, 4], 4, 5, 0.85, rust)
-  beads(
-    c,
-    6,
-    blue,
-    loop(78, (t, i) => [
-      -10 + 34 * cos(t * tau) * sqrt(((i * 19) % 79) / 79),
-      16 * sin(t * tau) * sqrt(((i * 19) % 79) / 79),
-      3 + sin(i),
-      0.92,
-    ]),
-  )
-  loop(52, (t) => {
-    const a = t * tau
-    c.tube(
-      8,
-      [
-        [-10 + 43 * cos(a), 23 * sin(a), -5],
-        [-10 + 49 * cos(a), 28 * sin(a), -4],
-        [-10 + 52 * cos(a + 0.03), 32 * sin(a), -6 + 4 * sin(19 * a)],
-      ],
-      [0.6, 0.45, 0.14],
-      jade,
-    )
-  })
-  const g = place(c, [31, 0, -4])
-  for (let i = -1; i <= 1; i++)
-    frill(c, 7, [0, i * 3, 0], 38 - i * 4, blue, place(c, [0, 0, 0], 1, 0.31 * i, g))
-  c.animate((t) => (g.rotation.x = t * tau))
-}
 function domains(c) {
   for (const s of [-1, 1]) {
     for (let i = -4; i <= 4; i++)
@@ -222,7 +167,7 @@ export default {
       labels: [4, 1, 7, 5, 6, 8, 2, 3],
       hint: "Zarla çevrili çekirdeği olmayan bir hücreyi döndür. Kamçının kendi ekseni çevresindeki hareketini izle.",
       motion: "Kamçı dönüşü",
-      eye: [0.1, 0.32, 1],
+      eye: [-0.45, 0.4, 1],
       samples: [0.5, 1],
       draw: bacterium,
     },

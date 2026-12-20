@@ -79,6 +79,11 @@ export function pointers(meshes, camera, select, hover, config) {
   }
   const projected = new T.Vector3()
   const reduced = matchMedia("(prefers-reduced-motion: reduce)")
+  // Özellikle önden bakışta komşu iki işaret aynı kıvrımın üzerine düşebilir.
+  const occupied = []
+  function crowded(x, y, w, h) {
+    return occupied.some((p) => ((p.x - x) * w) ** 2 + ((p.y - y) * h) ** 2 < 24 ** 2)
+  }
   function anchor(id, previous, w, h) {
     let x = 0,
       y = 0
@@ -89,14 +94,14 @@ export function pointers(meshes, camera, select, hover, config) {
       y = projected.y
       if (Math.abs(x) < 1 && Math.abs(y) < 1) {
         const best = hit(x, y, id)
-        if (best && matches(best.id, id)) return previous
+        if (best && matches(best.id, id) && !crowded(x, y, w, h)) return previous
         // Uzak noktalara geçmeden önce kıvrımın çevresini tara.
         for (const radius of [4, 12]) {
           for (let i = 0; i < 8; i++) {
             const a = (i * Math.PI) / 4
             const u = x + (2 * radius * Math.cos(a)) / w
             const v = y + (2 * radius * Math.sin(a)) / h
-            if (Math.abs(u) >= 1 || Math.abs(v) >= 1) continue
+            if (Math.abs(u) >= 1 || Math.abs(v) >= 1 || crowded(u, v, w, h)) continue
             const nearby = hit(u, v, id)
             if (nearby && matches(nearby.id, id)) return nearby.point
           }
@@ -113,7 +118,8 @@ export function pointers(meshes, camera, select, hover, config) {
         if (Math.abs(projected.x) > 0.973 || Math.abs(projected.y) > 0.97) continue
         const dx = projected.x - x
         const dy = projected.y - y
-        const distance = previous ? (dx * w) ** 2 + (dy * h) ** 2 : 0
+        const distance =
+          (previous ? (dx * w) ** 2 + (dy * h) ** 2 : 0) + (crowded(projected.x, projected.y, w, h) ? 1e9 : 0)
         if (distance >= nearest) continue
         const best = hit(projected.x, projected.y, id)
         if (!best || !matches(best.id, id)) continue
@@ -322,6 +328,7 @@ export function pointers(meshes, camera, select, hover, config) {
         }
       }
     }
+    occupied.length = 0
     for (const [side, list] of [
       [-1, left],
       [1, right],
@@ -341,7 +348,8 @@ export function pointers(meshes, camera, select, hover, config) {
         const recenter = state.edgeOn && Math.abs(facing) > 0.84
         if (recenter) state.edgeOn = false
         const home = front ? state.home : null
-        const next = anchor(id, recenter ? home : state.point, w, h)
+        const next = anchor(id, view.trackMotion ? null : recenter ? home : state.point, w, h)
+        if (next && (view.trackMotion || config.spacePins)) occupied.push(next.clone().project(camera))
         if (reveal && front) state.home = next
         const smooth = !reveal && !rebuild && state.shown && !reduced.matches
         const swap = smooth && oldFront !== front
@@ -382,7 +390,7 @@ export function pointers(meshes, camera, select, hover, config) {
               Math.min((side > 0 ? h - center : center) - 80, scale * (modes[mode].labelHeight ?? 86) + 33)
         } else {
           const positions =
-            rows?.[(side < 0) === front ? 0 : 1] ??
+            rows?.[side < 0 === front ? 0 : 1] ??
             (side < 0 ? [0.292, 0.472, 0.646, 0.827] : [0.192, 0.391, 0.587, 0.806])
           x = w / 2 + wide * side
           y = h * positions[i]

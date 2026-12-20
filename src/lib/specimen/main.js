@@ -36,9 +36,15 @@ function controls(models, views) {
     pause()
     const tab = document.querySelector('nav [data-mode="' + mode + '"]')
     tab.scrollIntoView({ block: "nearest", inline: "center" })
-    if (current === mode) return
-    current = mode
     const view = views[mode]
+    if (current === mode) {
+      // Dizin, henüz oluşmamış veya çoktan kaybolmuş bir yapıyı da açabilir.
+      const at = view.inspectAt?.[focus]
+      if (at != null && !models[mode].objects.some((m) => m.userData.id === focus && !m.userData.absent))
+        position(at)
+      return
+    }
+    current = mode
     section.querySelector("p").textContent = view.hint
     play.parentNode.hidden = !view.motion
     range.setAttribute("aria-label", view.motion || "Hareketin ilerleyişi")
@@ -56,7 +62,9 @@ function controls(models, views) {
         ctx.dialog(
           "İlgili modeller",
           items.map((e) => '<a class="spec-link" href="' + e.href + '">' + e.name + " →</a>").join("") +
-            '<a class="spec-link" href="' + document.querySelector("#back").getAttribute("href") + '">Bütün modeller →</a>',
+            '<a class="spec-link" href="' +
+            document.querySelector("#back").getAttribute("href") +
+            '">Bütün modeller →</a>',
         )
       }
       play.onclick = () => {
@@ -147,7 +155,8 @@ function init({ parts: entries, views, sources }) {
       modes.forEach((v, i) => measure(v, models[i], mobile))
       return models.flatMap((m) => m.objects)
     },
-    visible: (m, mode, focus, solo) => m.userData.mode === mode && (!solo || m.userData.id === focus),
+    visible: (m, mode, focus, solo) =>
+      m.userData.mode === mode && !m.userData.absent && (!solo || m.userData.id === focus),
     sampleTarget: (m, id) => (m.userData.id === id ? m.userData.aim : null),
     // Camın arkasındaki katı parçaları seçilebilir tut. Boş alanda kabın kendisini seç.
     intersection(hits, label) {

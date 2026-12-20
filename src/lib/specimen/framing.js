@@ -88,11 +88,15 @@ export function frame({ view, focus, solo, center, width, height, labels, small,
   if (focus) {
     const item = view.byPart.get(focus)
     const box = new T.Box3()
-    for (const { m } of item.meshes) box.expandByObject(m)
+    for (const { m } of item.meshes) {
+      if (m.userData.absent) continue
+      m.updateWorldMatrix(true, false)
+      box.expandByObject(m)
+    }
     box.getCenter(center)
     const d = box.getSize(v()).length()
     const context = solo ? 0 : Math.min(2 * view.labelWidth, 2 * view.labelHeight) * 0.56
-    if (!solo) center.lerp(item.anchor, 0.55)
+    if (!solo && !view.trackMotion) center.lerp(item.anchor, 0.55)
     return { size: Math.min(92, (Math.min(width, height) * 0.86) / Math.max(1, d, context)), y }
   }
   const inset = small || !labels ? 18 : Math.min(width * 0.42, width > 1150 ? 438 : 354)
