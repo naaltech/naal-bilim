@@ -57,7 +57,9 @@ const sup = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵
 export const power = (n) => String(n).replace(/[-0-9]/g, (d) => sup[d])
 export function sci(x, d = 2) {
   if (x === 0) return "0"
-  const e = Math.floor(Math.log10(Math.abs(x)))
+  let e = Math.floor(Math.log10(Math.abs(x)))
+  // 9,97 gibi bir katsayı yuvarlanınca 10,0 olmasın: 1,0 × 10 üssü bir artar.
+  if (Math.abs(Math.round((x / 10 ** e) * 10 ** d)) >= 10 ** (d + 1)) e++
   const m = x / 10 ** e
   return num(m, d) + " × 10" + power(e)
 }

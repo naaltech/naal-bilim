@@ -1,6 +1,7 @@
 import { protonRelay as closeup } from "./lab/molecular.js"
 import { glass, liquid, bulb, wire, cell, place, palette, seeded, bounce, sin, cos, show, span, num, sci } from "./lab/kit.js"
 import { rearrange } from "./lab/react.js"
+import { stamp } from "./lab/materials.js"
 import * as T from "three"
 const { rust, blue, ink, steel, green, red, plum, aqua, copper } = palette
 
@@ -94,9 +95,11 @@ const things = [
 ]
 function scale(c) {
   indicator.forEach((color, i) => c.box(11, [-49 + i * 7, -10, 0], [6.6, 6, 6], color))
-  // Ölçek etiketi ortadaki nötr kutuda durur. Hareketli göstergenin etiketi yoktur;
-  // çizgisi ölçeğin bir ucundan öbürüne giderken öteki çizgiyi keserdi.
-  c.pin(11, [0, -10, 3])
+  // Her kutunun önünde kendi pH değeri yazar; açık renkli kutularda koyu, ötekilerde beyaz.
+  for (let p = 0; p <= 14; p++) stamp(c, 0, String(p), [-49 + p * 7, -9.6, 3.15], 3.4, null, p > 2 && p < 9 ? "#253348" : "#ffffff")
+  // Ölçek etiketi pH 0 kutusunun sol alt köşesinde durur; çizgisi raya, imlece ve sayılara değmez.
+  // Hareketli imlecin etiketi yoktur: çizgisi ölçek boyunca giderken öteki çizgiyi keserdi.
+  c.pin(11, [-51.6, -12.6, 3])
   const marker = place(c, [0, 0, 0])
   c.mesh(12, new T.ConeGeometry(2, 4, 3), ink, marker).rotation.z = Math.PI
   const h3o = c.box(13, [-20, 0, 0], [10, 1, 6], red)
@@ -136,7 +139,7 @@ export default {
     [15, "Pil ve anahtar", "Gerilim kaynağı", "Kuvvetli ve zayıf asit", "Özdeş piller elektrotlar arasında gerilim sağlar.", "Anahtar kapanınca devreden akım geçer."],
     [16, "Asetat iyonu", "CH₃COO⁻", "Kuvvetli ve zayıf asit", "Asetik asit suya proton verince oluşur.", "75 asit molekülünden yaklaşık biri iyonlaşır."],
     [11, "pH ölçeği", "Evrensel belirteç", "pH", "25 °C’de pH 7 nötrdür. Daha düşük değerler asidik, yüksek değerler baziktir.", "pH = −log[H₃O⁺]"],
-    [12, "Gösterge", "Seçilen pH", "pH", "Kaydırıcıyla pH değerini değiştir.", "pH 1 birim azalınca [H₃O⁺] 10 kat artar."],
+    [12, "İmleç", "Seçilen pH", "pH", "Kaydırıcıyla pH değerini değiştir.", "pH 1 birim azalınca [H₃O⁺] 10 kat artar."],
     [13, "[H₃O⁺] sütunu", "Asitlik", "pH", "pH küçüldükçe uzar.", "Boy log[H₃O⁺] ile doğrusal değişir: her pH birimi aynı boy farkını yapar."],
     [14, "[OH⁻] sütunu", "Bazlık", "pH", "pH büyüdükçe uzar.", "25 °C'de pH + pOH = 14"],
   ],
@@ -178,7 +181,7 @@ export default {
       caption: (t) => {
         const p = pH(t)
         const tag = p < 7 ? "asidik" : p > 7 ? "bazik" : "nötr"
-        return "pH = " + num(p, 1) + " (" + tag + ") · örnek: " + near(p) + " · [H₃O⁺] ≈ " + (p ? sci(10 ** -p) : "1") + " M"
+        return "pH = " + num(p, 1) + " (" + tag + ") · örnek: " + near(p) + " · [H₃O⁺] ≈ " + (p ? sci(10 ** -p, 1) : "1") + " M"
       },
     },
   ],

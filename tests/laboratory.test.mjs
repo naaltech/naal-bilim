@@ -2,7 +2,7 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import { Scene, MeshBasicMaterial, Vector3, LinearSRGBColorSpace, Triangle } from "three"
 import { buildView } from "../src/lib/specimen/geometry.js"
-import { shapes } from "../src/lib/specimens/lab/kit.js"
+import { shapes, sci } from "../src/lib/specimens/lab/kit.js"
 import { lens } from "../src/lib/experiments/physics.js"
 import { escape, circuit } from "../src/lib/experiments/model.js"
 
@@ -75,8 +75,8 @@ test("Amonyağın üç H–N–H açısı da 107°", () => {
 
 test("Kesirli pH korunur, zayıf asitte 75 birimden biri iyonlaşır", async () => {
   const { caption } = await experiment("asit-baz", "ph")
-  assert.match(caption(0.25), /3,16 × 10⁻⁴/)
-  assert.match(caption(4 / 14), /1,00 × 10⁻⁴/)
+  assert.match(caption(0.25), /3,2 × 10⁻⁴/)
+  assert.match(caption(4 / 14), /1,0 × 10⁻⁴/)
   const acid = await experiment("asit-baz", "kuvvet")
   assert.match(acid.caption(0.5), /%1,33/)
   const bulbs = (t) =>
