@@ -31,6 +31,9 @@ function curve(c) {
   c.animate((t) => {
     const left = Math.max(0, added - at(kno3, temp(t)))
     pile.scale.set(left > 0.5 ? 1 : 0.0001, Math.max(0.0001, (left / added) * 10), left > 0.5 ? 1 : 0.0001)
+    // Katı bitince etiketi de boş dibi göstermesin.
+    pile.visible = left > 0.5
+    pile.userData.absent = !pile.visible
     fire.set(0.3 + 0.7 * t)
     dot.move(t, at(kno3, temp(t)) / 250)
   })
