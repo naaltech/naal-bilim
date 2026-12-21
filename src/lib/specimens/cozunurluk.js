@@ -1,7 +1,7 @@
 import { crystals as closeup } from "./lab/bench.js"
 import { stamp } from "./lab/materials.js"
 import { glass, liquid, cylinder, flame, chart, place, palette, seeded, bounce, ease, span, mix, clamp, sin, cos, tau, loop, show, num, int } from "./lab/kit.js"
-const { rust, blue, gold, ink, steel, aqua, white, green, sky, cream, red, plum } = palette
+const { rust, blue, gold, ink, steel, aqua, white, green, iris, sky, cream, red, plum } = palette
 
 // Çözünürlük (g / 100 g su). KNO₃ ve NaCl ders kitabındaki tablolardan.
 const kno3 = [13.3, 20.9, 31.6, 45.8, 63.9, 85.5, 110, 138, 169, 202, 246]
@@ -15,6 +15,8 @@ const temp = (t) => 100 * t
 const added = 100 // 100 g suya 100 g KNO₃
 // Altyazıda bir ondalıkla 0,0 g'a yuvarlanan katı yok sayılır.
 const undissolved = (t) => Math.max(0, added - at(kno3, temp(t)))
+// 0 °C'deki en büyük yığının yüksekliği (silindirin boy ölçeği).
+const pileHeight = 8.7
 function curve(c) {
   glass(c, 3, [-34, -20, 0], 13, 30, blue)
   liquid(c, 3, [-34, -20, 0], 12.4, 22, aqua)
@@ -33,9 +35,11 @@ function curve(c) {
   stamp(c, 0, "g / 100 g su", [-8, 29.5, 0], 4.2)
   const dot = g.dot(1, ink)
   c.animate((t) => {
-    // Yığın, altyazının "dipte … g katı" yazdığı sürece görünür; azaldıkça daralır.
+    // Yığın, altyazının "dipte … g katı" yazdığı sürece görünür. Hacmi kütleyle orantılı
+    // küçülür (biçimi korunur); birkaç gramlık katı da seçilebilecek kadar büyük kalır.
     const left = undissolved(t)
-    show(pile, left >= 0.05, [Math.min(1, 0.35 + left / 8), Math.max(0.02, (left / added) * 10), Math.min(1, 0.35 + left / 8)])
+    const k = Math.max(0.3, Math.cbrt(left / undissolved(0)))
+    show(pile, left >= 0.05, [k, pileHeight * k, k])
     fire.set(0.3 + 0.7 * t)
     dot.move(t, at(kno3, temp(t)) / 250)
   })
@@ -46,18 +50,20 @@ function saturate(c) {
   glass(c, 0, [0, -20, 0], 16, 34, blue)
   liquid(c, 8, [0, -20, 0], 15.4, 26, aqua)
   const rand = seeded(14)
-  const grains = loop(30, (u, i) => ({ x: (rand() - 0.5) * 22, z: (rand() - 0.5) * 8 + 2, y: rand() * 20, k: i, m: c.box(6, [0, 0, 0], [1.6, 1.6, 1.6], white, [rand(), rand(), 0]) }))
+  // Çözünen tuz katı tane olarak değil, suda dağılmış Na⁺ (küçük, mor) ve Cl⁻ (büyük, yeşil) iyonları olarak görünür.
+  const grains = loop(30, (u, i) => ({ x: (rand() - 0.5) * 22, z: (rand() - 0.5) * 8 + 2, y: rand() * 20, k: i, m: c.ball(8, [0, 0, 0], i % 2 ? 1.1 : 0.7, i % 2 ? green : iris) }))
   const bottom = cylinder(c, 7, [0, -20, 2], 11, 1, white, null, 24, 4)
   const spoon = place(c, [0, 18, 0])
   c.ball(6, [0, 0, 0], [5, 1.4, 3.4], steel, null, spoon)
+  c.ball(6, [0, 1, 0], [3.4, 1.2, 2.3], white, null, spoon)
   c.tube(6, [[4, 0, 0], [22, 8, 0]], 0.7, steel, spoon)
   c.animate((t) => {
     const g = salt(t)
     const dissolved = Math.min(g, 36)
-    // Çözünen tanecikler çözeltinin içinde dolaşır.
+    // Çözünen iyonlar çözeltinin içinde, dibin üstünde dolaşır.
     grains.forEach(({ x, z, y, k, m }) => {
       show(m, k < (dissolved / 36) * 30, 1)
-      m.position.set(bounce(x + 40 * t * cos(k), 13), -12 + bounce(y - 10 + 30 * t * sin(k * 1.7), 9), z)
+      m.position.set(bounce(x + 40 * t * cos(k), 13), -6 + bounce(y - 10 + 30 * t * sin(k * 1.7), 10), z)
     })
     const extra = g - dissolved
     // Altyazı dipteki tuzu tam grama yuvarlar; yığın da 0,5 g'dan itibaren görünür.
@@ -99,7 +105,7 @@ export default {
     [5, "Isıtıcı", "Bek alevi", "Çözünürlük eğrisi", "Çözeltinin sıcaklığını artırır.", "Katıların çoğunun çözünürlüğü sıcaklıkla artar."],
     [6, "Tuz", "NaCl", "Doymuşluk", "Kaşıkla azar azar eklenir.", "Doymamış çözelti daha fazla çözünen alabilir."],
     [7, "Dipteki tuz", "Çözünmeyen kısım", "Doymuşluk", "36 g'dan fazlası çözünmez ve dibe çöker.", "Doymuş çözeltide çözünme ve çökelme hızları eşittir."],
-    [8, "Çözelti", "100 g su, 20 °C", "Doymuşluk", "Çözünen tanecikler çözeltiye dağılır.", "Aşırı doymuş çözeltiler kararsızdır."],
+    [8, "Çözelti", "100 g su, 20 °C", "Doymuşluk", "Çözünen NaCl, Na⁺ ve Cl⁻ iyonları hâlinde suya dağılır.", "Aşırı doymuş çözeltiler kararsızdır."],
     [9, "Kapak", "Basınç", "Gazların çözünürlüğü", "Kapalı şişede CO₂ yüksek basınç altında çözünmüş hâldedir.", "Gazların çözünürlüğü basınçla artar."],
     [10, "CO₂ kabarcıkları", "Çözünmüş gaz", "Gazların çözünürlüğü", "Kapak açılınca basınç düşer; çözünürlük azalır ve gaz kabarcık hâlinde çıkar.", "Sıcak gazoz daha çabuk gazını kaybeder: gazların çözünürlüğü sıcaklıkla azalır."],
     [11, "Gazoz şişesi", "Karbonatlı içecek", "Gazların çözünürlüğü", "İçindeki su–CO₂ çözeltisi.", "Balıklar sıcak yaz günlerinde suda az oksijen bulur."],
@@ -118,7 +124,7 @@ export default {
       caption: (t) => {
         const S = at(kno3, temp(t))
         const left = undissolved(t)
-        return int(temp(t)) + " °C · KNO₃ çözünürlüğü " + num(S, 1) + " g · " + (left >= 0.05 ? "dipte " + num(left, 1) + " g katı var: doymuş." : "katının tamamı çözündü: doymamış.")
+        return int(temp(t)) + " °C · KNO₃ çözünürlüğü " + num(S, 1) + " g · " + (left >= 0.05 ? "dipte " + num(left, 1) + " g katı var: doymuş." : S - added < 0.05 ? "katının tamamı çözündü: tam doymuş." : "katının tamamı çözündü: doymamış.")
       },
     },
     {
