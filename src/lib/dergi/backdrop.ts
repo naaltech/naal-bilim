@@ -218,10 +218,16 @@ export function mount(root: HTMLElement) {
           ring(0, 0, r * 0.9, light + "80")
           glow(-r * 0.15, 0, r, accent, 0.6)
           oval(-r * 0.16, 0, r * 0.59, accent + "25", accent, r * 0.7, 0.4)
+          // Zardaki 28 kısa çizgi tek yolda çizilir; telefonda her çizgi ayrı bir çizim işidir.
+          c.beginPath()
           for (let j = 0; j < 28; j++) {
             const q = (j * tau) / 28
-            line(r * cos(q), r * sin(q), r * 1.11 * cos(q), r * 1.11 * sin(q), light, 1)
+            c.moveTo(r * cos(q), r * sin(q))
+            c.lineTo(r * 1.11 * cos(q), r * 1.11 * sin(q))
           }
+          c.strokeStyle = light
+          c.lineWidth = 1
+          c.stroke()
           if (hit > 0.06) ring(0, 0, r * (1 + 2 * t), accent + "88")
         }
       })
