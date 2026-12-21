@@ -38,10 +38,17 @@ function controls(models, views) {
     tab.scrollIntoView({ block: "nearest", inline: "center" })
     const view = views[mode]
     if (current === mode) {
-      // Dizin, henüz oluşmamış veya çoktan kaybolmuş bir yapıyı da açabilir.
-      const at = view.inspectAt?.[focus]
-      if (at != null && !models[mode].objects.some((m) => m.userData.id === focus && !m.userData.absent))
-        position(at)
+      // Dizin, henüz oluşmamış veya çoktan kaybolmuş bir yapıyı da açabilir. Kayıtlı an
+      // yoksa yapının göründüğü ilk an aranır; bulunamazsa zaman değişmez.
+      const model = models[mode]
+      const present = () => model.objects.some((m) => m.userData.id === focus && !m.userData.absent)
+      if (!focus || present()) return
+      let at = view.inspectAt?.[focus]
+      for (let i = 1; at == null && i <= 40; i++) {
+        model.advance(i / 40)
+        if (present()) at = i / 40
+      }
+      position(at ?? time)
       return
     }
     current = mode

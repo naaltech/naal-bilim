@@ -358,3 +358,35 @@ test("Bilimsel gösterimde katsayı 10'a yuvarlanınca üs artar", () => {
   assert.equal(sci(9.97e-3, 1), "1,0 × 10⁻²")
   assert.equal(sci(3.162e-4, 1), "3,2 × 10⁻⁴")
 })
+
+// Dizinden açılan yapı o an gizliyse, sayfa yapının göründüğü ilk anı 1/40 adımla arar.
+test("Her etiketli parça kaydırıcının bir anında görünür", async () => {
+  const { readdirSync } = await import("node:fs")
+  const dir = new URL("../src/lib/specimens/", import.meta.url)
+  const scale = new Vector3()
+  const hidden = []
+  for (const file of readdirSync(dir).filter((f) => f.endsWith(".js"))) {
+    let specimen
+    try {
+      specimen = (await import(new URL(file, dir))).default
+    } catch {
+      continue // Atlas verisini ağdan okuyan modeller tarayıcı dışında kurulmaz.
+    }
+    for (const view of specimen?.views ?? []) {
+      const scene = new Scene()
+      const model = buildView(view, 0, scene, new MeshBasicMaterial(), file.replace(".js", ""))
+      const seen = (id) =>
+        model.objects.some((m) => m.userData.id === id && !m.userData.absent && m.getWorldScale(scale).length() > 0.005)
+      for (const id of view.labels ?? []) {
+        let found = false
+        for (let i = 0; i <= 40 && !found; i++) {
+          model.advance(i / 40)
+          scene.updateMatrixWorld(true)
+          found = seen(id)
+        }
+        if (!found) hidden.push(file + "#" + view.hash + " " + id)
+      }
+    }
+  }
+  assert.deepEqual(hidden, [])
+})

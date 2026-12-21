@@ -116,6 +116,8 @@ export function arrow(c, id, color, r = 0.8, parent) {
     const a = vec(from),
       d = vec(to).sub(a)
     const L = d.length()
+    // Boyu sıfırlanan ok, etiketiyle birlikte kaybolur.
+    present(g, !(L < 1e-3 || scale < 1e-3))
     if (L < 1e-3 || scale < 1e-3) {
       g.scale.setScalar(0.0001)
       return
@@ -469,6 +471,7 @@ export function bar(c, id, color, r = 0.5, parent) {
     const a = vec(from),
       d = vec(to).sub(a)
     const L = d.length()
+    present(g, L >= 1e-4)
     if (L < 1e-4) return g.scale.setScalar(0.0001)
     g.position.copy(a)
     g.quaternion.copy(q.setFromUnitVectors(up, d.normalize()))
