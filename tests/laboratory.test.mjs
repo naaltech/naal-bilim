@@ -299,7 +299,7 @@ test("pH ölçeğindeki örnekler değere uyar", async () => {
   assert.match(caption(9 / 14), /örnek: yemek sodası \(pH ≈ 8,3\)/)
   assert.match(caption(0.5), /\(nötr\) · örnek: saf su ·/)
   for (const p of [6.6, 6.9, 7.1, 7.2]) assert.doesNotMatch(caption(p / 14), /saf su/)
-  assert.match(caption(0), /≈ 1 M/)
+  assert.match(caption(0), /≈ 1,0 M/)
 })
 
 test("Steroit çekirdeği açısal kaynaşmış dört halkada 17 karbon ve 20 bağdır", async () => {
