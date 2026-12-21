@@ -7,6 +7,9 @@ import landmarkMasks from "@/assets/beyin/landmarks.bin?url"
 import lobeParts from "@/assets/beyin/lobes.bin?url"
 
 const vec = (...p) => new T.Vector3(...p)
+// Gölgelendiriciye giden tek bileşenli öznitelikler 32 bitlik sayıdır (önlem):
+// iOS'ta WebGL Metal üzerinde çalışır ve 4 bayta hizalanmamış, bir baytlık köşe
+// verisini dönüştürmek zorunda kalır. Diğer atlaslar da aynı veriyi 32 bitle verir.
 const attr = (a, n = 1) => new T.BufferAttribute(a, n)
 
 function coordinates(buffer, offset, count) {
@@ -90,8 +93,8 @@ function prepareLobes(meshes, buffer) {
       offset += count * 6
       cap.setIndex(new T.BufferAttribute(new Uint16Array(buffer, offset, triangles * 3), 1))
       offset += triangles * 6
-      cap.setAttribute("medium", attr(new Uint8Array(count)))
-      cap.setAttribute("region", attr(new Uint8Array(count).fill(26)))
+      cap.setAttribute("medium", attr(new Float32Array(count)))
+      cap.setAttribute("region", attr(new Float32Array(count).fill(26)))
       cap.setAttribute("ao", attr(new Float32Array(count).fill(0.95)))
       cap.computeVertexNormals()
       const lobe = new T.Group()
@@ -105,9 +108,9 @@ export async function anatomy(scene, material) {
   const meshes = []
   function add(g, id, kind = "stem", side = 0) {
     const n = g.attributes.position.count
-    if (!g.attributes.region) g.setAttribute("region", attr(new Uint8Array(n).fill(id)))
+    if (!g.attributes.region) g.setAttribute("region", attr(new Float32Array(n).fill(id)))
     if (!g.attributes.ao) g.setAttribute("ao", attr(new Float32Array(n).fill(1)))
-    g.setAttribute("medium", attr(new Uint8Array(n).fill(kind === "median" ? 1 : 0)))
+    g.setAttribute("medium", attr(new Float32Array(n).fill(kind === "median" ? 1 : 0)))
     const m = new T.Mesh(g, material)
     m.userData = { id, kind, side }
     scene.add(m)
@@ -128,7 +131,7 @@ export async function anatomy(scene, material) {
       g.setAttribute("position", coordinates(buf, off, n))
       off += n * 6
       const data = new Uint8Array(buf, off, n * 2),
-        reg = new Uint8Array(n),
+        reg = new Float32Array(n),
         ao = new Float32Array(n)
       off += n * 2
       for (let i = 0; i < n; i++) {

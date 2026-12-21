@@ -81,6 +81,11 @@ export function inkPass(renderer, u, material, isolated = null, ready = Promise.
     ready,
     material,
     u,
+    // Yedek çizime geçildiğinde tam ekran ara hedefin belleği bırakılır.
+    dispose() {
+      rt.setSize(1, 1)
+      rt.dispose()
+    },
     render(scene, camera, overlay, opacity, baseOpacity = 1) {
       const { width: w, height: h } = renderer.domElement
       rt.setSize(w, h)
