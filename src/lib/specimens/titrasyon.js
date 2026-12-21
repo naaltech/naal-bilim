@@ -139,11 +139,11 @@ function rig(c, ph, color, curveId) {
   const coords = sol.geometry.attributes.position
   sol.geometry.setAttribute("rest", coords.clone())
   const original = sol.geometry.attributes.rest
-  stamp(c, 5, "pH", [-14, 27.5, 0], 3.5)
-  stamp(c, 5, "NaOH (mL)", [28, -33, 0], 3.2)
+  stamp(c, 5, "pH", [-15, 29.5, 0], 4.6)
+  stamp(c, 5, "NaOH (mL)", [39, -35, 0], 4.2)
   for (let i = 0; i <= 2; i++) {
-    stamp(c, 5, String(i * 25), [-8 + 27 * i, -29, 0], 2.6)
-    if (i) stamp(c, 5, String(7 * i), [-11, -26 + i * 25, 0], 2.6)
+    stamp(c, 5, String(i * 25), [-8 + 27 * i, -29.5, 0], 3.6)
+    if (i) stamp(c, 5, String(7 * i), [-11.5, -26 + i * 25, 0], 3.6)
   }
   const g = chart(c, 5, [-8, -26, 0], 54, 50)
   g.plot(curveId, (u) => ph(50 * u) / 14, color, 0.5, 200)
@@ -217,7 +217,11 @@ export default {
         num(V(t), 1) +
         " mL NaOH · pH = " +
         num(weakPH(V(t)), 2) +
-        (Math.abs(V(t) - 12.5) < 1e-6 ? " · yarı yol: pH ≈ pKa = 4,74" : Math.abs(V(t) - 25) < 1e-6 ? " · eşdeğerlik noktası pH 8,72" : ""),
+        (Math.abs(V(t) - 12.5) < 1e-6
+          ? " · yarı yol: pH ≈ pKa = " + num(-Math.log10(Ka), 2)
+          : Math.abs(V(t) - 25) < 1e-6
+            ? " · eşdeğerlik noktası"
+            : ""),
     },
   ],
 }

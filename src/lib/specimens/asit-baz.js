@@ -85,7 +85,7 @@ const things = [
   [7, "saf su"],
   [7.4, "kan"],
   [8, "deniz suyu"],
-  [8.3, "yemek sodası (NaHCO₃)"],
+  [8.3, "yemek sodası"],
   [10, "sabun"],
   [11, "amonyak"],
   [12, "kireç suyu"],
@@ -94,6 +94,8 @@ const things = [
 ]
 function scale(c) {
   indicator.forEach((color, i) => c.box(11, [-49 + i * 7, -10, 0], [6.6, 6, 6], color))
+  // Ölçek etiketi bazik uçta durur; göstergenin çizgisiyle (pH 0'da sol uç) kesişmez.
+  c.pin(11, [49, -10, 0])
   const marker = place(c, [0, 0, 0])
   c.mesh(12, new T.ConeGeometry(2, 4, 3), ink, marker).rotation.z = Math.PI
   const h3o = c.box(13, [-20, 0, 0], [10, 1, 6], red)
@@ -102,7 +104,7 @@ function scale(c) {
   c.animate((t) => {
     const p = pH(t)
     marker.position.set(-49 + p * 7, -4, 0)
-    // Çubuk boyu derişimin logaritmasıyla orantılı: −log[H₃O⁺] = pH
+    // Çubuk boyu derişimin logaritmasıyla doğrusal değişir: −log[H₃O⁺] = pH
     h3o.scale.y = 1.2 + (14 - p) * 2
     h3o.position.y = -1.9 + h3o.scale.y / 2 + 0.1 + 8
     oh.scale.y = 1.2 + p * 2
@@ -110,7 +112,11 @@ function scale(c) {
   })
 }
 // Saf su yalnız tam nötr noktada örnek gösterilir; yoksa "asidik, saf su" gibi çelişkili bir yazı çıkar.
-const near = (p) => things.filter(([v]) => p === 7 || v !== 7).reduce((a, b) => (Math.abs(b[0] - p) < Math.abs(a[0] - p) ? b : a))[1]
+// En yakın günlük örnek. Değer farklıysa örneğin kendi pH'ı da yazılır.
+const near = (p) => {
+  const [v, name] = things.filter(([v]) => p === 7 || v !== 7).reduce((a, b) => (Math.abs(b[0] - p) < Math.abs(a[0] - p) ? b : a))
+  return Math.abs(v - p) < 0.05 ? name : name + " ≈ " + num(v, 1)
+}
 
 export default {
   sources: ["Kimya 11 · MEB ders kitabı · 2. tema, 2.2.1–2.2.4. Suyun Otoiyonizasyonu, Asit–Baz Tanımları, Kuvvetli ve Zayıf Asit–Bazlar, pH, s. 179–218"],
@@ -130,7 +136,7 @@ export default {
     [16, "Asetat iyonu", "CH₃COO⁻", "Kuvvetli ve zayıf asit", "Asetik asit suya proton verince oluşur.", "75 asit molekülünden yaklaşık biri iyonlaşır."],
     [11, "pH ölçeği", "Evrensel belirteç", "pH", "25 °C’de pH 7 nötrdür. Daha düşük değerler asidik, yüksek değerler baziktir.", "pH = −log[H₃O⁺]"],
     [12, "Gösterge", "Seçilen pH", "pH", "Kaydırıcıyla pH değerini değiştir.", "pH 1 birim azalınca [H₃O⁺] 10 kat artar."],
-    [13, "[H₃O⁺] sütunu", "Asitlik", "pH", "pH küçüldükçe uzar.", "Sütun boyu derişimin logaritmasıyla orantılıdır."],
+    [13, "[H₃O⁺] sütunu", "Asitlik", "pH", "pH küçüldükçe uzar.", "Boy log[H₃O⁺] ile doğrusal değişir: her pH birimi aynı boy farkını yapar."],
     [14, "[OH⁻] sütunu", "Bazlık", "pH", "pH büyüdükçe uzar.", "25 °C'de pH + pOH = 14"],
   ],
   views: [
@@ -171,7 +177,7 @@ export default {
       caption: (t) => {
         const p = pH(t)
         const tag = p < 7 ? "asidik" : p > 7 ? "bazik" : "nötr"
-        return "pH = " + num(p, 1) + " (" + tag + ", " + near(p) + ") · [H₃O⁺] ≈ " + (p ? sci(10 ** -p) : "1") + " M"
+        return "pH = " + num(p, 1) + " (" + tag + ") · örnek: " + near(p) + " · [H₃O⁺] ≈ " + (p ? sci(10 ** -p) : "1") + " M"
       },
     },
   ],

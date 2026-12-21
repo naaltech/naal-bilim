@@ -46,7 +46,7 @@ function caption(name) {
       " (" +
       row[0] +
       "): " +
-      (v ? (name === "elektronegatiflik" ? num(v, 2) : int(v)) + unit : "bileşik oluşturmadığı için elektronegatifliği tanımlanmaz")
+      (v ? (name === "elektronegatiflik" ? num(v, 2) : int(v)) + unit : "kararlı bileşik oluşturmadığı için Pauling değeri yoktur")
     )
   }
 }
