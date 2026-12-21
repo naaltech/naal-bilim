@@ -136,6 +136,9 @@ function rig(c, ph, color, curveId) {
   }
   const sol = finish(cylinder(c, 4, [0, 0.3, 0], 9.5, 1, sky, flask, 64, 9.5), "solution", 0.55)
   const rim = c.ring(4, [0, 0, 0], 1, 0.025, blue, [Math.PI / 2, 0, 0], flask)
+  // Erlen ve belirteç etiketleri sol kenara bağlanır; çizgileri grafiğin üstünden geçmez.
+  c.pin(3, [-40.6, -21, 3.6])
+  c.pin(4, [-40.5, -27.2, 6.4])
   const coords = sol.geometry.attributes.position
   sol.geometry.setAttribute("rest", coords.clone())
   const original = sol.geometry.attributes.rest
@@ -146,10 +149,11 @@ function rig(c, ph, color, curveId) {
     if (i) stamp(c, 5, String(7 * i), [-11.5, -26 + i * 25, 0], 3.6)
   }
   const g = chart(c, 5, [-8, -26, 0], 54, 50)
-  // Grafiğin kendisi ekranda etiketlenmez (eksen yazıları ve eğri etiketi yeter); dizinden
-  // seçilince iğne hacim ekseninin ucunda durur.
+  // Grafik etiketi hacim ekseninin ucuna, eğri etiketi üst düzlüğe bağlanır: iki çizgi de
+  // sağdaki etiketlere kısa yoldan gider, eğriyi ve eksen sayılarını kesmez.
   c.pin(5, g.at(1.04, 0))
   g.plot(curveId, (u) => ph(50 * u) / 14, color, 0.5, 200)
+  c.pin(curveId, g.at(0.86, ph(43) / 14))
   dashed(c, 0, g.at(0, 0.5), g.at(1, 0.5), ink, 0.2)
   const dot = g.dot(7, ink, 1.4)
   return (t) => {
@@ -184,7 +188,7 @@ const parts = (group) => [
   [2, "Sodyum hidroksit", "Titrant", group, "Derişimi bilinen çözeltidir.", "Ayarlı çözelti"],
   [3, "Erlenmayer", "25 mL asit", group, "Derişimi bulunacak asit çözeltisi buradadır.", "Erlen çalkalanarak karıştırılır."],
   [4, "Fenolftalein", "Belirteç", group, "pH 8,2'nin üzerinde pembe renk verir.", "Renk değişiminin olduğu an dönüm noktasıdır."],
-  [5, "Titrasyon eğrisi", "pH–hacim", group, "Eşdeğerlik noktası çevresinde pH hızla değişir.", "Mₐ · Vₐ = Mᵦ · Vᵦ (1:1 tepkime)"],
+  [5, "Titrasyon eğrisi", "pH–hacim", group, "Eşdeğerlik noktası çevresinde pH hızla değişir.", "Eşdeğerlik noktasında asit ve bazın mol sayısı eşittir: M · V (asit) = M · V (baz), 1:1 tepkime"],
   [7, "Ölçüm noktası", "Anlık pH", group, "Kaydırıcı eklenen baz hacmini değiştirir.", "pH metre ile ölçülür."],
 ]
 export default {
@@ -198,7 +202,7 @@ export default {
     {
       name: "Kuvvetli asit",
       hash: "kuvvetli",
-      labels: [1, 3, 4, 6],
+      labels: [1, 3, 4, 5, 6],
       hint: "25 mL 0,1 M HCl'ye baz ekle.",
       motion: "Eklenen baz",
       eye: [0.09, 0.19, 1],

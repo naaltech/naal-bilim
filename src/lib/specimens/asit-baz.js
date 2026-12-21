@@ -96,7 +96,7 @@ const things = [
 function scale(c) {
   indicator.forEach((color, i) => c.box(11, [-49 + i * 7, -10, 0], [6.6, 6, 6], color))
   // Her kutunun önünde kendi pH değeri yazar; açık renkli kutularda koyu, ötekilerde beyaz.
-  for (let p = 0; p <= 14; p++) stamp(c, 0, String(p), [-49 + p * 7, -9.6, 3.15], 4.2, null, p > 1 && p < 10 ? "#253348" : "#ffffff")
+  for (let p = 0; p <= 14; p++) stamp(c, 0, String(p), [-49 + p * 7, -9.6, 3.15], 4.2, null, p > 1 && p < 9 ? "#253348" : "#ffffff")
   // Ölçek etiketi pH 0 kutusunun sol alt köşesinde durur; çizgisi raya, imlece ve sayılara değmez.
   // Hareketli imlecin etiketi yoktur: çizgisi ölçek boyunca giderken öteki çizgiyi keserdi.
   c.pin(11, [-51.6, -12.6, 3])
