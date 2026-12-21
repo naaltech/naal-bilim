@@ -70,7 +70,8 @@ function web(c) {
   bird(c, 5, [0, 32, 0], 1.4)
 }
 function succession(c) {
-  valley(c, 1, 2, 1, 0xbdae8f)
+  // Birincil süksesyon topraksız kayada başlar; yüzey "Toprak" değil, kaya olarak adlandırılır.
+  valley(c, 18, 2, 18, 0xbdae8f)
   loop(16, (t, i) => {
     const x = -46 + 54 * t,
       z = 22 * sin(i * 4),
@@ -79,12 +80,14 @@ function succession(c) {
     const shrub = c.ball(11, [x, y, z], 4, green)
     const g = tree(c, 3, x, z, 1, i % 3 !== 0)
     c.animate((u) => {
-      moss.scale.setScalar(1 + 3 * ease(u * 4))
+      // Likenler kayaya yapışık, yassı lekeler hâlinde yayılır.
+      const k = 1 + 3 * ease(u * 4)
+      moss.scale.set(k, 0.4 * k, k)
       shrub.scale.setScalar(0.002 + 5 * ease(u * 3 - 0.65))
       g.scale.setScalar(0.001 + (0.6 + t * 0.4) * ease(u * 3 - 1.8))
       // Henüz çıkmamış çalı ve ağacın etiketi boş zemini göstermesin.
-      show(shrub, ease(u * 3 - 0.65) > 0.01)
-      show(g, ease(u * 3 - 1.8) > 0.01)
+      show(shrub, ease(u * 3 - 0.65) > 0.05)
+      show(g, ease(u * 3 - 1.8) > 0.08)
     })
   })
 }
@@ -211,6 +214,14 @@ export default {
       "Hareketin yönü besinden tüketiciye doğrudur.",
     ],
     [
+      18,
+      "Kaya yüzeyi",
+      "Topraksız başlangıç",
+      "Süksesyon",
+      "Birincil süksesyon daha önce canlı yaşamamış, topraksız çıplak kayada başlar.",
+      "Likenler ve ayrışma kayayı zamanla parçalar; ölen canlıların kalıntılarıyla ince bir toprak tabakası oluşur.",
+    ],
+    [
       10,
       "Öncü türler",
       "Likenler",
@@ -299,7 +310,7 @@ export default {
     {
       name: "Süksesyon",
       hash: "suksesyon",
-      labels: [1, 10, 11, 3],
+      labels: [18, 10, 11, 3],
       hint: "Birincil süksesyon örneğinde öncü türlerden ağaçlara geçişi izle. Uzun zaman aralıkları sıkıştırıldı.",
       motion: "Komünitenin değişimi",
       eye: [0.4, 0.64, 1],
