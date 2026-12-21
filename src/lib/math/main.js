@@ -285,11 +285,16 @@ canvas.onpointerdown = (event) => {
 }
 canvas.onpointermove = (event) => {
   if (!drag || event.pointerId !== drag.pointerId) return
+  state.dragging = true
   rotate((event.clientY - drag.clientY) * 0.009, (event.clientX - drag.clientX) * 0.009)
   drag = event
 }
 canvas.onlostpointercapture = () => {
   drag = null
+  if (state.dragging) {
+    state.dragging = false
+    request()
+  }
 }
 canvas.onkeydown = (event) => {
   const keys = {
