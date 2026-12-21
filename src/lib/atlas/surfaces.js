@@ -159,7 +159,8 @@ export const surfaces = {
     tendon: [32, 50, 51],
     cell: [40, 43, 44, 45, 46, 47, 48, 49, 52],
     water: [39],
-    protein: [42],
+    protein: [53],
+    solution: [42],
   }),
   lenf: palette("vessel", {
     gland: [4, 5, 6, 7],

@@ -1,13 +1,13 @@
 import * as T from "three"
 import { readAtlas, references } from "./hareket/atlas.js"
 import { grid, path, tau, sin, cos, PI } from "./organ/shape.js"
-import { seeded } from "./lab/kit.js"
+import { show } from "./biyoloji/forms.js"
+import { seeded, num } from "./lab/kit.js"
 import { finish } from "./lab/materials.js"
 import {
   artery,
   vein,
   plasma,
-  lymph,
   rbc,
   oxygen,
   shell,
@@ -153,7 +153,7 @@ function vessels(ctx) {
     [
       { id: 32, color: 0xe8c2a6, x0: -58, x1: -2, r0: 12.4, r1: 15, rough: (x, a) => 0.18 * sin(a * 9 + x * 0.2) },
       { id: 31, color: muscle, x0: -58, x1: 14, r0: 8.1, r1: 12.4, rough: smooth },
-      { id: 33, color: 0xf0cf73, x0: -58, x1: 24, r0: 7.55, r1: 8.1, rough: (x, a) => 0.22 * cos(a * 30) },
+      { id: 33, color: 0xf0cf73, x0: -58, x1: 24, r0: 7.55, r1: 8.1, rough: (_, a) => 0.22 * cos(a * 30) },
       { id: 30, color: 0xeab0a6, x0: -58, x1: 34, r0: 7.0, r1: 7.55 },
     ],
     A,
@@ -220,7 +220,7 @@ function vessels(ctx) {
     [26, 0.25],
     [38, -0.2],
   ])
-    redCell(ctx, 43, [x, -40.3, -0.6], 0.78, [0, PI / 2 + rot, 0], rbc)
+    redCell(ctx, 43, [x, -40, -0.15], 0.78, [0, PI / 2 + rot, 0], rbc)
   ctx.pin(35, [-6, -36.3, 1])
   ctx.pin(43, [26, -40, -0.4])
 }
@@ -240,18 +240,23 @@ function capillaryBed(ctx) {
       node[i].push([x, y, z])
     }
   }
+  // Her alyuvar, duvarı çizen eğrilerin merkezini izler.
+  const tracks = Array.from({ length: rows }, () => new T.CurvePath())
   const capillary = (a, b, k, wobble) => {
     const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + wobble, (a[2] + b[2]) / 2 + 2 * (rand() - 0.5)]
-    ctx.tube(35, [a, mid, b], 0.95, oxygen(k))
+    const points = [a, mid, b]
+    finish(ctx.tube(35, points, 0.95, oxygen(k)), "membrane", 0.42)
+    return new T.CatmullRomCurve3(points.map((p) => new T.Vector3(...p)))
   }
   for (let i = 0; i < cols; i++)
     for (let j = 0; j < rows; j++) {
       const k = (i + 0.5) / cols
-      capillary(node[i][j], node[i + 1][j], k, 2 * (rand() - 0.5))
+      tracks[j].add(capillary(node[i][j], node[i + 1][j], k, 2 * (rand() - 0.5)))
       if (j < rows - 1 && (i + j) % 2 === 0) capillary(node[i][j], node[i + 1][j + 1], k, 1.5 * (rand() - 0.5))
       if (j < rows - 1 && i % 3 === 1) capillary(node[i][j], node[i][j + 1], k, 0)
     }
-  for (const j of [0, rows - 1].concat([1, 2, 3])) {
+  for (let j = 0; j < rows; j++) {
+    for (let i = 1; i < cols; i++) finish(ctx.ball(35, node[i][j], 0.95, oxygen(i / cols)), "membrane", 0.35)
     ctx.ball(35, node[0][j], 1.05, oxygen(0))
     ctx.ball(35, node[cols][j], 1.05, oxygen(1))
   }
@@ -270,14 +275,14 @@ function capillaryBed(ctx) {
     const start = drain[0]
     ctx.tube(37, [node[cols][j], [start[0] - 0.4, (start[1] + node[cols][j][1]) / 2, (start[2] + node[cols][j][2]) / 2], start], [1.05, 1.6, 2.4], vein)
   }
-  // Doku hücreleri ağın gözlerine yerleşir.
+  // Doku hücreleri ağın arkasında yer alır.
   tissueCells(ctx, 40, {
     x0: -34,
     x1: 34,
     y0: -24,
     y1: 24,
-    z0: -12,
-    z1: -5,
+    z0: -13,
+    z1: -10,
     n: 26,
     seed: 5,
     size: 5.4,
@@ -286,23 +291,22 @@ function capillaryBed(ctx) {
   lymphCapillary(
     ctx,
     41,
-    path(16, (t) => [-18 + 50 * t, 4 - 30 * t * t + 3 * sin(t * 5), 5 + 2 * sin(t * 4)]),
+    path(16, (t) => [-18 + 50 * t, 4 - 30 * t * t + 3 * sin(t * 5), 8 + 0.6 * sin(t * 4)]),
     2.1,
     { open: 0.6 },
   )
   // Tek sıra hâlinde ilerleyen alyuvarlar oksijen bıraktıkça koyulaşır.
-  const routes = [1, 2, 3].map((j) => [feed[18], feed[24], ...node.map((col) => col[j]), drain[0], drain[12]])
+  const axis = new T.Vector3(0, 0, 1)
   const from = new T.Color(rbc).convertLinearToSRGB(),
     to = new T.Color(0x6b2c4a).convertLinearToSRGB()
-  for (const [r, pts] of routes.entries()) {
-    const track = new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p)))
-    const cellsOn = Array.from({ length: 5 }, () => redCell(ctx, 43, pts[0], 0.24, [0, 0, 0]))
+  for (const r of [1, 2, 3]) {
+    const track = tracks[r]
+    const cellsOn = Array.from({ length: 5 }, () => redCell(ctx, 43, node[0][r], 0.205))
     ctx.animate((t) =>
       cellsOn.forEach((m, i) => {
         const u = (t + i / 5 + r * 0.07) % 1
-        track.getPointAt(u, m.position)
-        const d = track.getTangentAt(u)
-        m.rotation.set(0, Math.atan2(-d.z, d.x) + PI / 2, Math.atan2(d.y, Math.hypot(d.x, d.z)))
+        track.getPoint(u, m.position)
+        m.quaternion.setFromUnitVectors(axis, track.getTangent(u))
         const k = Math.min(1, Math.max(0, (m.position.x + 34) / 68))
         m.userData.pigment.copy(from).lerp(to, k)
         m.scale.setScalar(Math.max(0.001, Math.min(1, u * 20, (1 - u) * 20)))
@@ -310,19 +314,20 @@ function capillaryBed(ctx) {
     )
   }
   // Doku sıvısı: ağı ve hücreleri saran ince, saydam katman.
-  const fluid = ctx.box(39, [0, 0, -3], [80, 56, 22], 0xbfe0e6)
+  const fluid = ctx.box(39, [0, 0, -4], [80, 60, 31], 0xbfe0e6)
   finish(fluid, "water", 0.12)
   ctx.pin(39, [-30, 25, 7])
   ctx.pin(36, [-50, 11, -1])
   ctx.pin(37, [52, -5, -2])
   ctx.pin(35, [node[3][2][0] + 4, node[3][2][1], node[3][2][2]])
-  ctx.pin(41, [-15, 4.5, 6])
-  ctx.pin(43, [-20, node[0][1][1] + 6, 2])
+  ctx.pin(41, [-15, 4.5, 8])
+  ctx.pin(43, tracks[2].getPoint(0.34).toArray())
   ctx.pin(40, [10, 16, -8])
 }
 
 // Klasik Starling modeli: kan basıncı 32 → 15 mmHg, plazma proteinlerinin ozmotik basıncı 22 mmHg.
 const pressure = (t) => 32 - 17 * t
+const oncotic = 22
 function exchange(ctx) {
   const r = 7.4
   // Endotel hücreleri, aralarında dar yarıklar bırakan eğri plakalar.
@@ -348,7 +353,7 @@ function exchange(ctx) {
   for (let i = 0; i < 36; i++) {
     const a = PI + PI * rand(),
       rr = (r - 1.2) * Math.sqrt(rand())
-    ctx.ball(42, [-54 + 108 * rand(), rr * cos(a), rr * sin(a) * 0.9], 0.55, protein)
+    ctx.ball(53, [-54 + 108 * rand(), rr * cos(a), rr * sin(a) * 0.9], 0.55, protein)
   }
   for (let i = 0; i < 7; i++) {
     const x = -48 + i * 16
@@ -361,15 +366,15 @@ function exchange(ctx) {
   finish(fluid, "water", 0.1)
   // Lenf kılcalı damarın altından kör uçla başlar ve fazla sıvıyı alır.
   lymphCapillary(ctx, 41, path(10, (t) => [-6 + 62 * t, -13 - 3 * t, 4 - 2 * t]), 2.6, { open: 1 })
-  // Atardamar ucunda sıvı dışarı, toplardamar ucunda içeri geçer.
-  const gaps = [-37.3, -18.6, 0.1, 18.8, 37.5]
+  // Klasik modelde atardamar ucunda sıvı dışarı, toplardamar ucunda içeri geçer.
+  const gaps = Array.from({ length: 5 }, (_, i) => -56 + (i + 1) * 18.7)
   for (const [i, x] of gaps.slice(0, 2).entries()) {
-    stream(ctx, [[x, 0, -2], [x, -4, -6.5], [x - 1, -9, -9], [x - 3, -17, -9]], water, 0.55, 4, i * 0.3)
+    stream(ctx, [[x, 0, -2], [x, -4, -6.5], [x, -6, -8], [x - 1, -9, -9], [x - 3, -17, -9]], water, 0.55, 4, i * 0.3)
     stream(ctx, [[x, 2, -2], [x + 0.5, 5, -6.8], [x + 2, 11, -9], [x + 1, 18, -10]], gas, 0.6, 3, 0.15 + i * 0.2)
     stream(ctx, [[x, 1, -1.5], [x, -5, -7], [x + 2, -12, -8], [x + 6, -19, -7]], sugar, 0.6, 3, 0.5 + i * 0.1)
   }
   for (const [i, x] of gaps.slice(3).entries()) {
-    stream(ctx, [[x + 3, -17, -9], [x + 1, -9, -9], [x, -4, -6.5], [x, 0, -2]], water, 0.55, 4, i * 0.25)
+    stream(ctx, [[x + 3, -17, -9], [x + 1, -9, -9], [x, -6, -8], [x, -4, -6.5], [x, 0, -2]], water, 0.55, 4, i * 0.25)
     stream(ctx, [[x - 2, 18, -10], [x - 1, 11, -9], [x, 5, -6.8], [x, 2, -2]], waste, 0.6, 3, 0.3 + i * 0.2)
   }
   // Damara dönmeyen sıvı lenf kılcalına girer.
@@ -380,7 +385,7 @@ function exchange(ctx) {
     gauge.position.x = -54 + 108 * t
   })
   ctx.pin(35, [-30, r + 0.2, -2])
-  ctx.pin(42, [-26, -3, -3])
+  ctx.pin(53, [-26, -3, -3])
   ctx.pin(43, [-48, 0, -2])
   ctx.pin(39, [-46, -10, -2])
   ctx.pin(40, [20, 20, -6])
@@ -392,23 +397,17 @@ function components(ctx) {
   const x = -44,
     h = 62,
     bottom = -31
+  // Düz tabanlı tüpte kesit sabittir. Katman yüksekliği hacim payını verir.
   const layers = [
-    [43, 0, 0.44, 0x8f1d24, "solution"],
-    [52, 0.44, 0.456, 0xf3efe4, "cell"],
-    [42, 0.456, 1, plasma, "solution"],
+    [43, 0, 0.445, 0x8f1d24],
+    [52, 0.445, 0.45, 0xf3efe4],
+    [42, 0.45, 1, plasma],
   ]
   const R = 7.6
   for (const [id, a, b, c] of layers) {
     const y0 = bottom + a * h,
       y1 = bottom + b * h
-    const profile = [
-      [0.001, y0],
-      [R - 0.3, y0],
-      [R, y0 + 0.3],
-      [R, y1 - 0.2],
-      [R - 0.2, y1],
-      [0.001, y1],
-    ]
+    const profile = [[0, y0], [R, y0], [R, y1], [0, y1]]
     const lathe = new T.LatheGeometry(
       profile.map(([r, y]) => new T.Vector2(r, y)),
       64,
@@ -421,9 +420,9 @@ function components(ctx) {
     0,
     new T.LatheGeometry(
       [
-        [0.001, bottom - 9],
-        [3, bottom - 8],
-        [R + 0.6, bottom + 1],
+        [0, bottom - 0.8],
+        [R, bottom - 0.8],
+        [R + 0.6, bottom],
         [R + 0.6, bottom + h + 12],
         [R + 1.2, bottom + h + 13],
       ].map(([r, y]) => new T.Vector2(r, y)),
@@ -433,8 +432,6 @@ function components(ctx) {
   )
   glass.position.x = x
   finish(glass, "glass", 0.12)
-  // Tüpün dibi konik. Alyuvar katmanını içeride tamamla.
-  ctx.mesh(43, new T.LatheGeometry([[0.001, bottom - 7.7], [2.6, bottom - 7.2], [R - 0.2, bottom + 0.3], [0.001, bottom + 0.3]].map(([r, y]) => new T.Vector2(r, y)), 64), 0x8f1d24).position.x = x
   ctx.pin(42, [x + 4, bottom + 0.75 * h, 6])
   ctx.pin(52, [x + 5, bottom + 0.448 * h, 5.5])
 
@@ -450,7 +447,7 @@ function components(ctx) {
   const stack = ctx.group()
   for (let i = 0; i < 4; i++) {
     const m = ctx.mesh(43, disc(s * 0.9), 0xb12f31, stack)
-    m.position.set(i * 1.9, 0, 0)
+    m.position.set(i * 2.45, 0, 0)
     m.rotation.set(0, PI / 2 - 0.25, 0)
   }
   stack.position.set(-23, row1 - 22, 0)
@@ -462,7 +459,7 @@ function components(ctx) {
       grid(40, 56, (u, v) => {
         const b = (u - 0.5) * PI,
           a = v * tau
-        const k = r * (1 + 0.035 * sin(5 * a + 3 * b) + 0.02 * cos(9 * a))
+        const k = r * (1 + cos(b) * (0.035 * sin(5 * a + 3 * b) + 0.02 * cos(9 * a)))
         return [p[0] + k * cos(b) * cos(a), p[1] + k * sin(b), p[2] + k * cos(b) * sin(a)]
       }),
       color,
@@ -512,7 +509,7 @@ function components(ctx) {
     grid(32, 48, (u, v) => {
       const b = (u - 0.5) * PI,
         a = v * tau
-      const k = 3.6 * (1 + 0.04 * sin(4 * a + b))
+      const k = 3.6 * (1 + 0.04 * sin(4 * a + b) * cos(b))
       return [p[0] + 0.3 + k * cos(b) * cos(a), p[1] + 0.2 + k * sin(b), p[2] + k * cos(b) * sin(a)]
     }),
     0x463c8c,
@@ -548,7 +545,6 @@ function components(ctx) {
 // Pıhtılaşma: damar daralması → kan pulcuğu tıkacı → fibrin ağı.
 const phase = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)))
 function clot(ctx) {
-  const tear = (x, a) => Math.abs(x) < 7 && Math.abs(a - 1.62 * PI) < 0.42
   const wallGroup = ctx.group()
   const R = 16
   // Dış tabaka sağlam kalır. Yırtık iç ve orta tabakadadır, alttaki kollajen açığa çıkar.
@@ -606,44 +602,47 @@ function clot(ctx) {
       const k = phase(t, 0.18 + 0.012 * i, 0.42 + 0.012 * i)
       g.position.lerpVectors(start, home, k * k * (3 - 2 * k))
       g.rotation.set(i, i * 0.5 + t * 2 * (1 - k), 0)
-      const on = phase(t, 0.42, 0.55)
+      show(g, k > 0)
+      const on = phase(k, 0.75, 1)
       spikes.scale.setScalar(Math.max(0.001, on))
       g.scale.setScalar(Math.max(0.001, Math.min(1, phase(t, 0.16 + 0.012 * i, 0.2 + 0.012 * i))))
-      g.position.multiply(new T.Vector3(1, 1, 1).set(1, wallGroup.scale.y, wallGroup.scale.z))
+      g.position.multiply(wallGroup.scale)
     })
   })
   // 3. Fibrin iplikleri tıkacın üzerinde ağ örer, alyuvarları yakalar.
   for (let i = 0; i < 34; i++) {
     const a = 1.62 * PI + 0.9 * (rand() - 0.5),
       b = 1.62 * PI + 0.9 * (rand() - 0.5)
-    const p0 = [16 * (rand() - 0.5), (R - 1.5 - 7 * rand()) * cos(a), (R - 1.5 - 7 * rand()) * sin(a)]
-    const p1 = [16 * (rand() - 0.5), (R - 2 - 8 * rand()) * cos(b), (R - 2 - 8 * rand()) * sin(b)]
-    const g = ctx.group()
+    const point = (angle, r) => [16 * (rand() - 0.5), r * cos(angle), r * sin(angle)]
+    const p0 = point(a, R - 1.5 - 7 * rand())
+    const p1 = point(b, R - 2 - 8 * rand())
+    const g = ctx.group(wallGroup)
     g.position.set(...p0)
     const d = p1.map((v, k) => v - p0[k])
     ctx.tube(50, [[0, 0, 0], [d[0] * 0.5 + rand() - 0.5, d[1] * 0.5 + rand() - 0.5, d[2] * 0.5], d], 0.16, 0xf2e2a2, g)
     ctx.animate((t) => {
       const k = phase(t, 0.55 + 0.008 * i, 0.82 + 0.004 * i)
       g.scale.setScalar(Math.max(0.001, k))
-      g.position.set(p0[0], p0[1] * wallGroup.scale.y, p0[2] * wallGroup.scale.z)
+      show(g, k > 0)
     })
   }
   // Ağa takılan alyuvarlar ve akmaya devam edenler.
   for (let i = 0; i < 7; i++) {
-    const a = 1.62 * PI + 0.6 * (rand() - 0.5),
-      rr = R - 3 - 5 * rand()
-    const m = redCell(ctx, 43, [12 * (rand() - 0.5), rr * cos(a), rr * sin(a)], 0.95, [rand() * 3, rand() * 3, 0], rbc)
+    const a = 1.62 * PI + 0.25 * sin(i * 2),
+      rr = 9 + 1.4 * cos(i * 2)
+    const m = redCell(ctx, 43, [-7.5 + i * 2.5, rr * cos(a), rr * sin(a)], 0.78, [0.3 * sin(i), PI / 2 + 0.25 * cos(i), 0], rbc)
     const home = m.position.clone()
     ctx.animate((t) => {
       const k = phase(t, 0.62 + 0.03 * i, 0.72 + 0.03 * i)
       m.scale.setScalar(Math.max(0.001, k))
-      m.position.set(home.x, home.y * wallGroup.scale.y, home.z * wallGroup.scale.z)
+      show(m, k > 0)
+      m.position.copy(home).multiply(wallGroup.scale)
     })
   }
   for (let i = 0; i < 6; i++) {
     const m = redCell(ctx, 43, [0, 0, 0], 0.95, [i, 0.5 * i, 0], rbc)
-    const y = 6 * sin(i * 2.3),
-      z = -4 + 4 * cos(i * 1.9)
+    const y = -5 + 2.5 * sin(i * 2.3),
+      z = -3 + 2 * cos(i * 2.45)
     ctx.animate((t) => {
       const u = (t * 1.6 + i / 6) % 1
       m.position.set(-48 + 96 * u, y * wallGroup.scale.y, z * wallGroup.scale.z)
@@ -661,19 +660,19 @@ function clot(ctx) {
 export default {
   parts: [
     [1, "Aort", "Aorta", trunk, "Sol karıncıktan çıkan en büyük atardamardır. Yay yaparak göğüs ve karın boyunca iner, vücut dolaşımının bütün atardamarları ondan ayrılır.", "Aort yayından boyna ve kollara giden dalları bul."],
-    [2, "Ortak şah atardamarı", "Arteria carotis communis", trunk, "Boynun iki yanında yükselir, başı ve beyni besleyen iç ve dış dallara ayrılır.", "Boynunda nabzını hissettiğin damar budur."],
+    [2, "Ortak şah atardamarları", "Arteriae carotides communes", trunk, "Boynun iki yanında yükselir, başı ve beyni besleyen iç ve dış dallara ayrılırlar. Sağ ortak şah atardamarı, burada aynı renkle gösterilen kol-baş atardamarından çıkar.", "Boynunda nabzını hissettiğin damar budur."],
     [3, "Köprücük altı atardamarı", "Arteria subclavia", trunk, "Köprücük kemiğinin altından geçerek kola uzanır. Beyne giden omur atardamarını da verir.", "Sağda kol-baş atardamarından, solda doğrudan aort yayından çıkar."],
     [4, "Kol atardamarları", "Arteria axillaris, brachialis, radialis et ulnaris", trunk, "Koltuk altı, kol, döner ve dirsek atardamarları kanı omuzdan parmaklara kadar götürür.", "Bilekten nabız, başparmak tarafındaki döner (radial) atardamardan alınır."],
     [5, "Kalça atardamarları", "Arteriae iliacae", trunk, "Karın aortu bel hizasında sağ ve sol ortak kalça atardamarlarına ayrılır. Bunlar leğen organlarına ve bacağa kan götürür.", "Aortun alt ucundaki çatallanmayı bul."],
-    [6, "Bacak atardamarları", "Arteria femoralis, poplitea et tibiales", trunk, "Uyluk atardamarı diz arkasında diz arkası atardamarına, oradan ön ve arka kaval kemiği atardamarlarına devam eder.", "Kasıkta uyluk atardamarının nabzı hissedilebilir."],
+    [6, "Bacak atardamarları", "Arteriae femoralis, poplitea et tibiales", trunk, "Uyluk atardamarı diz arkasında diz arkası atardamarına, oradan ön ve arka kaval kemiği atardamarlarına devam eder.", "Kasıkta uyluk atardamarının nabzı hissedilebilir."],
     [7, "Böbrek atardamarı", "Arteria renalis", trunk, "Karın aortundan doğrudan ayrılır. Dinlenirken kalbin pompaladığı kanın yaklaşık beşte biri böbreklere gider.", "Kısa ve kalın olması, böbreğe yüksek basınçla kan ulaşmasını sağlar."],
     [8, "Akciğer atardamarı", "Truncus pulmonalis et arteriae pulmonales", trunk, "Sağ karıncıktan çıkar ve oksijeni az kanı akciğerlere taşır. Kalpten kan götürdüğü için atardamardır.", "Atardamar olduğu hâlde oksijeni az kan taşıdığı için mavi boyandı."],
     [9, "Üst ana toplardamar", "Vena cava superior", trunk, "Baş, boyun ve kollardan gelen oksijeni az kanı sağ kulakçığa getirir.", "Kalbin hemen üstünde, aortun sağında yer alır."],
     [10, "Alt ana toplardamar", "Vena cava inferior", trunk, "Karın, leğen ve bacaklardan gelen kanı sağ kulakçığa getirir. Vücudun en kalın toplardamarıdır.", "Karın aortunun sağında ona paralel uzanır."],
-    [11, "İç şah toplardamarı", "Vena jugularis interna et vena brachiocephalica", trunk, "Beyin, yüz ve boyundan gelen kanı toplar. Köprücük altı toplardamarıyla birleşerek kol-baş toplardamarını oluşturur.", "Ortak şah atardamarının yanında aşağı iner."],
+    [11, "İç şah ve kol-baş toplardamarları", "Vena jugularis interna et vena brachiocephalica", trunk, "İç şah toplardamarı beyin, yüz ve boyundan gelen kanı toplar. Köprücük altı toplardamarıyla birleşerek kol-baş toplardamarını oluşturur.", "Ortak şah atardamarının yanında aşağı iner."],
     [12, "Kol toplardamarları", "Venae membri superioris", trunk, "Derin toplardamarlar atardamarlara eşlik eder. Deri altındaki yüzeysel toplardamarlar kolun iki yanından yükselir.", "Kan tahlilinde kan, dirsek içindeki yüzeysel toplardamardan alınır."],
     [14, "Bacak toplardamarları", "Vena femoralis, poplitea et venae iliacae", trunk, "Bacaktan gelen kanı yerçekimine karşı yukarı taşır. Kapakçıklar ve çevredeki kasların sıkıştırması kanın geri kaçmasını önler.", "Yürürken baldır kasları bu damarları pompa gibi sıkar."],
-    [15, "Saphen toplardamarı", "Vena saphena magna et parva", trunk, "Bacağın deri altındaki yüzeysel toplardamarlarıdır. Büyük saphen toplardamarı ayak bileğinden kasığa kadar uzanır.", "Kapakçıkları yetersiz kalırsa toplardamar genişler ve varis oluşabilir."],
+    [15, "Safen toplardamarları", "Venae saphenae magna et parva", trunk, "Bacağın deri altındaki yüzeysel toplardamarlarıdır. Büyük safen toplardamarı ayak bileğinden kasığa kadar uzanır.", "Kapakçıkları yetersiz kalırsa toplardamar genişler ve varis oluşabilir."],
     [16, "Kapı toplardamarı", "Vena portae hepatis", trunk, "Mide, bağırsaklar ve dalaktan gelen, sindirilmiş besinlerce zengin kanı kalbe değil karaciğere taşır.", "Karaciğerin içinde yeniden kılcallara ayrılır."],
     [17, "Akciğer toplardamarları", "Venae pulmonales", trunk, "Akciğerlerden oksijence zengin kanı sol kulakçığa getirir. Kalbe kan getirdikleri için toplardamardır.", "Toplardamar oldukları hâlde oksijeni bol kan taşıdıkları için kırmızı boyandı."],
     [18, "Böbrek toplardamarı", "Vena renalis", trunk, "Böbrekte süzülüp düzenlenmiş kanı alt ana toplardamara taşır.", "Sol böbrek toplardamarı aortun önünden geçtiği için daha uzundur."],
@@ -689,8 +688,8 @@ export default {
     [36, "Atardamarcık", "Arteriola", bed, "Atardamarların dokuya giren en ince dallarıdır. Halka kasları kasılınca kılcal ağa giden kan azalır.", "Halka biçimli düz kas hücrelerini bul."],
     [37, "Toplardamarcık", "Venula", bed, "Kılcal damarların birleşmesiyle oluşur ve kanı toplardamarlara iletir.", "Çapı kılcallardan büyük, duvarı atardamarcıktan incedir."],
     [38, "Damar duvarı damarları", "Vasa vasorum", wall, "Kalın damar duvarının dış katmanlarını besleyen küçük atardamar ve toplardamarlardır.", "Büyük damarların kendi kılcalları dış tabakada bulunur."],
-    [39, "Doku sıvısı", "Liquor interstitialis", bed, "Hücrelerin arasını dolduran sıvıdır. Kılcal damardan süzülür, besin ve oksijen hücrelere bu sıvı içinden ulaşır. Fazlası birikirse ödem oluşur.", "Plazma proteinleri azalınca sıvı damara dönemez ve dokuda birikir."],
-    [40, "Doku hücresi", "Cellula", bed, "Kılcal damarlardan gelen oksijen ve besini kullanır, karbondioksit ve atıkları doku sıvısına verir.", "Hiçbir hücre en yakın kılcal damardan çok uzakta değildir."],
+    [39, "Doku sıvısı", "Liquor interstitialis", bed, "Hücrelerin arasını dolduran sıvıdır. Kılcal damardan süzülür, besin ve oksijen hücrelere bu sıvı içinden ulaşır. Fazlası birikirse ödem oluşur.", "Plazma proteinlerinin azalması dokuda sıvı birikmesine yol açabilir."],
+    [40, "Doku hücresi", "Cellula", bed, "Kılcal damarlardan gelen oksijen ve besini kullanır, karbondioksit ve atıkları doku sıvısına verir.", "Kılcal ağ ile hücreler arasındaki kısa mesafe difüzyonu kolaylaştırır."],
     [41, "Lenf kılcalı", "Vas lymphocapillare", bed, "Ucu kapalıdır. Birbirinin üzerine binen endotel hücreleri, kana dönmeyen doku sıvısının içeri girmesine izin verir.", "Lenf sistemi modelinde bu sıvının toplardamarlara dönüşünü izle."],
     [42, "Plazma", "Plasma sanguinis", blood, "Kan hacminin yaklaşık %55'ini oluşturan sarımsı sıvıdır. Büyük bölümü sudur. Proteinler, tuzlar, besinler, hormonlar, gazlar ve atıklar taşır.", "Albümin gibi büyük proteinler damarda kalarak suyu geri çeker."],
     [43, "Alyuvar", "Erythrocytus", blood, "Ortası iki yandan çökük, çekirdeksiz bir disktir. Hemoglobini sayesinde oksijen ve bir kısım karbondioksit taşır. Kan hacminin yaklaşık %40–45'ini oluşturur.", "Çukur yüzey, hücrenin hacmine göre yüzeyini büyütür."],
@@ -702,6 +701,7 @@ export default {
     [49, "Kan pulcuğu", "Thrombocytus", blood, "Kemik iliğindeki dev hücrelerden kopan çekirdeksiz hücre parçalarıdır. Damar zedelenince yapışıp tıkaç oluşturur ve pıhtılaşmayı başlatır.", "Etkinleşince yuvarlak diskten uzantılı bir biçime geçer."],
     [50, "Fibrin ağı", "Fibrinum", blood, "Plazmadaki çözünür fibrinojen, pıhtılaşmanın son adımında trombin etkisiyle çözünmez fibrin ipliklerine dönüşür. Ağ, kan hücrelerini tutarak pıhtıyı sağlamlaştırır.", "İpliklerin arasına takılan alyuvarlar pıhtıya kırmızı rengini verir."],
     [51, "Kollajen lifleri", "Fibrae collagenosae", wall, "Zedelenen damar duvarında açığa çıkar. Kan pulcukları bu liflere tutunarak etkinleşir.", "Sağlam damarda endotel bu lifleri kandan ayırır."],
+    [53, "Plazma proteinleri", "Proteina plasmatis", blood, "Albümin gibi büyük proteinlerin çoğu kılcal damarda kalır ve plazmanın kolloid ozmotik basıncına katkıda bulunur.", "Sarı proteinleri damar duvarından geçen küçük taneciklerle karşılaştır."],
     [52, "Akyuvar ve kan pulcuğu tabakası", "Leucocyti et thrombocyti", blood, "Santrifüjde plazma ile alyuvarlar arasında kalan ince beyaz tabakadır. Kan hacminin %1'inden azını oluşturur.", "Akyuvarlar alyuvarlardan büyük ama sayıca çok azdır."],
   ],
   sources: [
@@ -737,6 +737,7 @@ export default {
       eye: [0.15, 0.3, 1],
       labels: [36, 35, 37, 41, 40, 39, 43],
       motion: "Kanın kılcal ağdaki yolu",
+      trackMotion: true,
       seconds: 9,
       draw: capillaryBed,
     },
@@ -745,30 +746,23 @@ export default {
       hash: "alisveris",
       hint: "Klasik Starling modeli: atardamar ucunda kan basıncı ozmotik basınçtan büyüktür ve sıvı dokuya geçer, toplardamar ucunda tersi olur. Damara dönmeyen sıvıyı lenf kılcalı toplar.",
       eye: [0.08, 0.36, 1],
-      labels: [35, 42, 43, 39, 40, 41],
+      labels: [35, 53, 43, 39, 40, 41],
       motion: "Ölçüm halkasını damar boyunca kaydır",
       seconds: 10,
       caption: (t) => {
         const bp = pressure(t),
-          net = bp - 22
-        return (
-          "Kan basıncı " +
-          bp.toFixed(0) +
-          " mmHg · Ozmotik basınç 22 mmHg · " +
-          (Math.abs(net) < 0.5
-            ? "Net akış yok"
-            : net > 0
-              ? "Net " + net.toFixed(0) + " mmHg dokuya doğru"
-              : "Net " + (-net).toFixed(0) + " mmHg damara doğru") +
-          ". Güncel ölçümlere göre çoğu dokuda sıvının büyük kısmı kana lenf yoluyla döner."
-        )
+          net = bp - oncotic
+        const direction = net > 0 ? "dokuya" : "damara"
+        const flow = Math.abs(net) < 0.05 ? "Net basınç ≈ 0 mmHg" : "Net " + num(Math.abs(net)) + " mmHg " + direction + " doğru"
+        return "Klasik Starling modeli · Kan basıncı " + num(bp) + " mmHg · Onkotik basınç " + oncotic + " mmHg · " + flow +
+          ". Çoğu dokuda süzülen sıvının büyük kısmı kana lenf yoluyla döner."
       },
       draw: exchange,
     },
     {
       name: "Kanın bileşenleri",
       hash: "bilesenler",
-      hint: "Santrifüj edilen kan üç katmana ayrılır. Sağdaki hücreler birbirine göre gerçek boyut oranlarında çizildi.",
+      hint: "Pıhtılaşması önlenip santrifüj edilen kan üç katmana ayrılır. Sağdaki hücreler birbirine göre gerçek boyut oranlarında çizildi.",
       eye: [0, 0.08, 1],
       labels: [42, 52, 43, 44, 45, 46, 47, 48, 49],
       draw: components,
@@ -781,6 +775,7 @@ export default {
       labels: [30, 31, 32, 51, 49, 50, 43],
       motion: "Pıhtılaşma",
       seconds: 10,
+      trackMotion: true,
       inspectAt: { 49: 0.6, 50: 1 },
       samples: [0, 1],
       caption: (t) =>

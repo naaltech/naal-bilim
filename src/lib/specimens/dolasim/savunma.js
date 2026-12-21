@@ -59,7 +59,7 @@ export function cell(ctx, id, p, r, color, { alpha = 0.34, squash = [1, 1, 1], s
     grid(44, 60, (u, v) => {
       const b = (u - 0.5) * PI,
         a = v * tau
-      const k = r * (1 + ruffle * sin(5 * a + 3 * b + seed) + 0.6 * ruffle * cos(9 * a - 2 * b + seed * 2))
+      const k = r * (1 + ruffle * cos(b) * (sin(5 * a + 3 * b + seed) + 0.6 * cos(9 * a - 2 * b + seed * 2)))
       return [p[0] + squash[0] * k * cos(b) * cos(a), p[1] + squash[1] * k * sin(b), p[2] + squash[2] * k * cos(b) * sin(a)]
     }),
     color,
@@ -75,7 +75,7 @@ export function nucleusBall(ctx, id, p, r, color = 0x5a4790, parent) {
     grid(30, 44, (u, v) => {
       const b = (u - 0.5) * PI,
         a = v * tau
-      const k = r * (1 + 0.06 * sin(4 * a + 2 * b) + 0.03 * cos(11 * a))
+      const k = r * (1 + cos(b) * (0.06 * sin(4 * a + 2 * b) + 0.03 * cos(11 * a)))
       return [p[0] + k * cos(b) * cos(a), p[1] + 0.9 * k * sin(b), p[2] + k * cos(b) * sin(a)]
     }),
     color,

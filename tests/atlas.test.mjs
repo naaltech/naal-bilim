@@ -1,7 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { readFile, access } from "node:fs/promises"
-import { Scene, MeshBasicMaterial } from "three"
+import { Scene, MeshBasicMaterial, Vector3, Raycaster, DoubleSide } from "three"
 import { modelCitation } from "../src/lib/atlas/license.ts"
 import { topics, atlases } from "../src/lib/topics.ts"
 import { sheet } from "../src/lib/specimens/biyoloji/forms.js"
@@ -295,4 +295,140 @@ test("Lizozomda sindirim ürünleri ve koful geri sarıldığında doğru zamand
       for (const id of cargo) assert.equal(visible.has(id), t < 1)
     }
   }
+})
+
+function section(slug, hash) {
+  const view = files.get(slug).views.find((v) => v.hash === hash)
+  const scene = new Scene()
+  const model = buildView(view, 0, scene, new MeshBasicMaterial({ side: DoubleSide }), slug)
+  const at = (time) => {
+    model.advance(time)
+    scene.updateMatrixWorld(true)
+    return (id) => model.objects.filter((m) => m.userData.id === id && !m.userData.absent)
+  }
+  return { at, view }
+}
+
+test("Santrifüj tüpünde plazma yaklaşık %55, akyuvar ve pulcuk katmanı %1'in altındadır", () => {
+  const part = section("kan", "bilesenler").at(0)
+  const layers = [43, 52, 42].map((id) => part(id).find((m) => m.position.x < -30).geometry.boundingBox)
+  const [red, white, plasma] = layers
+  assert.equal(red.max.y, white.min.y)
+  assert.equal(white.max.y, plasma.min.y)
+  const fraction = (box) => (box.max.y - box.min.y) / (plasma.max.y - red.min.y)
+  assert.ok(Math.abs(fraction(plasma) - 0.55) < 0.001)
+  assert.ok(fraction(white) > 0 && fraction(white) < 0.01)
+})
+
+test("Klasik Starling modelinde net basınç ve yön, halkanın konumuyla uyumludur", () => {
+  const { at, view } = section("kan", "alisveris")
+  for (const [t, result] of [[0, "10,0 mmHg dokuya"], [0.5, "1,5 mmHg dokuya"], [10 / 17, "≈ 0 mmHg"], [1, "7,0 mmHg damara"]]) {
+    const gauge = at(t)(0).find((m) => m.geometry.type === "TorusGeometry")
+    assert.ok(Math.abs(gauge.position.x - (108 * t - 54)) < 1e-5)
+    assert.ok(view.caption(t).includes(result))
+  }
+})
+
+test("Villusun süt kılcalı tepede kapalı, tabanda açık kalır", () => {
+  const part = section("lenf", "villus").at(0)
+  const walls = part(52).filter((m) => m.geometry.type !== "SphereGeometry")
+  const top = Math.max(...walls.map((m) => m.geometry.boundingBox.max.y))
+  const base = Math.min(...walls.map((m) => m.geometry.boundingBox.min.y))
+  for (const m of walls) {
+    const p = m.geometry.attributes.position
+    for (let i = 0; i < p.count; i++) {
+      const radius = Math.hypot(p.getX(i), p.getZ(i) + 1.5)
+      if (p.getY(i) === top) assert.ok(radius < 0.01)
+      if (p.getY(i) === base) assert.ok(radius > 2)
+    }
+  }
+})
+
+test("Lenf kapakçıklarının serbest kenarları akışta ayrılır ve dinlenmede yeniden birleşir", () => {
+  const { at } = section("lenf", "damar")
+  for (const t of [0, 0.125, 0.25, 0.5, 0.625, 1, 0]) {
+    const part = at(t)
+    const valves = part(27)
+    assert.equal(valves.length, 8)
+    for (const m of valves) {
+      const p = m.geometry.attributes.position
+      const opening = Math.abs(p.getY(p.count - 1))
+      if (t % 0.5 === 0.125) assert.ok(opening > 3)
+      else {
+        assert.ok(opening < 0.01)
+        const x = p.getX(p.count - 1)
+        for (const m of part(0)) assert.ok(Math.abs(m.position.x - x) > m.scale.x + 0.3)
+      }
+    }
+  }
+})
+
+test("Fagozom bakteriyi çevreler ve lizozomlarla kaynaşınca yerini fagolizozoma bırakır", () => {
+  const { at } = section("bagisiklik", "fagositoz")
+  const part = at(0.5)
+  const [sac] = part(22)
+  const [germ] = part(9)
+  const p = germ.geometry.attributes.position
+  for (let i = 0; i < p.count; i++) {
+    const local = new Vector3().fromBufferAttribute(p, i).applyMatrix4(germ.matrixWorld)
+    assert.ok(sac.worldToLocal(local).length() < 1)
+  }
+  for (const t of [0.42, 0.5, 0.57, 0.6]) {
+    const cells = at(t)
+    for (const lysosome of cells(23))
+      assert.ok(lysosome.position.distanceTo(sac.position) >= sac.scale.x + lysosome.scale.x)
+  }
+  for (const t of [0, 0.5, 1, 0]) {
+    const cells = at(t)
+    assert.equal(cells(22).length, Number(t === 0.5))
+    assert.equal(cells(24).length, Number(t === 1))
+    assert.equal(cells(23).length > 0, t < 1)
+  }
+})
+
+test("Kompleman tamamlanmadan su geçmez, halka oluşunca zarın iki katı da açıktır", () => {
+  const { at } = section("bagisiklik", "proteinler")
+  const through = new Raycaster(new Vector3(32.2, 12, 0.1), new Vector3(0, -1, 0))
+  for (const t of [0, 0.5, 0.9, 1, 0]) {
+    const part = at(t)
+    assert.equal(through.intersectObjects(part(33)).length, t < 0.8 ? 2 : 0)
+    assert.equal(part(0).some((m) => m.position.x > 20), t > 0.8)
+  }
+})
+
+test("Pıhtı, yangı ve bağışıklık evrelerinde gizli yapı dizinden açılabilir", () => {
+  for (const [slug, hash, ids] of [
+    ["kan", "pihti", [49, 50]],
+    ["bagisiklik", "yangi", [16, 17, 18]],
+    ["bagisiklik", "lenfositler", [41, 42, 43]],
+    ["bagisiklik", "hafiza", [42]],
+    ["bagisiklik", "alerji", [50, 51]],
+  ]) {
+    const { at, view } = section(slug, hash)
+    for (const id of ids) {
+      assert.equal(at(0)(id).length, 0)
+      assert.ok(at(view.inspectAt[id])(id).length > 0, hash + "/" + id)
+      assert.equal(at(0)(id).length, 0)
+    }
+  }
+})
+
+test("Kılcal damar kesitinde alyuvarlar endoteli delmez", () => {
+  const part = section("kan", "duvar").at(0)
+  const cells = part(43).filter((m) => m.position.y < -30)
+  assert.equal(cells.length, 2)
+  const vertex = new Vector3()
+  for (const m of cells) {
+    const p = m.geometry.attributes.position
+    for (let i = 0; i < p.count; i++) {
+      vertex.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld)
+      assert.ok(Math.hypot(vertex.y + 40, vertex.z) < 3.4)
+    }
+  }
+})
+
+test("Akciğer atardamarının dalları böbrek düzeyine inmez", () => {
+  const part = section("kan", "agac").at(0)
+  const top = Math.max(...part(7).map((m) => m.geometry.boundingBox.max.y))
+  assert.ok(part(8).every((m) => m.geometry.boundingBox.min.y > top))
 })

@@ -1,6 +1,7 @@
 import * as T from "three"
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js"
 import { grid, tau, sin, cos, PI } from "../organ/shape.js"
+import { finish } from "../lab/materials.js"
 import { seeded } from "../lab/kit.js"
 
 // Kan, lenf ve bağışıklık atlaslarının ortak doku parçaları.
@@ -31,12 +32,12 @@ export function shell(ctx, id, color, o, parent) {
     wall = (u) => r0 + (r1 - r0) * u
   const parts = [
     grid(n, m, (u, v) => at(along(u), round(v), r1)),
-    grid(n, m, (u, v) => at(along(u), round(v), r0)),
+    grid(n, m, (u, v) => at(along(1 - u), round(v), r0)),
     grid(3, m, (u, v) => at(x0, round(v), wall(u))),
-    grid(3, m, (u, v) => at(x1, round(v), wall(u))),
+    grid(3, m, (u, v) => at(x1, round(v), wall(1 - u))),
   ]
   if (a1 - a0 < tau - 1e-6)
-    for (const a of [a0, a1]) parts.push(grid(n, 3, (u, v) => at(along(u), a, wall(v))))
+    for (const a of [a0, a1]) parts.push(grid(n, 3, (u, v) => at(along(u), a, wall(a === a0 ? v : 1 - v))))
   return ctx.mesh(id, mergeGeometries(parts.map((g) => g.toNonIndexed())), color, parent)
 }
 
@@ -52,7 +53,7 @@ export function disc(scale = 1) {
     const r = sin((i / 40) * (PI / 2))
     profile.push(new T.Vector2(r * 3.91 * scale, -h(r) * 3.91 * scale - 0.001))
   }
-  return new T.LatheGeometry(profile, 48).rotateX(PI / 2)
+  return new T.LatheGeometry(profile.reverse(), 48).rotateX(PI / 2)
 }
 
 export function redCell(ctx, id, p, scale, rot = [0, 0, 0], color = rbc, parent) {
@@ -79,7 +80,7 @@ export function tissueCells(ctx, id, { x0, x1, z0, z1, y0, y1, n, seed = 3, size
       grid(26, 36, (u, v) => {
         const b = (u - 0.5) * PI,
           a = v * tau
-        const r = s * (1 + 0.1 * cos(3 * a + k) * cos(b) + 0.07 * sin(2 * b + 2 * a + k) + 0.035 * cos(7 * a - k))
+        const r = s * (1 + 0.1 * cos(3 * a + k) * cos(b) + (0.07 * sin(2 * b + 2 * a + k) + 0.035 * cos(7 * a - k)) * cos(b))
         return [p[0] + 1.18 * r * cos(b) * cos(a), p[1] + 0.82 * r * sin(b), p[2] + r * cos(b) * sin(a)]
       }),
       mix(tissue, 0xe7a58e, rand()),
@@ -100,7 +101,7 @@ export function tissueCells(ctx, id, { x0, x1, z0, z1, y0, y1, n, seed = 3, size
 
 // Ucu kapalı lenf kılcalı: endotel hücreleri birbirinin üzerine biner, aralar tek yönlü kapakçık gibi açılır.
 // Hücrelerin dış yüzüne bağlanan tutucu iplikler doku şişince aralıkları açar.
-export function lymphCapillary(ctx, id, points, r, { open = 0, color = lymph, anchors = true, anchor = 0, edge = id } = {}) {
+export function lymphCapillary(ctx, id, points, r, { open = 0, color = lymph, anchors = true, anchor = 0, edge = id, alpha = 1 } = {}) {
   const path = new T.CatmullRomCurve3(points.map((p) => new T.Vector3(...p)))
   const length = path.getLength()
   const flaps = Math.max(4, Math.round(length / 7))
@@ -122,7 +123,7 @@ export function lymphCapillary(ctx, id, points, r, { open = 0, color = lymph, an
         a1 = a0 + tau / 3 + 0.12
       const point = (u, v) => {
         const a = a0 + (a1 - a0) * v
-        const t = Math.min(0.999, Math.max(0, (i + border(a, i) * (1 - u) + (1.16 + border(a, i + 1)) * u) / flaps))
+        const t = Math.min(1, Math.max(0, (i + (i ? border(a, i) : 0) * (1 - u) + (1.16 + border(a, i + 1)) * u) / flaps))
         const [c, side, up] = frame(t)
         const tip = Math.min(1, Math.sqrt(Math.min(1, (t * length) / Math.min(r, length))))
         // Arka kenar içe doğru kalkar; aralık doku sıvısının girdiği tek yönlü kapıdır.
@@ -144,6 +145,7 @@ export function lymphCapillary(ctx, id, points, r, { open = 0, color = lymph, an
         ctx.tube(anchor, [p(-0.1, 0), p(2.6, 1.2), p(5, 0.4)], 0.12, 0xb59c74)
       }
     }
+  if (alpha < 1) for (const mesh of meshes) finish(mesh, "membrane", alpha)
   return meshes
 }
 
