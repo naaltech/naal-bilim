@@ -77,3 +77,24 @@ test("W kesiti sınırda, merkezde ve döndürülmüş hiperküpte", () => {
   assert.equal(section(rotated, 0).edges.length, 18)
   assert.equal(section(rotated, 2).vertices.length, 0)
 })
+
+test("Seyrek çizimde ağ tam bölünür, ızgara çizgileri yerinde kalır", async () => {
+  const { density } = await import("../src/lib/math/draw.js")
+  const lines = (count, grid) => {
+    const at = []
+    for (let i = 1; i <= count; i++) if (i % grid === 1 % grid) at.push((i - 1) / count)
+    return at.join()
+  }
+  for (const ribbon of [true, false])
+    for (const folding of [true, false]) {
+      const full = density(ribbon, folding, false),
+        light = density(ribbon, folding, true)
+      for (const d of [full, light]) {
+        for (const k of ["n", "m", "gridI", "gridJ"]) assert.ok(Number.isInteger(d[k]), `${k} = ${d[k]}`)
+        if (!ribbon) assert.ok(Number.isInteger(d.m / 2), "Klein iki yarı")
+      }
+      assert.equal(lines(light.n, light.gridI), lines(full.n, full.gridI))
+      assert.equal(lines(light.m, light.gridJ), lines(full.m, full.gridJ))
+      assert.ok(light.n * light.m <= (full.n * full.m) / 2)
+    }
+})

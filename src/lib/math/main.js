@@ -202,6 +202,7 @@ function render(now) {
     if ($("#route").textContent !== caption) $("#route").textContent = caption
   }
   if (klein) $("#distance").textContent = "%" + state.gap
+  state.moving = state.dragging || state.spin || state.assembling || (playing && !tracing())
   const hits = draw(ctx, state)
   if (hits != null) $("#slice-info").textContent = hits ? hits + " kesit köşesi" : "Bu konumda kesit yok."
 }
@@ -277,15 +278,16 @@ $("#plus").onclick = () => zoom(0.1)
 $("#minus").onclick = () => zoom(-0.1)
 $("#scale").onclick = () => zoom(0)
 $("#reset").onclick = reset
-let drag
+let drag, press
 canvas.onpointerdown = (event) => {
   if (!event.isPrimary) return
   canvas.setPointerCapture(event.pointerId)
-  drag = event
+  drag = press = event
 }
 canvas.onpointermove = (event) => {
   if (!drag || event.pointerId !== drag.pointerId) return
-  state.dragging = true
+  // Kısa, titrek dokunuşlar seyrek çizime geçirmez.
+  if (Math.hypot(event.clientX - press.clientX, event.clientY - press.clientY) > 4) state.dragging = true
   rotate((event.clientY - drag.clientY) * 0.009, (event.clientX - drag.clientX) * 0.009)
   drag = event
 }

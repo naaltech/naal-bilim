@@ -29,6 +29,21 @@ export function view(slug) {
 
 // Yol işareti ilerlerken sabit yüzeyi her karede yeniden tarama.
 let surfaceLayer
+// Sürüklerken ve kendiliğinden dönerken ağ seyrek çizilir; ızgara çizgilerinin
+// aralığı aynı kalır, hareket bitince tam ayrıntıya dönülür. Klein şişesinde
+// tüpün çevresi korunur (silüet ve ağız yuvarlak kalsın), yalnız boyu seyrekleşir.
+export function density(ribbon, folding, moving) {
+  const coarse = moving ? 2 : 1
+  const around = ribbon ? coarse : 1
+  return {
+    coarse,
+    n: (folding ? 72 : ribbon ? 108 : 120) / coarse,
+    m: (folding ? (ribbon ? 12 : 24) : ribbon ? 18 : 32) / around,
+    gridI: 4 / coarse,
+    gridJ: 4 / around,
+  }
+}
+
 export function draw(ctx, state) {
   const { slug, rotation, zoom, choice } = state
   const { width, height } = ctx.canvas
@@ -191,12 +206,7 @@ export function draw(ctx, state) {
   const tracing = ribbon || choice === 0
   const fold = state.fold / 100
   const folding = tracing && fold < 1
-  // Sürüklerken ağ yarı yoğunlukta çizilir (dörtgen sayısı dörtte bir); ızgara
-  // çizgilerinin aralığı aynı kalır. Parmak kalkınca tam ayrıntıya dönülür.
-  const coarse = state.dragging ? 2 : 1
-  const n = (folding ? 72 : ribbon ? 108 : 120) / coarse,
-    m = (folding ? (ribbon ? 12 : 24) : ribbon ? 18 : 32) / coarse,
-    grid = 4 / coarse
+  const { n, m, gridI, gridJ, coarse } = density(ribbon, folding, state.moving)
   const key = [fold, slug, width, height, choice, zoom, state.wire, coarse, ...rotation.toArray()].join("/")
   if (tracing && surfaceLayer?.key === key) {
     ctx.save()
@@ -268,8 +278,8 @@ export function draw(ctx, state) {
       path([b, a, d, c, b], line, 0.4)
       if (folding && i === 1) path([a, d], copper, 3)
       if (folding && i === n) path([b, c], copper, 3)
-      if (j % grid === 1 % grid) path([a, b], line, 0.88)
-      if (i % grid === 1 % grid) path([a, d], line, 0.84)
+      if (j % gridJ === 1 % gridJ) path([a, b], line, 0.88)
+      if (i % gridI === 1 % gridI) path([a, d], line, 0.84)
       if ((ribbon || halves.length === 2) && j === 1) path([a, b], ink, 2)
       if ((ribbon || halves.length === 2) && j === m / halves.length) path([c, d], ink, 2)
     }
@@ -277,7 +287,7 @@ export function draw(ctx, state) {
       ctx.setLineDash([4, 4])
       const last = patches.filter((p) => p.i === 1)
       for (const { a, d } of last) path([a, d], copper, 1.6)
-      for (const { i, j, a, b } of patches) if (i <= n * 0.15 && j % grid === 1 % grid) path([a, b], "#12385888", 1)
+      for (const { i, j, a, b } of patches) if (i <= n * 0.15 && j % gridJ === 1 % gridJ) path([a, b], "#12385888", 1)
       ctx.setLineDash([])
     }
     if (!folding && !ribbon && !choice && !state.wire) {
@@ -290,7 +300,7 @@ export function draw(ctx, state) {
       ctx.setLineDash([])
     }
 
-    if (tracing && !folding && !state.spin) {
+    if (tracing && !folding && !state.spin && coarse === 1) {
       const canvas = surfaceLayer?.canvas ?? document.createElement("canvas")
       if (canvas.width !== width) canvas.width = width
       if (canvas.height !== height) canvas.height = height
