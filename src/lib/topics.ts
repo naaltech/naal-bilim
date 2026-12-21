@@ -83,7 +83,7 @@ const biology = [
     "kol",
     "Antagonist kaslar",
     "Destek ve hareket",
-    "Dirsek bükülüp açılırken pazı ve arka kol kasının çalışma ilişkisini incele.",
+    "Dirsek bükülüp açılırken pazu ve arka kol kasının çalışma ilişkisini incele.",
   ],
   [
     "kalp",
