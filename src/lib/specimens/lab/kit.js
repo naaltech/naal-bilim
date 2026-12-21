@@ -255,14 +255,13 @@ export function chart(c, id, origin, w, h, color = palette.ink, parent, opts = {
   const g = parent
   fixedArrow(c, id, [x, y, z], [x + w + 4, y, z], color, 0.45, g)
   fixedArrow(c, id, [x, y + (opts.below ? -h : 0), z], [x, y + h + 4, z], color, 0.45, g)
-  for (const k of opts.ticks ?? [0.25, 0.5, 0.75, 1]) {
-    c.tube(id, [[x + w * k, y - 1.1, z], [x + w * k, y + 1.1, z]], 0.22, color, g)
-    c.tube(id, [[x - 1.1, y + h * k, z], [x + 1.1, y + h * k, z]], 0.22, color, g)
-  }
-  for (let i = 1; i <= 4; i++) {
-    const u = i / 4
-    const bottom = opts.below ? y - h : y
-    c.tube(0, [[x+w*u, bottom, z-.65], [x+w*u, y+h, z-.65]], .075, 0xc5ced2, g)
+  // opts.rows: yatay ızgara çizgilerinin ve y eksenindeki çentiklerin yeri (0–1).
+  const quarters = [0.25, 0.5, 0.75, 1]
+  for (const k of opts.ticks ?? quarters) c.tube(id, [[x + w * k, y - 1.1, z], [x + w * k, y + 1.1, z]], 0.22, color, g)
+  for (const k of opts.rows ?? opts.ticks ?? quarters) c.tube(id, [[x - 1.1, y + h * k, z], [x + 1.1, y + h * k, z]], 0.22, color, g)
+  const bottom = opts.below ? y - h : y
+  for (const u of quarters) c.tube(0, [[x+w*u, bottom, z-.65], [x+w*u, y+h, z-.65]], .075, 0xc5ced2, g)
+  for (const u of opts.rows ?? quarters) {
     c.tube(0, [[x, y+h*u, z-.65], [x+w, y+h*u, z-.65]], .075, 0xc5ced2, g)
     if (opts.below) c.tube(0, [[x, y-h*u, z-.65], [x+w, y-h*u, z-.65]], .075, 0xc5ced2, g)
   }
