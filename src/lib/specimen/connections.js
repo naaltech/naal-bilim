@@ -101,7 +101,7 @@ export const connections = {
   },
   prokaryot: { 3: "sentez#kemo", 4: "dna", 6: "dna#ceviri" },
   virus: { 1: "virus-dongusu", 2: "dna", 6: "prokaryot", 7: "zar" },
-  protistler: { 1: "zar", 2: "hucre#cekirdek", 6: "bitki#kloroplast", 11: "zar#endo" },
+  protistler: { 1: "zar", 2: "hucre#cekirdek", 13: "hucre#cekirdek", 6: "bitki#kloroplast", 11: "zar#endo" },
   mantar: { 4: "ekosistem", 9: "solunum#fermantasyon", 11: "bolunme" },
   cicek: { 1: "bitki", 9: "bitki#yaprak" },
   omurgasiz: { 4: "hayvanlar", 6: "hayvanlar", 9: "omurgali" },

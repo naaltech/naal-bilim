@@ -16,9 +16,11 @@ import {
   frill,
 } from "./biyoloji/atlas.js"
 
-function interior(c, x, y) {
-  c.ball(2, [-5, 1, 3], [10, 8, 5], iris)
-  c.ball(2, [-7, 2, 7], 3, plum)
+function nucleus(c, id = 2, inner = true) {
+  c.ball(id, [-5, 1, 3], [10, 8, 5], iris)
+  if (inner) c.ball(id, [-7, 2, 7], 3, plum)
+}
+function vacuole(c, x, y, phase = 0) {
   loop(9, (t) =>
     c.tube(
       3,
@@ -31,7 +33,11 @@ function interior(c, x, y) {
     ),
   )
   const sac = c.ball(3, [x, y, 5], 5, aqua)
-  c.animate((t) => sac.scale.setScalar(1 + 5 * sin(PI * t) ** 2))
+  c.animate((t) => sac.scale.setScalar(1 + 5 * sin(PI * (t + phase)) ** 2))
+}
+function interior(c, x, y) {
+  nucleus(c)
+  vacuole(c, x, y)
 }
 function euglena(c) {
   cup(c, 1, 48, 20, 15, 1.2, jade)
@@ -48,7 +54,10 @@ function euglena(c) {
 function paramecium(c) {
   cup(c, 1, 44, 23, 19, 1.1, blue)
   c.ball(1, [0, 0, -5], [44, 23, 6], 0xc7e5e6)
-  interior(c, -26, 0)
+  // Tatlı su paramesyumunda iki uçta sırayla çalışan iki kontraktil koful bulunur.
+  nucleus(c, 13, false)
+  vacuole(c, -26, 0)
+  vacuole(c, 24, 10, 0.5)
   c.ball(12, [4, 7, 4], 3, plum)
   c.tube(
     8,
@@ -62,9 +71,9 @@ function paramecium(c) {
     pink,
   )
   for (const p of [
-    [16, 10, 3],
+    [8, -13, 3],
     [-9, -13, 3],
-    [32, 4, 3],
+    [-21, -14, 3],
   ])
     c.ball(9, p, 4, gold)
   loop(100, (t) => {
@@ -211,8 +220,16 @@ export default {
       "Küçük çekirdek",
       "Mikronükleus",
       "Paramesyum",
-      "Paramesyumun kalıtsal bilginin aktarımında rol alan çekirdeğidir.",
+      "Eşeyli üremede (konjugasyon) kalıtsal çeşitliliğin artmasında görev alır.",
       "Büyük çekirdeğin yanındaki küçük mor küreyi bul.",
+    ],
+    [
+      13,
+      "Büyük çekirdek",
+      "Makronükleus",
+      "Paramesyum",
+      "Hücrenin yaşamsal faaliyetlerini ve eşeysiz üremesini yönetir.",
+      "Paramesyumda biri büyük, biri küçük iki çekirdek bulunur.",
     ],
   ],
   views: [
@@ -229,8 +246,8 @@ export default {
     {
       name: "Paramesyum",
       hash: "paramesyum",
-      labels: [7, 8, 9, 3, 2, 12],
-      hint: "Sillerin dalga hareketini izle. Yıldız biçimli kanalların ortasındaki koful dolup boşalır.",
+      labels: [7, 8, 9, 3, 13, 12],
+      hint: "Sillerin dalga hareketini izle. Hücrenin iki ucundaki kontraktil koful sırayla dolup boşalır.",
       motion: "Siller ve koful",
       samples: [0.5, 1],
       draw: paramecium,
