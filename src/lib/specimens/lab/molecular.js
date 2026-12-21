@@ -330,6 +330,8 @@ export const nitrogen = study(
   [0.27, 0.15, 1],
 )
 
+// N–N bağı, azotlar arası uzaklık belli bir sınırı aşınca kopar.
+const split = (t) => Math.sin(t * Math.PI) ** 2 >= 0.28
 export const dimer = study(
   "Dimerleşme",
   [
@@ -348,11 +350,15 @@ export const dimer = study(
     ],
   ],
   (c) => {
+    // NO₂'de O–N–O açısı 134°; N₂O₄'te N–N bağı (178 pm) N–O bağından (119 pm) yaklaşık 1,5 kat uzundur.
+    const NO = 8.77,
+      half = (67 * PI) / 180,
+      NN = (NO * 1.5) / 2
     const halves = [-1, 1].map((s) => {
       const g = place(c)
       atom(c, 51, "N", origin, 1.08, g)
       for (const sign of [-1, 1]) {
-        const q = [s * 5, sign * 7.2, 0]
+        const q = [s * NO * cos(half), sign * NO * sin(half), 0]
         atom(c, 53, "O", q, 1.1, g)
         bond(c, 53, origin, q, 1, 0.7, [blue, red], g)
         dashed(c, 53, [0, 0, 1.75], [...q.slice(0, 2), 1.75], steel, 0.34, 0.5, g)
@@ -362,8 +368,8 @@ export const dimer = study(
     const bridge = c.tube(
       52,
       [
-        [-5.4, 0, 0],
-        [5.4, 0, 0],
+        [-NN, 0, 0],
+        [NN, 0, 0],
       ],
       0.94,
       plum,
@@ -371,16 +377,16 @@ export const dimer = study(
     c.animate((t) => {
       const k = sin(t * PI) ** 2
       halves.forEach((g, i) => {
-        g.position.x = (i ? 1 : -1) * (5.4 + 8 * k)
+        g.position.x = (i ? 1 : -1) * (NN + 8 * k)
         g.rotation.x = (i ? 1 : -1) * k * 0.72
       })
-      bridge.scale.setScalar(Math.max(0.0001, 1 - ease(span(k, 0, 0.28))))
-      // Kopan N–N bağının etiketi boşluğu göstermesin.
-      present(bridge, ease(span(k, 0, 0.28)) < 0.99)
+      // Bağ iki azotun arasında gerilir, altyazıyla aynı eşikte kopar.
+      bridge.scale.x = (NN + 8 * k) / NN
+      present(bridge, !split(t))
     })
   },
   (t) =>
-    t > 0.18 && t < 0.82
+    split(t)
       ? "İki NO₂ molekülü ayrıldı. Toplam atom sayısı değişmedi."
       : "N₂O₄ ⇌ 2 NO₂ · Dengede iki yönlü dönüşüm sürer.",
   "Ayrışma ve birleşme",

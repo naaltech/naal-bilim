@@ -73,6 +73,21 @@ test("Amonyağın üç H–N–H açısı da 107°", () => {
   h.forEach((v, i) => near((v.angleTo(h[(i + 1) % 3]) * 180) / Math.PI, 107))
 })
 
+test("NO₂ ve N₂O₄ açıları ile N–N/N–O oranı gerçeğe uyar", async () => {
+  const angle = (n, a, b) => (a.clone().sub(n).angleTo(b.clone().sub(n)) * 180) / Math.PI
+  const [n, o1, o2] = shapes.NO2[0].map(([, ...xyz]) => new Vector3(...xyz))
+  assert.ok(Math.abs(angle(n, o1, o2) - 134) < 1)
+  const [na, nb, oa, ob] = shapes.N2O4[0].map(([, ...xyz]) => new Vector3(...xyz))
+  assert.ok(Math.abs(angle(na, oa, ob) - 135) < 1)
+  assert.ok(Math.abs(na.distanceTo(nb) / na.distanceTo(oa) - 1.5) < 0.05)
+  // Yakın plandaki büyük model de aynı açıyı kullanır.
+  const { at } = await experiment("denge", "yakin-plan")
+  const nitrogen = at(0)(51).filter(sphere)[0]
+  const oxygens = at(0)(53).filter((m) => sphere(m) && m.parent === nitrogen.parent)
+  const p = (m) => m.getWorldPosition(new Vector3())
+  assert.ok(Math.abs(angle(p(nitrogen), p(oxygens[0]), p(oxygens[1])) - 134) < 1.5)
+})
+
 test("Kesirli pH korunur, zayıf asitte 75 birimden biri iyonlaşır", async () => {
   const { caption } = await experiment("asit-baz", "ph")
   assert.match(caption(0.25), /3,2 × 10⁻⁴/)
