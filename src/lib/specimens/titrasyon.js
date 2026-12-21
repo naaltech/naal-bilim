@@ -146,8 +146,8 @@ function rig(c, ph, color, curveId) {
     if (i) stamp(c, 5, String(7 * i), [-11.5, -26 + i * 25, 0], 3.6)
   }
   const g = chart(c, 5, [-8, -26, 0], 54, 50)
-  // Grafik etiketi pH ekseninin üst yarısına bağlanır; çizgisi eksen sayılarını kesmez.
-  c.pin(5, g.at(0, 0.75))
+  // Grafik etiketi hacim ekseninin ucuna bağlanır; çizgisi eğriye ve eksen sayılarına değmez.
+  c.pin(5, g.at(1.04, 0))
   g.plot(curveId, (u) => ph(50 * u) / 14, color, 0.5, 200)
   dashed(c, 0, g.at(0, 0.5), g.at(1, 0.5), ink, 0.2)
   const dot = g.dot(7, ink, 1.4)
