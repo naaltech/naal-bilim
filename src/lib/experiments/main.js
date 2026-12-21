@@ -25,8 +25,18 @@ const tools = pen(ctx)
 function request() {
   if (!frame) frame = requestAnimationFrame(render)
 }
+// Gecikmeli yeniden çizim; aynı anda yalnız bir bekleyen zamanlayıcı olur.
+let timer = 0
+function later(delay) {
+  if (!delay) return request()
+  if (timer) return
+  timer = setTimeout(() => {
+    timer = 0
+    request()
+  }, delay)
+}
 function reset() {
-  state = { choice: 0, playing: false, time: 0 }
+  state = { choice: 0, playing: false, time: 0, request: later }
   for (const input of inputs) state[input.id] = +input.defaultValue
   sim.init?.(state)
   request()
@@ -58,7 +68,14 @@ function render(now) {
   }
   if (sim === fractal) {
     write($("#scale"), state.zoom.toLocaleString("tr-TR", { maximumFractionDigits: 1 }) + "×")
-    write($("#coordinates"), [state.x, state.y].map((n) => n.toFixed(8).replace(".", ",")).join(" · "))
+    // Bir pikselin genişliğini gösterecek kadar basamak yazılır.
+    const digits = Math.min(16, Math.max(8, Math.ceil(Math.log10((state.zoom * 720) / 3.8)) + 1))
+    write(
+      $("#coordinates"),
+      [state.x, state.y]
+        .map((n) => (Math.abs(n) < 0.5 * 10 ** -digits ? 0 : n).toFixed(digits).replace(".", ","))
+        .join(" · "),
+    )
   }
   for (const input of inputs) {
     const value = state[input.id]

@@ -80,8 +80,70 @@ export function escape(x, y, limit) {
     b = 2 * a * b + y
     a = next
     const r = a * a + b * b
+    // |z| > 2 olan nokta kaçar. Renk geçişi kesintisiz olsun diye kaçış
+    // |z| > 256 iken sayılır; n + 1 − log₂(log₂|z|) bu eşikten bağımsızdır.
     // −1 yalnızca kaçışı gözlenmeyen noktalara ayrılmıştır.
-    if (r > 4) return Math.max(0, i + 1 - Math.log2(Math.log2(r) / 2))
+    if (r > 65536) return Math.max(0, i + 1 - Math.log2(Math.log2(r) / 2))
   }
   return -1
+}
+
+// Görünüm merkezindeki c₀ noktasının yörüngesi (Z₀ = 0, Zₙ₊₁ = Zₙ² + c₀).
+// Her değer iki 32 bitlik sayıya (yüksek ve düşük parça) bölünür; böylece
+// ekran kartı 64 bitlik değeri yaklaşık olarak geri kurabilir.
+// Dizi kaçışta (|Z| > 2) ya da adım sınırında biter.
+export function orbit(x, y, limit) {
+  const data = new Float32Array(4 * (limit + 2))
+  let a = 0,
+    b = 0,
+    count = 1
+  const put = (n) => {
+    const ah = Math.fround(a),
+      bh = Math.fround(b)
+    data.set([ah, bh, a - ah, b - bh], 4 * n)
+  }
+  for (; count <= limit + 1; count++) {
+    const next = a * a - b * b + x
+    b = 2 * a * b + y
+    a = next
+    put(count)
+    if (a * a + b * b > 4) {
+      count++
+      break
+    }
+  }
+  return { data, count: Math.min(count, limit + 2) }
+}
+
+// Bir noktanın en çok kaç adım izleneceği. Tarama da çizim de bu sınırı kullanır.
+export const ceiling = 20000
+
+// Görünümü seyrek bir ızgarayla tarar. Derinlere inildikçe en erken kaçan
+// nokta bile binlerce adım sürebilir; sabit bir sınır bütün ekranı kümenin
+// içiymiş gibi boyar. Sınır bu yüzden görünüme göre seçilir.
+export function survey(x, y, zoom, columns = 16, rows = 10) {
+  const floor = 100 + Math.ceil(Math.log2(Math.max(1, zoom))) * 24
+  const size = 3.8 / zoom / columns,
+    found = []
+  for (let j = 0; j < rows; j++)
+    for (let i = 0; i < columns; i++) {
+      const a = escape(x + (i + 0.5 - columns / 2) * size, y + (rows / 2 - j - 0.5) * size * (448 / 720) * (columns / rows), ceiling)
+      if (a >= 0) found.push(a)
+    }
+  found.sort((p, q) => p - q)
+  const inside = found.length === 0
+  // Örneklerin %99'u kaçana kadar izlenir; yanlışlıkla koyu kalan alan %1–2'yi geçmez.
+  const late = found[Math.min(found.length - 1, Math.floor(found.length * 0.99))]
+  return {
+    limit: inside ? floor : Math.min(ceiling, Math.max(floor, Math.ceil(late * 1.25 + 500))),
+    inside,
+    flat: found.length === columns * rows && found.at(-1) - found[0] < 1.5,
+  }
+}
+
+// Kaçış sayısını paletteki konuma çevirir. İlk 64 adımda logaritmik, sonra
+// doğrusal ilerler: derinde binlerce adım süren pikseller de ayrı renk alır,
+// renkler görünümden bağımsız olduğu için kaydırınca ya da yaklaşınca zıplamaz.
+export function hue(a) {
+  return a < 64 ? 1.48 * Math.log2(1 + a) : 1.48 * (Math.log2(65) + (a - 64) / (65 * Math.LN2))
 }

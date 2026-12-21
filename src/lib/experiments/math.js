@@ -1,4 +1,5 @@
-import { clamp, conic, escape, rad, sectionIndex } from "./model.js"
+import { ceiling, clamp, conic, escape, hue, rad, sectionIndex, survey } from "./model.js"
+import { glPainter } from "./fractal-gl.js"
 import { ink, pale, gray, teal, red, blue, fmt, tau } from "./pen.js"
 export const circle = {
   start(s) {
@@ -233,53 +234,133 @@ export const sections = {
   },
 }
 
-const views = [
+// Hazır noktalar kümenin sınırındadır: artıya basıldıkça yakınlaşılan
+// merkezde her ölçekte yeni ayrıntı belirir.
+export const views = [
   [-0.6, 0, 1],
-  [-0.745, 0.113, 160],
-  [-0.743643887, 0.131825904, 24000],
+  [-0.7446057602693327, 0.11260716167930515, 160],
+  [-0.7436438870371587, 0.131825904205312, 24000],
 ]
+// 64 bitlik sayılarla merkez 10¹² kattan sonra piksel piksel kaydırılamaz.
+export const deepest = 1e12
 const colors = [
   [249, 252, 252],
   [198, 232, 237],
   [67, 161, 164],
   [17, 96, 119],
-  [20, 48, 81],
+  [32, 74, 120],
   [185, 84, 41],
   [247, 190, 108],
   [248, 237, 191],
 ]
-function paint(s, ctx) {
-  const width = Math.min(s.panning ? 360 : 1080, Math.round(ctx.getTransform().a * 720))
-  const height = Math.round((width * 448) / 720)
-  const limit = 100 + Math.ceil(Math.log2(s.zoom)) * 24
-  const key = [s.x, s.y, s.zoom, width].join("/")
-  if (s.key !== key) {
-    const bitmap = s.bitmap ?? document.createElement("canvas")
-    bitmap.width = width
-    bitmap.height = height
-    const off = bitmap.getContext("2d"),
-      image = off.createImageData(width, height)
-    const size = 3.8 / width / s.zoom
-    for (let j = 0, k = 0; j < height; j++) {
-      const y = s.y + (height / 2 - j) * size
-      for (let i = 0; i < width; i++) {
-        const x = s.x + (i - width / 2) * size
-        const a = escape(x, y, limit)
-        let color = a < 0 ? 0 : (Math.log2(1 + Math.max(0, a)) * 1.48) % colors.length
+let gpu,
+  wake = () => {}
+// Tuvaldeki 720 × 448 çizim alanının sayfadaki yeri.
+function frameOf(canvas, t) {
+  const ratio = canvas.width / canvas.clientWidth || 1
+  return {
+    left: canvas.offsetLeft + t.e / ratio,
+    top: canvas.offsetTop + t.f / ratio,
+    width: (720 * t.a) / ratio,
+    height: (448 * t.a) / ratio,
+  }
+}
+function look(s) {
+  // Kaydırırken tarama tekrarlanmaz; bırakınca yeni görünüme göre güncellenir.
+  const key = s.panning && s.look?.zoom === s.zoom ? s.lookKey : [s.x, s.y, s.zoom].join("/")
+  if (s.lookKey !== key) {
+    s.look = { ...survey(s.x, s.y, s.zoom), zoom: s.zoom }
+    s.lookKey = key
+  }
+  return s.look
+}
+function layer(width) {
+  const canvas = document.createElement("canvas")
+  canvas.width = width
+  canvas.height = Math.round((width * 448) / 720)
+  const ctx = canvas.getContext("2d")
+  return { canvas, ctx, image: ctx.createImageData(canvas.width, canvas.height), row: 0 }
+}
+// Ekran kartı yoksa işlemcide çizilir: önce kaba, sonra tam çözünürlük.
+// Her karede en çok ~10 ms hesaplanır, sayfa donmaz.
+function cpuPaint(s, ctx, view) {
+  const full = Math.min(640, Math.round(ctx.getTransform().a * 720))
+  const key = [s.x, s.y, s.zoom, view.limit, full].join("/")
+  let job = s.job
+  if (job?.key !== key) {
+    if (job?.done) s.last = { canvas: job.done, x: job.x, y: job.y, zoom: job.zoom }
+    job = s.job = { key, x: s.x, y: s.y, zoom: s.zoom, levels: [layer(Math.max(48, Math.round(full / 6))), layer(full)], level: 0 }
+  }
+  const end = performance.now() + 10
+  while (job.level < (s.panning ? 1 : 2) && performance.now() < end) {
+    const part = job.levels[job.level],
+      { width, height } = part.canvas,
+      size = 3.8 / width / s.zoom,
+      first = part.row
+    while (part.row < height && performance.now() < end) {
+      const y = s.y + (height / 2 - part.row) * size
+      // Süre 32 pikselde bir denetlenir; satırın ortasında da durulabilir.
+      const stop = Math.min(width, (part.column ?? 0) + 32)
+      for (let i = part.column ?? 0, k = (part.row * width + i) * 4; i < stop; i++) {
+        const a = escape(s.x + (i - width / 2) * size, y, view.limit)
+        const color = a < 0 ? 0 : hue(a) % colors.length
         const index = Math.floor(color),
           f = color - index
         for (let c = 0; c < 3; c++)
-          image.data[k++] =
+          part.image.data[k++] =
             a < 0 ? [18, 39, 57][c] : colors[index][c] * (1 - f) + colors[(index + 1) % colors.length][c] * f
-        image.data[k++] = 255
+        part.image.data[k++] = 255
+      }
+      part.column = stop
+      if (stop === width) {
+        part.column = 0
+        part.row++
       }
     }
-    off.putImageData(image, 0, 0)
-    s.bitmap = bitmap
-    s.key = key
+    part.ctx.putImageData(part.image, 0, 0, 0, first, width, part.row - first + 1)
+    if (part.row >= height) {
+      job.level++
+      job.done = part.canvas
+    }
   }
-  ctx.drawImage(s.bitmap, 0, 0, 720, 448)
-  return limit
+  // Eski görünüm yeni konumuna kaydırılıp ölçeklenir, üstüne kaba kare,
+  // en üste netleşen satırlar gelir.
+  if (s.last && !job.done) {
+    const k = s.zoom / s.last.zoom,
+      unit = (720 * s.zoom) / 3.8
+    const cx = 360 + (s.last.x - s.x) * unit,
+      cy = 224 - (s.last.y - s.y) * unit
+    ctx.drawImage(s.last.canvas, cx - 360 * k, cy - 224 * k, 720 * k, 448 * k)
+  }
+  for (const part of job.levels) if (part.row) ctx.drawImage(part.canvas, 0, 0, 720, 448)
+  if (job.level < (s.panning ? 1 : 2)) s.request?.(0)
+}
+function paint(s, ctx) {
+  const view = look(s)
+  wake = () => s.request?.(0)
+  if (gpu === undefined)
+    gpu = glPainter(
+      ctx.canvas,
+      colors,
+      () => wake(),
+      () => {
+        gpu = undefined
+        wake()
+      },
+    )
+  if (gpu && !gpu.lost) {
+    // Parmak hareketsiz kalınca, basılı tutulsa da netleşme başlar.
+    const quick = performance.now() - (s.moved ?? 0) < 120
+    const more = gpu.draw(s, view, frameOf(ctx.canvas, ctx.getTransform()), quick)
+    if (more) s.request?.(quick ? 130 : 0)
+    return view
+  }
+  if (gpu) {
+    gpu.hide()
+    gpu = null
+  }
+  cpuPaint(s, ctx, view)
+  return view
 }
 export const fractal = {
   init(s) {
@@ -287,9 +368,11 @@ export const fractal = {
   },
   select(s, i) {
     ;[s.x, s.y, s.zoom] = views[i]
+    s.moved = performance.now()
   },
   zoom(s, factor, x = 360, y = 224) {
-    const zoom = clamp(s.zoom * factor, 1, 1e9)
+    const zoom = clamp(s.zoom * factor, 1, deepest)
+    s.moved = performance.now()
     if (zoom === 1) {
       this.init(s)
       s.choice = 0
@@ -312,6 +395,7 @@ export const fractal = {
     if (Math.hypot(dx, dy) > 5) d.moved = true
     if (d.moved) {
       s.panning = type !== "up"
+      s.moved = performance.now()
       s.x = d.x - (dx * 3.8) / 720 / s.zoom
       s.y = d.y + (dy * 3.8) / 720 / s.zoom
       s.choice = -1
@@ -322,18 +406,28 @@ export const fractal = {
     else if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(key)) {
       s.x += (((key === "ArrowRight") - (key === "ArrowLeft")) * 0.2) / s.zoom
       s.y += (((key === "ArrowUp") - (key === "ArrowDown")) * 0.2) / s.zoom
+      s.moved = performance.now()
       s.choice = -1
     } else return false
     return true
   },
   draw(s, { ctx }) {
-    const limit = paint(s, ctx)
+    const view = paint(s, ctx)
+    const note = view.inside
+      ? `Örnek noktaların hiçbiri ${fmt(ceiling)} adımda kaçmadı, büyük olasılıkla kümenin içindesin. Önce uzaklaş (−), sonra koyu bölgenin kenarına dokun.`
+      : view.flat
+        ? "Bu görünümde kümenin sınırı yok, renk neredeyse hiç değişmiyor. Uzaklaşıp koyu bölgenin kenarını ara."
+        : s.zoom >= deepest
+          ? "En derin yakınlık bu. Tarayıcının 64 bitlik sayıları merkezi daha küçük adımlarla taşımaya yetmez."
+          : view.limit >= ceiling
+            ? `Bu bölge ${fmt(ceiling)} adımdan uzun sürüyor. Sınıra çok yakın bazı dış noktalar koyu görünebilir.`
+            : "Koyu bölgenin sınırına yaklaş. Küçük ölçekte beliren sarmalları ve kümenin küçük kopyalarını ara."
     return {
-      note: "Koyu bölgenin sınırına yaklaş. Küçük ölçekte beliren sarmalları ve kümenin küçük kopyalarını ara.",
+      note,
       reading: "z₀ = 0 · zₙ₊₁ = zₙ² + c",
       stats: [
         [fmt(s.zoom) + "×", "yakınlık"],
-        [limit, "adım"],
+        [fmt(view.limit), "adım"],
       ],
     }
   },
