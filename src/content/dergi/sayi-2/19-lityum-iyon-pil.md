@@ -24,7 +24,7 @@ references:
   note: "Sodyum-iyon: ilk depolama sistemi 2019, ilk otomobil 2023; enerji yoğunluğu sınırı"
 - text: "Whittingham, M. S. (1976). Electrical Energy Storage and Intercalation Chemistry. *Science*, 192: 1126–1127. [doi:10.1126/science.192.4244.1126](https://doi.org/10.1126/science.192.4244.1126)"
   note: TiS2 katotlu şarj edilebilir lityum pil; iyonların kafese yerleşmesi (interkalasyon)
-- text: "Mizushima, K., Jones, P. C., Wiseman, P. J. ve ark. (1980). LixCoO2 (0<x<-1): A new cathode material for batteries of high energy density. *Materials Research Bulletin*, 15: 783–789. [doi:10.1016/0025-5408(80)90012-4](https://doi.org/10.1016/0025-5408(80)90012-4)"
+- text: "Mizushima, K., Jones, P. C., Wiseman, P. J. ve ark. (1980). LixCoO₂ (0<x≤1): A new cathode material for batteries of high energy density. *Materials Research Bulletin*, 15: 783–789. [doi:10.1016/0025-5408(80)90012-4](https://doi.org/10.1016/0025-5408(80)90012-4)"
   note: "Goodenough ekibi: LiCoO2 katot, yüksek gerilimli lityum-iyon pilin temeli"
 - text: "Vikipedi, Özgür Ansiklopedi. *Lityum iyon pil*. [tr.wikipedia.org/wiki/Lityum_iyon_pil](https://tr.wikipedia.org/wiki/Lityum_iyon_pil)"
 - text: "*The 2019 Nobel Prize in Chemistry - Lithium Ion Batteries*. Periodic Videos, YouTube. [youtu.be/zy1BhVhpGN0](https://youtu.be/zy1BhVhpGN0)"
