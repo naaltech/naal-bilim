@@ -308,3 +308,12 @@ test("Steroit çekirdeği kaynaşmış dört halkada 17 karbondur", async () => 
   }
   assert.equal(new Set(balls.map(key)).size, 17)
 })
+
+test("Çözünürlük eğrisinde 100 g KNO₃ notta yazan sıcaklıkta biter", async () => {
+  const { default: specimen } = await import("../src/lib/specimens/cozunurluk.js")
+  const note = specimen.parts.find(([id]) => id === 3)[5]
+  const T = Number(note.match(/(\d+) °C/)[1])
+  const { caption } = await experiment("cozunurluk", "egri")
+  assert.match(caption((T - 1) / 100), /dipte/)
+  assert.match(caption((T + 1) / 100), /tamamı çözündü/)
+})

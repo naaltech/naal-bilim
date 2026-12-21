@@ -210,7 +210,7 @@ export default {
       12,
       "Küçük çekirdek",
       "Mikronükleus",
-      "Amip",
+      "Paramesyum",
       "Paramesyumun kalıtsal bilginin aktarımında rol alan çekirdeğidir.",
       "Büyük çekirdeğin yanındaki küçük mor küreyi bul.",
     ],

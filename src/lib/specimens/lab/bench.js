@@ -382,7 +382,7 @@ export const peroxide = study(
       })
     })
   },
-  (t) => num(t * 100, 0) + " s · Başlangıçtaki H₂O₂’nin %" + num(100 * Math.exp(-2.3 * t), 1) + "’i kaldı.",
+  (t) => num(t * 100, 0) + " s · Kalan H₂O₂ oranı %" + num(100 * Math.exp(-2.3 * t), 1) + ".",
   "Zaman",
 )
 

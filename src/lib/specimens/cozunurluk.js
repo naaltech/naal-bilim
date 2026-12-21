@@ -83,7 +83,7 @@ export default {
     ...closeup.parts,
     [1, "KNO₃ eğrisi", "Potasyum nitrat", "Çözünürlük eğrisi", "Çözünürlüğü sıcaklıkla hızla artar.", "20 °C'de 31,6 g, 60 °C'de 110 g / 100 g su."],
     [2, "NaCl eğrisi", "Sofra tuzu", "Çözünürlük eğrisi", "Çözünürlüğü sıcaklıkla çok az değişir.", "20 °C'de 36 g / 100 g su."],
-    [3, "Beher", "100 g su + 100 g KNO₃", "Çözünürlük eğrisi", "Isıtıldıkça dipteki katı çözünür.", "Yaklaşık 52 °C'de bütün KNO₃ çözünür."],
+    [3, "Beher", "100 g su + 100 g KNO₃", "Çözünürlük eğrisi", "Isıtıldıkça dipteki katı çözünür.", "Yaklaşık 56 °C'de bütün KNO₃ çözünür."],
     [4, "Çözünmemiş katı", "KNO₃(k)", "Çözünürlük eğrisi", "Çözünürlüğü aşan madde dipte kalır.", "Dipte katı varsa çözelti doymuştur."],
     [5, "Isıtıcı", "Bek alevi", "Çözünürlük eğrisi", "Çözeltinin sıcaklığını artırır.", "Katıların çoğunun çözünürlüğü sıcaklıkla artar."],
     [6, "Tuz", "NaCl", "Doymuşluk", "Kaşıkla azar azar eklenir.", "Doymamış çözelti daha fazla çözünen alabilir."],

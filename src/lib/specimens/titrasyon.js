@@ -139,7 +139,7 @@ function rig(c, ph, color, curveId) {
   const coords = sol.geometry.attributes.position
   sol.geometry.setAttribute("rest", coords.clone())
   const original = sol.geometry.attributes.rest
-  stamp(c, 5, "pH", [-12, 23, 0], 3.5)
+  stamp(c, 5, "pH", [-14, 27.5, 0], 3.5)
   stamp(c, 5, "NaOH (mL)", [28, -33, 0], 3.2)
   for (let i = 0; i <= 2; i++) {
     stamp(c, 5, String(i * 25), [-8 + 27 * i, -29, 0], 2.6)
@@ -217,7 +217,7 @@ export default {
         num(V(t), 1) +
         " mL NaOH · pH = " +
         num(weakPH(V(t)), 2) +
-        (Math.abs(V(t) - 12.5) < 1e-6 ? " · pH = pKa = 4,74" : Math.abs(V(t) - 25) < 1e-6 ? " · eşdeğerlik noktası pH 8,72" : ""),
+        (Math.abs(V(t) - 12.5) < 1e-6 ? " · yarı yol: pH ≈ pKa = 4,74" : Math.abs(V(t) - 25) < 1e-6 ? " · eşdeğerlik noktası pH 8,72" : ""),
     },
   ],
 }
