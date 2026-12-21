@@ -13,6 +13,8 @@ const at = (table, T) => {
 }
 const temp = (t) => 100 * t
 const added = 100 // 100 g suya 100 g KNO₃
+// Altyazıda bir ondalıkla 0,0 g'a yuvarlanan katı yok sayılır.
+const undissolved = (t) => Math.max(0, added - at(kno3, temp(t)))
 function curve(c) {
   glass(c, 3, [-34, -20, 0], 13, 30, blue)
   liquid(c, 3, [-34, -20, 0], 12.4, 22, aqua)
@@ -21,6 +23,8 @@ function curve(c) {
   const g = chart(c, 0, [-10, -22, 0], 58, 44, ink, null, { rows: [50, 100, 150, 200, 250].map((m) => m / 250) })
   g.plot(1, (u) => at(kno3, 100 * u) / 250, rust, 0.5, 100)
   g.plot(2, (u) => at(nacl, 100 * u) / 250, blue, 0.5, 100)
+  // NaCl etiketi eğrinin sağ yanına bağlanır; masaüstünde çizgisi eğri boyunca uzanmaz.
+  c.pin(2, g.at(0.85, at(nacl, 85) / 250))
   // 100 g çizgisi
   g.plot(0, () => added / 250, ink, 0.2, 2)
   for (const [text, u] of [["0", 0], ["50", 0.5], ["100", 1]]) stamp(c, 0, text, g.at(u, -0.08), 3.6)
@@ -29,11 +33,9 @@ function curve(c) {
   stamp(c, 0, "g / 100 g su", [-8, 29.5, 0], 4.2)
   const dot = g.dot(1, ink)
   c.animate((t) => {
-    const left = Math.max(0, added - at(kno3, temp(t)))
-    pile.scale.set(left > 0.5 ? 1 : 0.0001, Math.max(0.0001, (left / added) * 10), left > 0.5 ? 1 : 0.0001)
-    // Katı bitince etiketi de boş dibi göstermesin.
-    pile.visible = left > 0.5
-    pile.userData.absent = !pile.visible
+    // Yığın, altyazının "dipte … g katı" yazdığı sürece görünür; azaldıkça daralır.
+    const left = undissolved(t)
+    show(pile, left >= 0.05, [Math.min(1, 0.35 + left / 8), Math.max(0.02, (left / added) * 10), Math.min(1, 0.35 + left / 8)])
     fire.set(0.3 + 0.7 * t)
     dot.move(t, at(kno3, temp(t)) / 250)
   })
@@ -58,7 +60,8 @@ function saturate(c) {
       m.position.set(bounce(x + 40 * t * cos(k), 13), -12 + bounce(y - 10 + 30 * t * sin(k * 1.7), 9), z)
     })
     const extra = g - dissolved
-    bottom.scale.set(extra > 0.5 ? 1 : 0.0001, Math.max(0.0001, (extra / 24) * 4), extra > 0.5 ? 1 : 0.0001)
+    // Altyazı dipteki tuzu tam grama yuvarlar; yığın da 0,5 g'dan itibaren görünür.
+    show(bottom, extra >= 0.5, [1, Math.max(0.02, (extra / 24) * 4), 1])
     spoon.rotation.z = 0.3 * sin(tau * 8 * t)
   })
 }
@@ -114,7 +117,8 @@ export default {
       draw: curve,
       caption: (t) => {
         const S = at(kno3, temp(t))
-        return int(temp(t)) + " °C · KNO₃ çözünürlüğü " + num(S, 1) + " g · " + (S < added ? "dipte " + num(added - S, 1) + " g katı var: doymuş." : "katının tamamı çözündü: doymamış.")
+        const left = undissolved(t)
+        return int(temp(t)) + " °C · KNO₃ çözünürlüğü " + num(S, 1) + " g · " + (left >= 0.05 ? "dipte " + num(left, 1) + " g katı var: doymuş." : "katının tamamı çözündü: doymamış.")
       },
     },
     {
@@ -128,7 +132,7 @@ export default {
       draw: saturate,
       caption: (t) => {
         const g = salt(t)
-        return int(g) + " g tuz eklendi · " + (g < 36 ? "doymamış çözelti" : g === 36 ? "doymuş çözelti" : "doymuş çözelti, dipte " + int(g - 36) + " g tuz")
+        return int(g) + " g tuz eklendi · " + (g < 36 ? "doymamış çözelti" : g - 36 < 0.5 ? "doymuş çözelti" : "doymuş çözelti, dipte " + int(g - 36) + " g tuz")
       },
     },
     {

@@ -157,7 +157,9 @@ export const crystals = study(
     })
     c.animate((t) => {
       th.set(0.82 - 0.6 * t)
-      grains.forEach((m) => m.scale.setScalar(Math.cbrt((110 - solubility(t)) / 78.4 + 0.000001)))
+      // Altyazı kristal kütlesini bir ondalıkla yazar; 0,0 g iken kristal ve etiketi görünmez.
+      const solid = 110 - solubility(t)
+      grains.forEach((m) => show(m, solid >= 0.05, Math.cbrt(solid / 78.4)))
     })
   },
   (t) =>

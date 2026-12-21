@@ -98,10 +98,12 @@ export function place(c, p = [0, 0, 0], s = 1, rot, parent) {
   return g
 }
 export const hide = (m, on) => m.scale.setScalar(on ? 1 : 0.0001)
+// Gizlenen parça küçülür; etiketi ve seçilebilir yüzeyi de kaybolur.
 export function show(m, on, s = 1) {
   if (typeof s === "number") m.scale.setScalar(on ? s : 0.0001)
   else if (on) m.scale.set(...s)
   else m.scale.setScalar(0.0001)
+  present(m, on)
 }
 
 // Ok: gövde ve uç ayrı ölçeklenir, uç biçimini korur.

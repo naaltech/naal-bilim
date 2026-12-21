@@ -338,3 +338,23 @@ test("Çözünürlük eğrisinde 100 g KNO₃ notta yazan sıcaklıkta biter", a
   assert.match(caption((T - 1) / 100), /dipte/)
   assert.match(caption((T + 1) / 100), /tamamı çözündü/)
 })
+
+test("Altyazının yazdığı katı modelde görünür, sıfır olunca etiketiyle kaybolur", async () => {
+  const cases = [
+    ["egri", 4, (c) => /dipte/.test(c)],
+    ["doymusluk", 7, (c) => /dipte/.test(c)],
+    ["yakin-plan", 52, (c) => !/ 0,0 g kristallenmiş/.test(c)],
+  ]
+  for (const [hash, id, solid] of cases) {
+    const { at, caption } = await experiment("cozunurluk", hash)
+    for (let i = 0; i <= 1000; i++) {
+      const t = i / 1000
+      assert.equal(at(t)(id).length > 0, solid(caption(t)), hash + " t=" + t + ": " + caption(t))
+    }
+  }
+})
+
+test("Bilimsel gösterimde katsayı 10'a yuvarlanınca üs artar", () => {
+  assert.equal(sci(9.97e-3, 1), "1,0 × 10⁻²")
+  assert.equal(sci(3.162e-4, 1), "3,2 × 10⁻⁴")
+})
