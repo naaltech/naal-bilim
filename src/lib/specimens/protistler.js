@@ -70,13 +70,16 @@ function paramecium(c) {
     [6, 5, 3, 1],
     pink,
   )
-  for (const p of [
-    [-12, -14, 3],
-    [0, -15, 3],
-    [12, -12, 3],
+  // Besin kofulu hücre ağzında (oluğun ucunda) küçük oluşur, sonra sitoplazmada dolaşır.
+  for (const [p, r] of [
+    [[-12, -14, 3], 4],
+    [[0, -15, 3], 4],
+    [[8.5, -4.5, 3], 3],
   ])
-    c.ball(9, p, 4, gold)
-  c.pin(9, [-12, -14, 3])
+    c.ball(9, p, r, gold)
+  // Etiket çizgileri kofulların ışınsal kanallarını ve ağız oluğunun çizgisini kesmesin.
+  c.pin(9, [-12, -17.6, 3])
+  c.pin(7, [44 * cos(-0.35), 23 * sin(-0.35), 0])
   loop(100, (t) => {
     const a = t * tau
     const g = place(c, [44 * cos(a), 23 * sin(a), 0], 1, a)
@@ -221,7 +224,7 @@ export default {
       "Küçük çekirdek",
       "Mikronükleus",
       "Paramesyum",
-      "Eşeyli üremede (konjugasyon) kalıtsal çeşitliliğin artmasında görev alır.",
+      "Konjugasyon sırasında kalıtsal çeşitliliğin artmasında görev alır.",
       "Büyük çekirdeğin yanındaki küçük mor küreyi bul.",
     ],
     [
@@ -248,7 +251,7 @@ export default {
       name: "Paramesyum",
       hash: "paramesyum",
       labels: [7, 8, 9, 3, 13, 12],
-      hint: "Sillerin dalga hareketini izle. Hücrenin iki ucundaki kontraktil koful sırayla dolup boşalır.",
+      hint: "Sillerin dalga hareketini izle. Hücrenin iki ucundaki kontraktil kofullar sırayla dolup boşalır.",
       motion: "Siller ve koful",
       samples: [0.5, 1],
       draw: paramecium,
