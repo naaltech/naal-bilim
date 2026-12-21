@@ -295,13 +295,13 @@ part(
 )
 part(
   29,
-  "Titrek tüyler",
+  "Duyu tüyleri",
   "Stereocilia",
   [22, 16, 3],
-  "Tüylü hücrelerin üst yüzeyindeki bu uzantılar demetler hâlindedir. Eğildiklerinde hücre zarındaki iyon kanallarının açılıp kapanmasını sağlarlar.",
+  "Tüylü hücrelerin üst yüzeyindeki bu uzantılar boy sırasına dizilmiş demetler oluşturur. Hareketli titrek tüy değildir, içlerindeki aktin iplikleri onları sert tutar. Eğildiklerinde hücre zarındaki iyon kanallarının açılıp kapanmasını sağlarlar.",
   "Demetin eğilme yönü hücrenin uyarılmasını artırabilir veya azaltabilir.",
   [25, 26, 27],
-  "stereosilya",
+  "stereosilya stereosilyum",
 )
 part(
   30,
