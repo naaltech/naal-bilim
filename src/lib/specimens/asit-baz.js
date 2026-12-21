@@ -75,6 +75,7 @@ function strength(c) {
 const indicator = [0xc0392b, 0xd9472b, 0xe8632b, 0xef8a2f, 0xf4b13a, 0xf2d23f, 0xc8d84a, 0x7cbd52, 0x3f9f5a, 0x2f8a83, 0x2d70a6, 0x3557a8, 0x4b46a0, 0x5d3a91, 0x6b2f84]
 const pH = (t) => Math.round(140 * t) / 10
 const things = [
+  [0, "akü asidi"],
   [1, "mide asidi"],
   [2, "limon suyu"],
   [3, "sirke"],
@@ -84,7 +85,7 @@ const things = [
   [7, "saf su"],
   [7.4, "kan"],
   [8, "deniz suyu"],
-  [9, "karbonatlı su"],
+  [9, "karbonat çözeltisi"],
   [10, "sabun"],
   [11, "amonyak"],
   [12, "kireç suyu"],
