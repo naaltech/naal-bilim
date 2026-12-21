@@ -284,22 +284,26 @@ export function corti(make) {
         ),
       )
       nuclei.push(ball(foot, -17, z + 3, 2.2, 2.7, 1.3, 0.25, 12))
-      for (let k = -4; k <= 4; k++) {
-        const dx = k * 0.72,
-          dy = inner ? 4.6 : 7.4
-        const dz = z + (inner ? -0.3 : Math.abs(k) * 0.64 - 1.5)
-        hair.push(
-          sweep(
-            [
-              [x + dx, 13, dz],
-              [x + dx, 15, dz],
-              [x + dx + 0.6, 13 + dy - 0.34 * Math.abs(k), dz],
-            ],
-            (t) => 0.34 - 0.1 * t,
-            6,
-            6,
-          ),
-        )
+      // Demet üç sıradır ve boyları basamak gibi dışa (+x, modiolustan uzağa) doğru artar.
+      // Sıralar sarmal boyunca (z) uzanır; dış tüylü hücrelerde V'nin ucu dışa bakar.
+      const top = inner ? 4.6 : 7.4
+      for (let row = 0; row < 3; row++) {
+        for (let k = -3; k <= 3; k++) {
+          const dz = z - 0.3 + k * 0.82
+          const dx = (row - 1) * 0.72 - (inner ? 0.06 * k * k : 0.42 * Math.abs(k))
+          hair.push(
+            sweep(
+              [
+                [x + dx, 13, dz],
+                [x + dx, 15, dz],
+                [x + dx + 0.4, 13 + top * [0.48, 0.7, 1][row], dz],
+              ],
+              (t) => 0.3 - 0.09 * t,
+              6,
+              6,
+            ),
+          )
+        }
       }
       const nerveZ = z + 4.3
       afferents.push(
