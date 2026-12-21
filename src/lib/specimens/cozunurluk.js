@@ -1,4 +1,5 @@
 import { crystals as closeup } from "./lab/bench.js"
+import { stamp } from "./lab/materials.js"
 import { glass, liquid, cylinder, flame, chart, place, palette, seeded, bounce, ease, span, mix, clamp, sin, cos, tau, loop, show, num, int } from "./lab/kit.js"
 const { rust, blue, gold, ink, steel, aqua, white, green, sky, cream, red, plum } = palette
 
@@ -22,6 +23,10 @@ function curve(c) {
   g.plot(2, (u) => at(nacl, 100 * u) / 250, blue, 0.5, 100)
   // 100 g çizgisi
   g.plot(0, () => added / 250, ink, 0.2, 2)
+  for (const [text, u] of [["0", 0], ["50", 0.5], ["100", 1]]) stamp(c, 0, text, g.at(u, -0.08), 3.6)
+  for (const [text, v] of [["100", added / 250], ["250", 1]]) stamp(c, 0, text, [-15, ...g.at(0, v).slice(1)], 3.6)
+  stamp(c, 0, "Sıcaklık (°C)", [36, -31.5, 0], 4.2)
+  stamp(c, 0, "g / 100 g su", [-8, 29.5, 0], 4.2)
   const dot = g.dot(1, ink)
   c.animate((t) => {
     const left = Math.max(0, added - at(kno3, temp(t)))
