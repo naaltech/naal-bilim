@@ -1,5 +1,5 @@
 import { Vector3 } from "three"
-import { sheet, loop, beads, stream, tau, sin, cos, PI, ease } from "./biyoloji/forms.js"
+import { sheet, loop, beads, stream, tau, sin, cos, PI, ease, show } from "./biyoloji/forms.js"
 import { jade, green, lime, gold, rust, pink, blue, aqua, plum, iris } from "./biyoloji/atlas.js"
 
 function layer(c, pump) {
@@ -96,6 +96,8 @@ function vesicles(c, out) {
     load.position.y = 26 - 56 * ease(u)
     skin.position.y = load.position.y
     skin.scale.setScalar(0.001 + ease((u - 0.44) * 4))
+    // Kesecik zarı henüz oluşmamışken (ya da zara katılmışken) etiketi de yoktur.
+    show(skin, ease((u - 0.44) * 4) > 0.05)
   })
 }
 

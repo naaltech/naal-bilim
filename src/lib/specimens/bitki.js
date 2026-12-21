@@ -1,4 +1,4 @@
-import { line, loop, beads, sheet, stream, sin, cos, tau, PI } from "./biyoloji/forms.js"
+import { line, loop, beads, sheet, stream, sin, cos, tau, PI, show } from "./biyoloji/forms.js"
 
 const forest = 0x387f58,
   lime = 0xa2c35e,
@@ -251,6 +251,8 @@ function stoma(c) {
     c.animate((t) => {
       gas.position.set(1.3 * sin(j * 4), j * 5 - 13, 28 - 56 * ((t * 2 + j / 6) % 1))
       gas.scale.setScalar(0.04 + 1.6 * sin(t * PI) ** 4)
+      // Nokta kadar küçük kabarcığın etiketi boşluğu göstermesin.
+      show(gas, sin(t * PI) ** 4 > 0.05)
     })
   }
 }

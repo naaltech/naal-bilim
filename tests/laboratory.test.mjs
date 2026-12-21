@@ -406,11 +406,17 @@ test("Her etiketli parça kaydırıcının bir anında görünür", async () => 
   assert.deepEqual(hidden, [])
 })
 
-// Ölçeği sıfıra çekilen bir parça absent işaretlenmezse etiketi boş bir noktayı gösterir.
+// Ölçeği sıfıra çekilen bir parça absent işaretlenmezse etiketi boş bir noktayı gösterir. Bir yapının
+// görünür bütün parçaları kendi en büyük boylarının %5'inden küçükse yapı "hayalet" sayılır; eşik
+// geçişindeki bir iki kare hoş görülür.
 test("Etiketli parça çökünce etiketiyle birlikte kaybolur", async () => {
   const { readdirSync } = await import("node:fs")
   const dir = new URL("../src/lib/specimens/", import.meta.url)
   const s = new Vector3()
+  const size = (m) => {
+    m.getWorldScale(s)
+    return Math.cbrt(Math.abs(s.x * s.y * s.z))
+  }
   const ghosts = []
   for (const file of readdirSync(dir).filter((f) => f.endsWith(".js"))) {
     let specimen
@@ -423,19 +429,23 @@ test("Etiketli parça çökünce etiketiyle birlikte kaybolur", async () => {
       const labels = new Set(view.labels ?? [])
       const scene = new Scene()
       const model = buildView(view, 0, scene, new MeshBasicMaterial(), file.replace(".js", ""))
-      for (const t of frames) {
+      const meshes = model.objects.filter((m) => labels.has(m.userData.id))
+      const record = frames.map((t) => {
         model.advance(t)
         scene.updateMatrixWorld(true)
-        const big = new Map()
-        for (const m of model.objects) {
-          const id = m.userData.id
-          if (!labels.has(id) || !m.visible || m.userData.absent) continue
-          m.getWorldScale(s)
-          big.set(id, big.get(id) || Math.min(Math.abs(s.x), Math.abs(s.y), Math.abs(s.z)) > 0.003)
-        }
-        for (const [id, ok] of big) if (!ok) ghosts.push(file + "#" + view.hash + " " + id + " t=" + t)
+        return meshes.map((m) => [m.visible && !m.userData.absent, size(m)])
+      })
+      const largest = meshes.map((_, i) => Math.max(...record.map((r) => r[i][1])))
+      const count = new Map()
+      for (const r of record) {
+        const ok = new Map()
+        meshes.forEach((m, i) => {
+          if (r[i][0]) ok.set(m.userData.id, ok.get(m.userData.id) || r[i][1] >= 0.05 * largest[i])
+        })
+        for (const [id, fine] of ok) if (!fine) count.set(id, (count.get(id) ?? 0) + 1)
       }
+      for (const [id, n] of count) if (n > 2) ghosts.push(file + "#" + view.hash + " " + id + " (" + n + " kare)")
     }
   }
-  assert.deepEqual(ghosts.slice(0, 5), [])
+  assert.deepEqual(ghosts, [])
 })

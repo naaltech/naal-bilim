@@ -263,7 +263,7 @@ export const salt = study(
     c.animate((t) =>
       shell.children.forEach((m, i) => {
         m.scale.copy(scales[i]).multiplyScalar(1 - 0.9999 * ease(span(t, 0.08, 0.8)))
-        present(m, ease(span(t, 0.08, 0.8)) < 0.99)
+        present(m, ease(span(t, 0.08, 0.8)) < 0.95)
       }),
     )
   },

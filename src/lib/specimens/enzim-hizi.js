@@ -1,4 +1,4 @@
-import { loop, ease } from "./biyoloji/forms.js"
+import { loop, ease, show } from "./biyoloji/forms.js"
 import { jade, lime, gold, rust, blue, plum, cream, place } from "./biyoloji/atlas.js"
 
 const modes = [
@@ -39,9 +39,10 @@ function speed(c, i) {
   for (let j = 1; j <= 240; j++) steps.push(steps[j - 1] + rate(j / 240) / 28)
   for (let j = 0; j < (i === 3 ? 5 : 3); j++) {
     const g = place(c, [i === 3 ? j * 19 - 38 : j * 25 - 20, 0, 0], i === 3 ? 0.8 : 1)
-    c.ball(1, [0, -6, 0], [11, 8, 8], jade, null, g)
+    const body = [c.ball(1, [0, -6, 0], [11, 8, 8], jade, null, g)]
     for (const s of [-1, 1]) {
       const tip = c.ball(2, [s * 7, 2, 0], [4.5, 8, 6], lime, null, g)
+      body.push(tip)
       c.animate((t) => {
         tip.rotation.z = s * (i === 0 ? ease(4 * t - 2.6) : i === 1 ? 1 - rate(t) : 0.04)
       })
@@ -50,17 +51,25 @@ function speed(c, i) {
     const product = c.ball(4, [0, -15, 7], 3.4, gold, null, g)
     c.animate((t) => {
       const f = (steps[Math.floor(t * 240)] + j * 0.32) % 1
-      if (i === 3) g.scale.setScalar(j <= Math.floor(t * 4) ? 0.8 : 0.001)
+      // Henüz eklenmemiş enzim, substratı ve ürünü etiketleriyle birlikte gizlidir.
+      const on = i !== 3 || j <= Math.floor(t * 4)
+      if (i === 3) g.scale.setScalar(on ? 0.8 : 0.001)
       substrate.position.y = 25 - 21 * Math.min(1, f * 2)
       substrate.scale.setScalar(f < 0.55 ? 3.7 : 0.001)
       product.position.y = 4 - 69 * (f - 0.55)
       product.scale.setScalar(f >= 0.55 ? 3.4 : 0.001)
+      for (const m of body) show(m, on)
+      show(substrate, on && f < 0.55)
+      show(product, on && f >= 0.55)
     })
   }
   if (i === 2)
     loop(18, (u, j) => {
       const b = c.ball(3, [(j % 6) * 13 - 32, 28 + 6 * Math.floor(j / 6), 0], 2.5, plum)
-      c.animate((t) => b.scale.setScalar(t >= u ? 2.5 : 0.001))
+      c.animate((t) => {
+        b.scale.setScalar(t >= u ? 2.5 : 0.001)
+        show(b, t >= u)
+      })
     })
 }
 function caption(i, t) {

@@ -1,4 +1,4 @@
-import { loop, tau, sin, cos, PI, ease } from "./biyoloji/forms.js"
+import { loop, tau, sin, cos, PI, ease, show } from "./biyoloji/forms.js"
 import { jade, green, rust, blue, aqua, plum, iris, cream, ink } from "./biyoloji/atlas.js"
 
 function tail(c, id, x, y, kink, g) {
@@ -40,6 +40,9 @@ function triglyceride(c) {
       bond.scale.setScalar(0.01 + 3.3 * u)
       water.position.set(-22 + 45 * u, y + 9 * u, 10)
       water.scale.setScalar(0.01 + u)
+      // Ester bağı ve su, tepkime başlamadan önce yoktur.
+      show(bond, u > 0.05)
+      show(water, u > 0.05)
     })
   })
 }

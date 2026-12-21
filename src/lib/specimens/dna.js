@@ -192,7 +192,7 @@ function translation(c) {
     transfer.position.y = 12 * (1 - ease(u / 0.3) + ease((u - 0.64) / 0.27))
     transfer.position.x = 8 * (1 - ease(u / 0.3)) - 9 * ease((u - 0.64) / 0.27)
     aa.scale.setScalar(0.001 + 2.9 * (1 - ease((u - 0.45) / 0.16)))
-    show(aa, ease((u - 0.45) / 0.16) < 0.99)
+    show(aa, ease((u - 0.45) / 0.16) < 0.95)
     chain.forEach((m, i) => {
       const j = 3 + k + ease((u - 0.42) / 0.2) - i
       m.position.set(-3 - 4.7 * j, 23 + 5 * sin(j * 0.63) + 1.45 * j, 9 + 1.8 * cos(0.75 * j))
