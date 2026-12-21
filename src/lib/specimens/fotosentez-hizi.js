@@ -1,5 +1,5 @@
 import { sprout, sun } from "./biyoloji/botany.js"
-import { loop, sin, ease, clamp } from "./biyoloji/forms.js"
+import { loop, sin, ease, clamp, show } from "./biyoloji/forms.js"
 import { jade, green, lime, gold, rust, blue, aqua, plum, iris, ink } from "./biyoloji/atlas.js"
 
 const colors = [plum, blue, aqua, green, lime, gold, rust]
@@ -64,7 +64,10 @@ function response(c, i) {
   c.animate((t) => (meter.position.x = -44 + 24 * t))
   loop(28, (u, j) => {
     const b = c.ball(2, [25 + 5 * (j % 4), -26 + 8 * Math.floor(j / 4), 2 * sin(j)], 2.25, aqua)
-    c.animate((t) => b.scale.setScalar(0.001 + 2.25 * clamp((rate(t) - u) * 28)))
+    c.animate((t) => {
+      b.scale.setScalar(0.001 + 2.25 * clamp((rate(t) - u) * 28))
+      show(b, rate(t) > u)
+    })
   })
 }
 export default {

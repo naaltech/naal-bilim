@@ -1,6 +1,7 @@
 import { study, cloud, nucleus, stipple, direction } from "./study.js"
 import { finish } from "./materials.js"
 import { place, palette, loop, tau, PI, cos, sin, line, ease, span, dashed } from "./kit.js"
+import { show as present } from "../biyoloji/forms.js"
 const { ink, blue, sky, rust, copper, gold, iris, plum, green, jade, steel } = palette
 const origin = [0, 0, 0]
 
@@ -262,6 +263,7 @@ export const salt = study(
     c.animate((t) =>
       shell.children.forEach((m, i) => {
         m.scale.copy(scales[i]).multiplyScalar(1 - 0.9999 * ease(span(t, 0.08, 0.8)))
+        present(m, ease(span(t, 0.08, 0.8)) < 0.99)
       }),
     )
   },

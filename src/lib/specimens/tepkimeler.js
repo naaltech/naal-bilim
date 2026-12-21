@@ -1,4 +1,4 @@
-import { line, tau, sin, cos, ease } from "./biyoloji/forms.js"
+import { line, tau, sin, cos, ease, show } from "./biyoloji/forms.js"
 import { jade, rust, blue, iris, cream, ink } from "./biyoloji/atlas.js"
 
 function join(c, reverse, peptide) {
@@ -67,7 +67,10 @@ function join(c, reverse, peptide) {
     h.scale.setScalar(u < 0.5 ? 2 : 0.001)
     water.position.y = y
     water.scale.setScalar(u >= 0.5 ? 1 : 0.001)
+    for (const [m, on] of [[oh, u < 0.5], [h, u < 0.5], [water, u >= 0.5]]) show(m, on)
     bridge.scale.x = 1 - d + 0.001
+    // Bağ oluşmadan önce etiketi de yoktur.
+    show(bridge, 1 - d > 0.01)
     if (o) {
       o.scale.setScalar(3.4)
       o.position.x = 10 * d

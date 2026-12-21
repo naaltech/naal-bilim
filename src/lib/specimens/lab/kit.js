@@ -251,6 +251,8 @@ export function liquid(c, id, p, r, h, color, parent) {
     rim.position.y = pool.position.y = p[1] + v
     rim.scale.setScalar(v > .01 ? 1 : .0001)
     pool.scale.copy(rim.scale)
+    // Boşalan kapta sıvının etiketi de kaybolur.
+    for (const part of [m, rim, pool]) present(part, v > .01)
   }
   m.level(h)
   return m

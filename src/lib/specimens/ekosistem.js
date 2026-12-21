@@ -1,4 +1,4 @@
-import { loop, stream, tau, sin, cos, ease } from "./biyoloji/forms.js"
+import { loop, stream, tau, sin, cos, ease, show } from "./biyoloji/forms.js"
 import {
   brown,
   aqua,
@@ -82,6 +82,9 @@ function succession(c) {
       moss.scale.setScalar(1 + 3 * ease(u * 4))
       shrub.scale.setScalar(0.002 + 5 * ease(u * 3 - 0.65))
       g.scale.setScalar(0.001 + (0.6 + t * 0.4) * ease(u * 3 - 1.8))
+      // Henüz çıkmamış çalı ve ağacın etiketi boş zemini göstermesin.
+      show(shrub, ease(u * 3 - 0.65) > 0.01)
+      show(g, ease(u * 3 - 1.8) > 0.01)
     })
   })
 }

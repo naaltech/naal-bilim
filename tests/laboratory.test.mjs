@@ -390,3 +390,37 @@ test("Her etiketli parça kaydırıcının bir anında görünür", async () => 
   }
   assert.deepEqual(hidden, [])
 })
+
+// Ölçeği sıfıra çekilen bir parça absent işaretlenmezse etiketi boş bir noktayı gösterir.
+test("Etiketli parça çökünce etiketiyle birlikte kaybolur", async () => {
+  const { readdirSync } = await import("node:fs")
+  const dir = new URL("../src/lib/specimens/", import.meta.url)
+  const s = new Vector3()
+  const ghosts = []
+  for (const file of readdirSync(dir).filter((f) => f.endsWith(".js"))) {
+    let specimen
+    try {
+      specimen = (await import(new URL(file, dir))).default
+    } catch {
+      continue
+    }
+    for (const view of specimen?.views ?? []) {
+      const labels = new Set(view.labels ?? [])
+      const scene = new Scene()
+      const model = buildView(view, 0, scene, new MeshBasicMaterial(), file.replace(".js", ""))
+      for (const t of frames) {
+        model.advance(t)
+        scene.updateMatrixWorld(true)
+        const big = new Map()
+        for (const m of model.objects) {
+          const id = m.userData.id
+          if (!labels.has(id) || !m.visible || m.userData.absent) continue
+          m.getWorldScale(s)
+          big.set(id, big.get(id) || Math.min(Math.abs(s.x), Math.abs(s.y), Math.abs(s.z)) > 0.003)
+        }
+        for (const [id, ok] of big) if (!ok) ghosts.push(file + "#" + view.hash + " " + id + " t=" + t)
+      }
+    }
+  }
+  assert.deepEqual(ghosts.slice(0, 5), [])
+})

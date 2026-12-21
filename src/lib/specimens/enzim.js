@@ -1,4 +1,4 @@
-import { sin, PI, ease } from "./biyoloji/forms.js"
+import { sin, PI, ease, show } from "./biyoloji/forms.js"
 import { jade, lime, gold, rust, pink, blue, aqua, plum } from "./biyoloji/atlas.js"
 
 // 1LYZ, A zinciri. Alfa karbonlar ve sistein kükürtleri (Å).
@@ -193,10 +193,12 @@ function catalysis(c, blocked) {
       const active = blocked || t < 0.55
       pair.position.y = blocked ? 28 - 11 * sin(PI * t) : 28 - 23 * ease(t * 2.5)
       pair.scale.setScalar(active ? 5.7 : 0.001)
+      show(pair, active)
       if (product) {
         const u = ease((t - 0.55) / 0.45)
         product.position.set(s * (5 + 19 * u * u), 5 + 23 * u, 0)
         product.scale.setScalar(active ? 0.001 : 5.7)
+        show(product, !active)
       }
     })
   }

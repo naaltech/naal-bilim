@@ -19,6 +19,7 @@ import {
   dashes,
   bar,
 } from "./kit.js"
+import { show as present } from "../biyoloji/forms.js"
 const { ink, blue, rust, gold, iris, plum, jade, cream, steel, red } = palette
 const origin = [0, 0, 0]
 const down = new T.Vector3(0, -1, 0)
@@ -374,6 +375,8 @@ export const dimer = study(
         g.rotation.x = (i ? 1 : -1) * k * 0.72
       })
       bridge.scale.setScalar(Math.max(0.0001, 1 - ease(span(k, 0, 0.28))))
+      // Kopan N–N bağının etiketi boşluğu göstermesin.
+      present(bridge, ease(span(k, 0, 0.28)) < 0.99)
     })
   },
   (t) =>
@@ -467,6 +470,8 @@ export const combustion = study(
       items.forEach((m, i) => m.position.fromArray(from[i]).lerp(new T.Vector3(...to[i]), k))
       bonds[0].scale.setScalar(t <= 0.22 ? 1 : 0.0001)
       bonds[1].scale.setScalar(t >= 0.78 ? 1 : 0.0001)
+      present(bonds[0], t <= 0.22)
+      present(bonds[1], t >= 0.78)
     })
   },
   (t) =>
