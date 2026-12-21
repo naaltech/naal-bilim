@@ -146,7 +146,8 @@ function rig(c, ph, color, curveId) {
     if (i) stamp(c, 5, String(7 * i), [-11.5, -26 + i * 25, 0], 3.6)
   }
   const g = chart(c, 5, [-8, -26, 0], 54, 50)
-  // Grafik etiketi hacim ekseninin ucuna bağlanır; çizgisi eğriye ve eksen sayılarına değmez.
+  // Grafiğin kendisi ekranda etiketlenmez (eksen yazıları ve eğri etiketi yeter); dizinden
+  // seçilince iğne hacim ekseninin ucunda durur.
   c.pin(5, g.at(1.04, 0))
   g.plot(curveId, (u) => ph(50 * u) / 14, color, 0.5, 200)
   dashed(c, 0, g.at(0, 0.5), g.at(1, 0.5), ink, 0.2)
@@ -197,7 +198,7 @@ export default {
     {
       name: "Kuvvetli asit",
       hash: "kuvvetli",
-      labels: [1, 3, 4, 5, 6],
+      labels: [1, 3, 4, 6],
       hint: "25 mL 0,1 M HCl'ye baz ekle.",
       motion: "Eklenen baz",
       eye: [0.09, 0.19, 1],
