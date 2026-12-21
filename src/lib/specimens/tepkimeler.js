@@ -37,9 +37,10 @@ function join(c, reverse, peptide) {
       path.slice(0, 6).forEach((p, i) => c.ball(1, p, 3.7, i === 2 ? rust : jade, null, g))
     }
   }
+  // Soldaki birimin –OH grubu (C–O–H sırasıyla, H içe bakar) ve sağdakinin H atomu su olarak ayrılır.
   const oh = c.group()
   c.ball(2, [0, 0, 0], 3.5, rust, null, oh)
-  c.ball(2, [-4, 3, 0], 2, cream, null, oh)
+  c.ball(2, [4, 3, 0], 2, cream, null, oh)
   const h = c.ball(3, [0, 0, 0], 2, cream)
   const bridge = c.tube(
     peptide ? 7 : 5,
@@ -50,30 +51,53 @@ function join(c, reverse, peptide) {
     1.5,
     blue,
   )
+  // Sağdaki glikozun oksijeni bağ kurulana kadar monosakkaritin parçasıdır, sonra köprü oksijeni olur.
+  const free = peptide ? null : c.ball(1, [0, 0, 0], 3.4, rust)
   const o = peptide ? null : c.ball(5, [0, 0, 0], 3.4, rust)
   const water = c.group()
   c.ball(4, [0, 0, 0], 3.5, rust, null, water)
   for (const k of [-1, 1]) c.ball(4, [4 * k, 3, 0], 2, cream, null, water)
+  // Ayrık hâlde iç uçtaki atomlar: soldaki C (glikozda C1, amino asitte karbonil C) ve sağdaki
+  // atom (glikozda C4, amino asitte N). OH'nin O'su ve H atomu bu atomların hemen yanında durur.
+  // Glikozda sağdaki H, C4'e bağlı oksijenin (x = 15) dış yanındadır; amino asitte doğrudan N'ye bağlıdır.
+  const inner = peptide ? 19 : 20
+  const start = { oh: [4.5 - inner, 0], h: [peptide ? inner - 4.5 : 10.5, 0] }
+  const lerp = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]
   c.animate((t) => {
-    const u = reverse ? 1 - t : t,
-      v = ease(2 * u),
-      d = 1 - ease(2 * u - 0.7)
+    let d, ohAt, hAt, waterY, split
+    if (!reverse) {
+      // Dehidrasyon: OH ve H yukarıda su olur, birimler yaklaşıp bağ kurar.
+      const v = ease(2 * t)
+      d = 1 - ease(2 * t - 0.7)
+      split = t < 0.5
+      ohAt = lerp(start.oh, [0, 20], v)
+      hAt = lerp(start.h, [-4, 23], v)
+      waterY = 20
+    } else {
+      // Hidroliz: su bağın üstüne iner ve ayrışır; ancak ondan sonra bağ kopar ve OH ile H
+      // ayrılan birimlere bağlanır.
+      const fall = ease(t / 0.42)
+      split = t >= 0.45
+      d = ease((t - 0.5) / 0.45)
+      waterY = 20 - 13 * fall
+      ohAt = lerp([0, 7], start.oh, d)
+      hAt = lerp([-4, 10], start.h, d)
+    }
     l.position.x = -15 * d
     r.position.x = 15 * d
-    const y = 20 * v
-    oh.position.set(-12 * (1 - v), y, 0)
-    h.position.set((peptide ? 12 : 4) * (1 - v) + 4 * v, y + 3 * v, 0)
-    oh.scale.setScalar(u < 0.5 ? 1 : 0.001)
-    h.scale.setScalar(u < 0.5 ? 2 : 0.001)
-    water.position.y = y
-    water.scale.setScalar(u >= 0.5 ? 1 : 0.001)
-    for (const [m, on] of [[oh, u < 0.5], [h, u < 0.5], [water, u >= 0.5]]) show(m, on)
-    bridge.scale.x = 1 - d + 0.001
-    // Bağ oluşmadan önce etiketi de yoktur.
-    show(bridge, 1 - d > 0.01)
+    oh.position.set(ohAt[0], ohAt[1], 0)
+    h.position.set(hAt[0], hAt[1], 0)
+    h.scale.setScalar(2)
+    water.position.y = waterY
+    for (const [m, on] of [[oh, split], [h, split], [water, !split]]) show(m, on)
+    // Bağ, iki atom birbirine değdiğinde vardır; çubuk iki atomun arasını tam doldurur.
+    const bonded = d < 0.03
+    bridge.scale.x = (6 + 15 * d) / 6
+    show(bridge, bonded)
     if (o) {
-      o.scale.setScalar(3.4)
-      o.position.x = 10 * d
+      o.position.x = free.position.x = 15 * d
+      show(o, bonded)
+      show(free, !bonded)
     }
   })
 }
