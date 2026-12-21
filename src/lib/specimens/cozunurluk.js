@@ -15,8 +15,8 @@ const temp = (t) => 100 * t
 const added = 100 // 100 g suya 100 g KNO₃
 // Altyazıda bir ondalıkla 0,0 g'a yuvarlanan katı yok sayılır.
 const undissolved = (t) => Math.max(0, added - at(kno3, temp(t)))
-// 0 °C'deki en büyük yığının yüksekliği (silindirin boy ölçeği).
-const pileHeight = 8.7
+// 0 °C'deki en büyük yığının yüksekliği (silindirin boy ölçeği): 86,7 g → 8,67 birim.
+const pileHeight = (undissolved(0) / added) * 10
 function curve(c) {
   glass(c, 3, [-34, -20, 0], 13, 30, blue)
   liquid(c, 3, [-34, -20, 0], 12.4, 22, aqua)
@@ -38,7 +38,7 @@ function curve(c) {
     // Yığın, altyazının "dipte … g katı" yazdığı sürece görünür. Hacmi kütleyle orantılı
     // küçülür (biçimi korunur); birkaç gramlık katı da seçilebilecek kadar büyük kalır.
     const left = undissolved(t)
-    const k = Math.max(0.3, Math.cbrt(left / undissolved(0)))
+    const k = Math.max(0.12, Math.cbrt(left / undissolved(0)))
     show(pile, left >= 0.05, [k, pileHeight * k, k])
     fire.set(0.3 + 0.7 * t)
     dot.move(t, at(kno3, temp(t)) / 250)
@@ -51,7 +51,8 @@ function saturate(c) {
   liquid(c, 8, [0, -20, 0], 15.4, 26, aqua)
   const rand = seeded(14)
   // Çözünen tuz katı tane olarak değil, suda dağılmış Na⁺ (küçük, mor) ve Cl⁻ (büyük, yeşil) iyonları olarak görünür.
-  const grains = loop(30, (u, i) => ({ x: (rand() - 0.5) * 22, z: (rand() - 0.5) * 8 + 2, y: rand() * 20, k: i, m: c.ball(8, [0, 0, 0], i % 2 ? 1.1 : 0.7, i % 2 ? green : iris) }))
+  // Yarıçap oranı gerçeğe yakındır (Na⁺ 102 pm, Cl⁻ 181 pm).
+  const grains = loop(30, (u, i) => ({ x: (rand() - 0.5) * 22, z: (rand() - 0.5) * 8 + 2, y: rand() * 20, k: i, r: i % 2 ? 1.15 : 0.65, m: c.ball(8, [0, 0, 0], 1, i % 2 ? green : iris) }))
   const bottom = cylinder(c, 7, [0, -20, 2], 11, 1, white, null, 24, 4)
   const spoon = place(c, [0, 18, 0])
   c.ball(6, [0, 0, 0], [5, 1.4, 3.4], steel, null, spoon)
@@ -60,10 +61,12 @@ function saturate(c) {
   c.animate((t) => {
     const g = salt(t)
     const dissolved = Math.min(g, 36)
-    // Çözünen iyonlar çözeltinin içinde, dibin üstünde dolaşır.
-    grains.forEach(({ x, z, y, k, m }) => {
-      show(m, k < (dissolved / 36) * 30, 1)
-      m.position.set(bounce(x + 40 * t * cos(k), 13), -6 + bounce(y - 10 + 30 * t * sin(k * 1.7), 10), z)
+    // Çözünen iyonlar çözeltinin içinde, dipteki tuzun üstünde dolaşır. Her zaman Na⁺–Cl⁻
+    // çifti birlikte görünür: çözelti yüksüz kalır.
+    const pairs = Math.floor((dissolved / 36) * 15)
+    grains.forEach(({ x, z, y, k, r, m }) => {
+      show(m, k < 2 * pairs, r)
+      m.position.set(bounce(x + 40 * t * cos(k), 13), -5.5 + bounce(y - 10 + 30 * t * sin(k * 1.7), 9.5), z)
     })
     const extra = g - dissolved
     // Altyazı dipteki tuzu tam grama yuvarlar; yığın da 0,5 g'dan itibaren görünür.
@@ -137,8 +140,10 @@ export default {
       samples: [0.8],
       draw: saturate,
       caption: (t) => {
-        const g = salt(t)
-        return int(g) + " g tuz eklendi · " + (g < 36 ? "doymamış çözelti" : g - 36 < 0.5 ? "doymuş çözelti" : "doymuş çözelti, dipte " + int(g - 36) + " g tuz")
+        // Yazılan gram tam sayıya yuvarlanır; doymuşluk da yazılan değerden okunur.
+        const g = Math.round(salt(t))
+        if (!g) return "Saf su · henüz tuz eklenmedi"
+        return g + " g tuz eklendi · " + (g < 36 ? "doymamış çözelti" : g === 36 ? "doymuş çözelti" : "doymuş çözelti, dipte " + (g - 36) + " g tuz")
       },
     },
     {
