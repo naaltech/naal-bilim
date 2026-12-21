@@ -291,14 +291,17 @@ export function corti(make) {
         for (let k = -3; k <= 3; k++) {
           const dz = z - 0.3 + k * 0.82
           const dx = (row - 1) * 0.72 - (inner ? 0.06 * k * k : 0.42 * Math.abs(k))
+          const h = top * [0.48, 0.7, 1][row]
+          // İç tüylü hücrenin stereosilyaları dış tüylülerinkinden kalındır.
+          const r = inner ? 0.36 : 0.3
           hair.push(
             sweep(
               [
                 [x + dx, 13, dz],
-                [x + dx, 15, dz],
-                [x + dx + 0.4, 13 + top * [0.48, 0.7, 1][row], dz],
+                [x + dx, 13 + 0.4 * h, dz],
+                [x + dx + 0.4, 13 + h, dz],
               ],
-              (t) => 0.3 - 0.09 * t,
+              (t) => r - 0.09 * t,
               6,
               6,
             ),
