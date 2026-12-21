@@ -94,8 +94,9 @@ const things = [
 ]
 function scale(c) {
   indicator.forEach((color, i) => c.box(11, [-49 + i * 7, -10, 0], [6.6, 6, 6], color))
-  // Ölçek etiketi bazik uçta durur; göstergenin çizgisiyle (pH 0'da sol uç) kesişmez.
-  c.pin(11, [49, -10, 0])
+  // Ölçek etiketi ortadaki nötr kutuda durur. Hareketli göstergenin etiketi yoktur;
+  // çizgisi ölçeğin bir ucundan öbürüne giderken öteki çizgiyi keserdi.
+  c.pin(11, [0, -10, 3])
   const marker = place(c, [0, 0, 0])
   c.mesh(12, new T.ConeGeometry(2, 4, 3), ink, marker).rotation.z = Math.PI
   const h3o = c.box(13, [-20, 0, 0], [10, 1, 6], red)
@@ -115,7 +116,7 @@ function scale(c) {
 // En yakın günlük örnek. Değer farklıysa örneğin kendi pH'ı da yazılır.
 const near = (p) => {
   const [v, name] = things.filter(([v]) => p === 7 || v !== 7).reduce((a, b) => (Math.abs(b[0] - p) < Math.abs(a[0] - p) ? b : a))
-  return Math.abs(v - p) < 0.05 ? name : name + " ≈ " + num(v, 1)
+  return Math.abs(v - p) < 0.05 ? name : name + " (pH ≈ " + num(v, v % 1 ? 1 : 0) + ")"
 }
 
 export default {
@@ -168,7 +169,7 @@ export default {
     {
       name: "pH",
       hash: "ph",
-      labels: [11, 12, 13, 14],
+      labels: [11, 13, 14],
       hint: "pH değerini değiştir.",
       motion: "pH",
       eye: [0, 0.1, 1],

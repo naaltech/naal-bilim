@@ -56,8 +56,8 @@ function paramecium(c) {
   c.ball(1, [0, 0, -5], [44, 23, 6], 0xc7e5e6)
   // Tatlı su paramesyumunda iki uçta sırayla çalışan iki kontraktil koful bulunur.
   nucleus(c, 13, false)
-  vacuole(c, -26, 0)
-  vacuole(c, 24, 10, 0.5)
+  vacuole(c, -27, -7)
+  vacuole(c, 25, 6, 0.5)
   c.ball(12, [4, 7, 4], 3, plum)
   c.tube(
     8,
@@ -71,11 +71,12 @@ function paramecium(c) {
     pink,
   )
   for (const p of [
-    [8, -13, 3],
-    [-9, -13, 3],
-    [-21, -14, 3],
+    [-12, -14, 3],
+    [0, -15, 3],
+    [12, -12, 3],
   ])
     c.ball(9, p, 4, gold)
+  c.pin(9, [-12, -14, 3])
   loop(100, (t) => {
     const a = t * tau
     const g = place(c, [44 * cos(a), 23 * sin(a), 0], 1, a)
