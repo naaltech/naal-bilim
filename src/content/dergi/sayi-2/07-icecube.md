@@ -18,7 +18,7 @@ links:
 references:
 - text: "Royal Swedish Academy of Sciences (2026). *Ice at the South Pole reveals cosmic particle accelerators (Popular information, Nobel Prize in Physics 2026)* NobelPrize.org. [nobelprize.org/prizes/physics/2026/popular-information](https://www.nobelprize.org/prizes/physics/2026/popular-information/)"
   note: "Halzen'in fikri; 5.160 sensör, 86 kablo, 1450–2450 m; 65 milyar nötrino; Gen2"
-- text: "Aartsen, M. G., Ackermann, M., Adams, J. ve ark. (2017). The IceCube Neutrino Observatory: instrumentation and online systems. *Journal of Instrumentation*, 12(03): P03012. [doi:10.1088/1748-](https://doi.org/10.1088/1748-) 0221/12/03/P03012"
+- text: "Aartsen, M. G., Ackermann, M., Adams, J. ve ark. (2017). The IceCube Neutrino Observatory: instrumentation and online systems. *Journal of Instrumentation*, 12(03): P03012. [doi:10.1088/1748-0221/12/03/P03012](https://doi.org/10.1088/1748-0221/12/03/P03012)"
   note: "Dedektör tasarımı: 5160 DOM, 86 kablo, 1450–2450 m; yapım 18.12.2010'da bitti"
 - text: "IceCube Collaboration (2013). Evidence for High- Energy Extraterrestrial Neutrinos at the IceCube Detector. *Science*, 342(6161): 1242856. [doi:10.1126/science.1242856](https://doi.org/10.1126/science.1242856)"
   note: Uzaydan gelen yüksek enerjili nötrinoların ilk kanıtı (28 olay, 4,1σ)

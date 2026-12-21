@@ -18,7 +18,7 @@ links:
 references:
 - text: "The Royal Swedish Academy of Sciences (2024). *They have revealed proteins’ secrets through computing and artificial intelligence (Nobel Prize in Chemistry 2024 – Popular information)* NobelPrize.org. [nobelprize.org/prizes/chemistry/2024/popular-information](https://www.nobelprize.org/prizes/chemistry/2024/popular-information/)"
   note: Levinthal, CASP, AlphaFold2, Rosetta, Top7; 200 milyon protein, 2 milyon kullanıcı
-- text: "Jumper, J., Evans, R., Pritzel, A. ve ark. (2021). Highly accurate protein structure prediction with AlphaFold. *Nature*, 596: 583–589. [doi:10.1038/s41586-021-](https://doi.org/10.1038/s41586-021-) 03819-2"
+- text: "Jumper, J., Evans, R., Pritzel, A. ve ark. (2021). Highly accurate protein structure prediction with AlphaFold. *Nature*, 596: 583–589. [doi:10.1038/s41586-021-03819-2](https://doi.org/10.1038/s41586-021-03819-2)"
   note: "AlphaFold2'nin özgün makalesi; CASP14'te deneysel doğruluğa yakın sonuç"
 - text: "Kuhlman, B., Dantas, G., Ireton, G. C. ve ark. (2003). Design of a Novel Globular Protein Fold with Atomic- Level Accuracy. *Science*, 302: 1364–1368. [doi:10.1126/science.1089427](https://doi.org/10.1126/science.1089427)"
   note: "Top7: 93 amino asitlik, doğada olmayan, tasarlanmış protein (Baker, 2003)"

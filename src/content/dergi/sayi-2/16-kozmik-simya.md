@@ -18,7 +18,7 @@ links:
 references:
 - text: "European Southern Observatory (ESO) (2017). *ESO Telescopes Observe First Light from Gravitational Wave Source.* ESO Press Release eso1733. [eso.org/public/news/eso1733](https://www.eso.org/public/news/eso1733/)"
   note: GW170817 (17.8.2017), kilonova, altın-platin, sezyum-tellür önerisi
-- text: "Kobayashi, C., Karakas, A. I. ve Lugaro, M. (2020). The Origin of Elements from Carbon to Uranium. *The Astrophysical Journal*, 900: 179. [doi:10.3847/1538-](https://doi.org/10.3847/1538-) 4357/abae65"
+- text: "Kobayashi, C., Karakas, A. I. ve Lugaro, M. (2020). The Origin of Elements from Carbon to Uranium. *The Astrophysical Journal*, 900: 179. [doi:10.3847/1538-4357/abae65](https://doi.org/10.3847/1538-4357/abae65)"
   note: "Elementlerin kökeni: süpernova, AGB yıldızı, nötron yıldızı birleşmesi, kozmik ışın"
 - text: "Burbidge, E. M., Burbidge, G. R., Fowler, W. A. ve ark. (1957). Synthesis of the Elements in Stars. *Reviews of Modern Physics*, 29: 547–650. [doi:10.1103/RevModPhys.29.547](https://doi.org/10.1103/RevModPhys.29.547)"
   note: Elementlerin yıldızlarda sentezi; s-ve r-nötron yakalama süreçleri

@@ -16,7 +16,7 @@ links:
   label: Haber süreci (FuseSchool)
   url: "https://youtu.be/3edKxUyqHQc"
 references:
-- text: "The Nobel Foundation (1918). *Fritz Haber – Biographical (Nobel Prize in Chemistry 1918)* NobelPrize.org. [nobelprize.org/prizes/chemistry/1918/haber/biographi](https://www.nobelprize.org/prizes/chemistry/1918/haber/biographical/) cal"
+- text: "The Nobel Foundation (1918). *Fritz Haber – Biographical (Nobel Prize in Chemistry 1918)* NobelPrize.org. [nobelprize.org/prizes/chemistry/1918/haber/biographical](https://www.nobelprize.org/prizes/chemistry/1918/haber/biographical/)"
   note: "150–200 atm ve ~500 °C, Oppau–Leuna, 1918 Nobel'i, savaşta gaz saldırıları"
 - text: "Smil, V. (1999). Detonator of the population explosion. *Nature*, 400: 415. [doi:10.1038/22672](https://doi.org/10.1038/22672)"
   note: "1909 deneyi, 1913 ticari üretim, 1900'de 1,6 milyar nüfus; gıda azotunun yarısı gübre"

@@ -18,7 +18,7 @@ links:
 references:
 - text: "Institut Pasteur (2017). *Centenaire de la recherche sur les bactériophages.* Institut Pasteur (pasteur.fr) [pasteur.fr/fr/en-ce-moment/nos-actualites/actualites/centenaire-de-la-recherche-sur-les-bacteriophages](https://www.pasteur.fr/fr/en-ce-moment/nos-actualites/actualites/centenaire-de-la-recherche-sur-les-bacteriophages)"
   note: "Twort 1915, d'Hérelle 1917, 'bakteriyofaj' adı; faj tedavisinin gerilemesi"
-- text: "LaFee, S. ve Buschman, H. (2017). *Novel Phage Therapy Saves Patient with Multidrug-Resistant Bacterial Infection.* UC San Diego Today (UC San Diego School of Medicine) [today.ucsd.edu/story/novel_phage_therapy_saves_pati](https://today.ucsd.edu/story/novel_phage_therapy_saves_patient_with_multidrug_resistant_bacterial_infect) ent_with_multidrug_resistant_bacterial_infect"
+- text: "LaFee, S. ve Buschman, H. (2017). *Novel Phage Therapy Saves Patient with Multidrug-Resistant Bacterial Infection.* UC San Diego Today (UC San Diego School of Medicine) [today.ucsd.edu/story/novel_phage_therapy_saves_patient_with_multidrug_resistant_bacterial_infect](https://today.ucsd.edu/story/novel_phage_therapy_saves_patient_with_multidrug_resistant_bacterial_infect)"
   note: "Mart 2016'da ABD'de ilk damar içi faj tedavisi; hastanın komadan uyanması"
 - text: "Mushegian, A. R. (2020). Are There 10 Virus<sup>31</sup> Particles on Earth, or More, or Fewer? *Journal of Bacteriology*, 202(9): e00052-20. [doi:10.1128/JB.00052-20](https://doi.org/10.1128/JB.00052-20)"
   note: "10 tahmininin kaynağı<sup>31</sup> (Hendrix ve ark. 1999) ve geçerliliği; çoğu kuyruklu faj"
