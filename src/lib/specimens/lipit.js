@@ -1,4 +1,4 @@
-import { line, loop, tau, sin, cos, PI, ease } from "./biyoloji/forms.js"
+import { loop, tau, sin, cos, PI, ease } from "./biyoloji/forms.js"
 import { jade, green, rust, blue, aqua, plum, iris, cream, ink } from "./biyoloji/atlas.js"
 
 function tail(c, id, x, y, kink, g) {
@@ -52,21 +52,37 @@ function phospho(c) {
   c.ball(7, [-39, 4, 4], 5, iris)
   for (const k of [-1, 1]) tail(c, k === 1 ? 5 : 6, -25, k * 4, k < 0)
 }
+// Halkalar kenar paylaşarak kaynaşır: üç altıgen ve C halkasının sağ üst kenarına
+// oturan beşgen D halkası, toplam 17 karbon. Bütün kenarlar 10 birimdir.
+const pentagon = 5 / sin(PI / 5),
+  apothem = 5 / Math.tan(PI / 5)
 function steroid(c) {
+  // Ortak bağ tek ve düz çizilir; her köşede bir karbon atomu bulunur.
+  const atoms = new Map(),
+    bonds = new Set()
+  const at = (v) => {
+    const key = v.map((n) => (Math.round(n * 100) / 100 + 0).toFixed(2)).join()
+    if (!atoms.has(key)) atoms.set(key, v)
+    return key
+  }
   for (const [x, y, n, a] of [
     [-26, 0, 6, 0],
-    [-11, 8.66, 6, 0],
+    [-11, 5 * Math.sqrt(3), 6, 0],
     [4, 0, 6, 0],
-    [18.46, 8.35, 5, -PI / 30],
+    // C halkasının 0° ve 60° köşelerini (C13–C14) paylaşır.
+    [4 + (5 * Math.sqrt(3) + apothem) * cos(PI / 6), (5 * Math.sqrt(3) + apothem) * sin(PI / 6), 5, PI / 6],
   ]) {
-    const p = line(n, (t) => [
-      x + (n === 6 ? 10 : 8.5) * cos(t * tau + a),
-      y + (n === 6 ? 10 : 8.5) * sin(t * tau + a),
-      0,
-    ])
-    c.tube(8, p, 1.17, plum)
-    p.slice(0, -1).forEach((v) => c.ball(8, v, 2.2, iris))
+    const r = n === 6 ? 10 : pentagon
+    const ring = Array.from({ length: n }, (_, k) => at([x + r * cos((k * tau) / n + a), y + r * sin((k * tau) / n + a), 0]))
+    ring.forEach((key, k) => {
+      const next = ring[(k + 1) % n]
+      const bond = [key, next].sort().join("|")
+      if (bonds.has(bond)) return
+      bonds.add(bond)
+      c.tube(8, [atoms.get(key), atoms.get(next)], 1.17, plum)
+    })
   }
+  atoms.forEach((v) => c.ball(8, v, 2.2, iris))
 }
 export default {
   sources: ["Biyotik 2026 · 9. sınıf · BİKAF 2, s. 11–12", "Biyotik 2026 · 10. sınıf · BİKAF 3, s. 12"],

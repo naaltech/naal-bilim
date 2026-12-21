@@ -291,3 +291,20 @@ test("Mikroplastikler örnek canlıların içinde kalır, her basamakta sayılar
     assert.equal(contained.length, [2, 6, 4][id - 6])
   }
 })
+
+test("pH ölçeğindeki örnekler değere uyar", async () => {
+  const { caption } = await experiment("asit-baz", "ph")
+  assert.match(caption(0), /akü asidi/)
+  assert.match(caption(1 / 14), /mide asidi/)
+  assert.match(caption(9 / 14), /karbonat çözeltisi/)
+})
+
+test("Steroit çekirdeği kaynaşmış dört halkada 17 karbondur", async () => {
+  const { at } = await experiment("lipit", "steroit")
+  const balls = at(1)(8).filter(sphere)
+  const key = (m) => {
+    const v = m.getWorldPosition(new Vector3())
+    return [v.x, v.y, v.z].map((n) => (Math.round(n * 100) / 100 + 0).toFixed(2)).join()
+  }
+  assert.equal(new Set(balls.map(key)).size, 17)
+})
