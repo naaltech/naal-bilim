@@ -296,17 +296,38 @@ test("pH ölçeğindeki örnekler değere uyar", async () => {
   const { caption } = await experiment("asit-baz", "ph")
   assert.match(caption(0), /akü asidi/)
   assert.match(caption(1 / 14), /mide asidi/)
-  assert.match(caption(9 / 14), /karbonat çözeltisi/)
+  assert.match(caption(9 / 14), /yemek sodası/)
+  assert.match(caption(0.5), /nötr, saf su/)
+  for (const p of [6.6, 6.9, 7.1, 7.2]) assert.doesNotMatch(caption(p / 14), /saf su/)
+  assert.match(caption(0), /≈ 1 M/)
 })
 
-test("Steroit çekirdeği kaynaşmış dört halkada 17 karbondur", async () => {
+test("Steroit çekirdeği açısal kaynaşmış dört halkada 17 karbon ve 20 bağdır", async () => {
   const { at } = await experiment("lipit", "steroit")
-  const balls = at(1)(8).filter(sphere)
-  const key = (m) => {
-    const v = m.getWorldPosition(new Vector3())
-    return [v.x, v.y, v.z].map((n) => (Math.round(n * 100) / 100 + 0).toFixed(2)).join()
-  }
-  assert.equal(new Set(balls.map(key)).size, 17)
+  const parts = at(1)(8)
+  const key = (v) => [v.x, v.y, v.z].map((n) => (Math.round(n * 10) / 10 + 0).toFixed(1)).join()
+  const atoms = new Set(parts.filter(sphere).map((m) => key(m.getWorldPosition(new Vector3()))))
+  assert.equal(atoms.size, 17)
+  const bonds = parts
+    .filter((m) => m.geometry.type === "TubeGeometry")
+    .map((m) => m.geometry.parameters.path.points.map((p) => p.clone().applyMatrix4(m.matrixWorld)))
+  assert.equal(bonds.length, 20)
+  const degree = new Map()
+  for (const ends of bonds)
+    for (const p of ends) {
+      assert.ok(atoms.has(key(p)), "bağ ucu bir atomda değil")
+      degree.set(key(p), (degree.get(key(p)) || 0) + 1)
+    }
+  // Kaynaşma karbonları (C5, C8, C9, C10, C13, C14) üç bağ yapar.
+  assert.equal([...degree.values()].filter((d) => d === 3).length, 6)
+  // Açısal kaynaşmada ortak kenarlar C9–C10 ve C8–C14 ile birbirine bağlanır:
+  // kaynaşma karbonları arasındaki beş bağ dallanmayan tek bir zincir (C5…C13) oluşturur.
+  // Düz dizilimde (antrasen gibi) bu bağlar üç ayrı parça kalırdı.
+  const fused = bonds.filter(([a, b]) => degree.get(key(a)) === 3 && degree.get(key(b)) === 3)
+  assert.equal(fused.length, 5)
+  const chain = new Map()
+  for (const ends of fused) for (const p of ends) chain.set(key(p), (chain.get(key(p)) || 0) + 1)
+  assert.deepEqual([...chain.values()].sort(), [1, 1, 2, 2, 2, 2])
 })
 
 test("Çözünürlük eğrisinde 100 g KNO₃ notta yazan sıcaklıkta biter", async () => {

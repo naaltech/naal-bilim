@@ -81,11 +81,11 @@ const things = [
   [3, "sirke"],
   [4, "domates"],
   [5, "kahve"],
-  [6, "süt"],
+  [6.6, "süt"],
   [7, "saf su"],
   [7.4, "kan"],
   [8, "deniz suyu"],
-  [9, "karbonat çözeltisi"],
+  [8.3, "yemek sodası (NaHCO₃)"],
   [10, "sabun"],
   [11, "amonyak"],
   [12, "kireç suyu"],
@@ -109,7 +109,8 @@ function scale(c) {
     oh.position.y = -1.9 + oh.scale.y / 2 + 0.1 + 8
   })
 }
-const near = (p) => things.reduce((a, b) => (Math.abs(b[0] - p) < Math.abs(a[0] - p) ? b : a))[1]
+// Saf su yalnız tam nötr noktada örnek gösterilir; yoksa "asidik, saf su" gibi çelişkili bir yazı çıkar.
+const near = (p) => things.filter(([v]) => p === 7 || v !== 7).reduce((a, b) => (Math.abs(b[0] - p) < Math.abs(a[0] - p) ? b : a))[1]
 
 export default {
   sources: ["Kimya 11 · MEB ders kitabı · 2. tema, 2.2.1–2.2.4. Suyun Otoiyonizasyonu, Asit–Baz Tanımları, Kuvvetli ve Zayıf Asit–Bazlar, pH, s. 179–218"],
@@ -170,7 +171,7 @@ export default {
       caption: (t) => {
         const p = pH(t)
         const tag = p < 7 ? "asidik" : p > 7 ? "bazik" : "nötr"
-        return "pH = " + num(p, 1) + " (" + tag + ", " + near(p) + ") · [H₃O⁺] ≈ " + sci(10 ** -p) + " M"
+        return "pH = " + num(p, 1) + " (" + tag + ", " + near(p) + ") · [H₃O⁺] ≈ " + (p ? sci(10 ** -p) : "1") + " M"
       },
     },
   ],

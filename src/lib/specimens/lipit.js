@@ -65,15 +65,19 @@ function steroid(c) {
     if (!atoms.has(key)) atoms.set(key, v)
     return key
   }
+  // Ders kitaplarındaki yönelim: A ve B altta yan yana, C sağ üstte, D beşgeni C'nin sağında.
+  const h = 5 * Math.sqrt(3),
+    dx = (3 * h + apothem + pentagon) / 2,
+    dy = 7.5
   for (const [x, y, n, a] of [
-    [-26, 0, 6, 0],
-    [-11, 5 * Math.sqrt(3), 6, 0],
-    [4, 0, 6, 0],
-    // C halkasının 0° ve 60° köşelerini (C13–C14) paylaşır.
-    [4 + (5 * Math.sqrt(3) + apothem) * cos(PI / 6), (5 * Math.sqrt(3) + apothem) * sin(PI / 6), 5, PI / 6],
+    [0, 0, 6, PI / 6],
+    [2 * h, 0, 6, PI / 6],
+    [3 * h, 15, 6, PI / 6],
+    // C halkasının sağ dikey kenarını (C13–C14) paylaşır.
+    [4 * h + apothem, 15, 5, 0],
   ]) {
     const r = n === 6 ? 10 : pentagon
-    const ring = Array.from({ length: n }, (_, k) => at([x + r * cos((k * tau) / n + a), y + r * sin((k * tau) / n + a), 0]))
+    const ring = Array.from({ length: n }, (_, k) => at([x - dx + r * cos((k * tau) / n + a), y - dy + r * sin((k * tau) / n + a), 0]))
     ring.forEach((key, k) => {
       const next = ring[(k + 1) % n]
       const bond = [key, next].sort().join("|")
@@ -83,6 +87,8 @@ function steroid(c) {
     })
   }
   atoms.forEach((v) => c.ball(8, v, 2.2, iris))
+  // Etiket, çizgisi halkaları kesmesin diye A halkasının tepe karbonuna (C1) bağlanır.
+  c.pin(8, [-dx, 10 - dy, 0])
 }
 export default {
   sources: ["Biyotik 2026 · 9. sınıf · BİKAF 2, s. 11–12", "Biyotik 2026 · 10. sınıf · BİKAF 3, s. 12"],
