@@ -4,10 +4,25 @@ import { connections, links } from "./connections"
 import { engraving } from "./ink"
 import { buildView } from "./geometry"
 import { frame, measure } from "./framing"
+import { Vector3 } from "three"
 
 const section = document.querySelector("#sequence")
 const slug = section.dataset.slug
 const modules = import.meta.glob("../specimens/*.js")
+// Bir yapının görünen parçalarının dünya ölçeğindeki en büyük yarıçapı. Ölçeğin üç ekseninin
+// geometrik ortalaması alınır: yassılaşmış bir alev ya da yığın küçük sayılır.
+const scale = new Vector3()
+function extent(model, id) {
+  let size = 0
+  for (const m of model.objects) {
+    if (m.userData.id !== id || m.userData.absent) continue
+    m.updateWorldMatrix(true, false)
+    if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere()
+    const { x, y, z } = m.getWorldScale(scale)
+    size = Math.max(size, m.geometry.boundingSphere.radius * Math.cbrt(Math.abs(x * y * z)))
+  }
+  return size
+}
 function controls(models, views) {
   const play = section.querySelector("button"),
     range = section.querySelector("input"),
@@ -38,17 +53,20 @@ function controls(models, views) {
     tab.scrollIntoView({ block: "nearest", inline: "center" })
     const view = views[mode]
     if (current === mode) {
-      // Dizin, henüz oluşmamış veya çoktan kaybolmuş bir yapıyı da açabilir. Kayıtlı an
-      // yoksa yapının göründüğü ilk an aranır; bulunamazsa zaman değişmez.
+      // Dizin, henüz oluşmamış, çoktan kaybolmuş ya da o an nokta kadar küçük bir yapıyı da
+      // açabilir. O zaman kayıtlı ana, kayıt yoksa yapının en büyük boyunun en az yarısına
+      // ulaştığı ilk ana gidilir.
+      if (!focus) return
       const model = models[mode]
-      const present = () => model.objects.some((m) => m.userData.id === focus && !m.userData.absent)
-      if (!focus || present()) return
-      let at = view.inspectAt?.[focus]
-      for (let i = 1; at == null && i <= 40; i++) {
+      const sizes = []
+      for (let i = 0; i <= 40; i++) {
         model.advance(i / 40)
-        if (present()) at = i / 40
+        sizes.push(extent(model, focus))
       }
-      position(at ?? time)
+      const largest = Math.max(...sizes)
+      model.advance(time)
+      if (!largest || extent(model, focus) >= 0.35 * largest) return
+      position(view.inspectAt?.[focus] ?? sizes.findIndex((s) => s >= 0.5 * largest) / 40)
       return
     }
     current = mode

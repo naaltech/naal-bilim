@@ -294,6 +294,7 @@ export function flame(c, id, p, parent) {
     group: g,
     set(k) {
       g.scale.set(k > 0.01 ? 1 : 0.0001, Math.max(0.0001, k), k > 0.01 ? 1 : 0.0001)
+      present(g, k > 0.01)
     },
   }
 }
