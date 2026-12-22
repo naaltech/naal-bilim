@@ -233,16 +233,14 @@ function diffusion(ctx) {
   // Kılcal damar boyuna kesilmiş: ön yarısı kaldırıldı, alyuvarlar içinde görünür.
   for (const s of [-1, 1]) {
     const tone = s < 0 ? 0x89abc4 : 0xe79080
-    for (const f of [0, 1])
-      mesh(
-        17,
-        grid(22, 16, (u, v) => {
-          const x = s * 59 * u,
-            a = PI * (f ? 1 - v : v)
-          return [x, h(x) - 13 + 11 * cos(a), -5 - 11 * sin(a)]
-        }),
-        tone,
-      )
+    mesh(
+      17,
+      grid(22, 16, (u, v) => {
+        const x = s * 59 * u
+        return [x, h(x) - 13 + 11 * cos(PI * v), -5 - 11 * sin(PI * v)]
+      }),
+      tone,
+    )
     for (const e of [1, -1])
       tube(
         17,
@@ -266,35 +264,37 @@ function diffusion(ctx) {
       i < 3 ? 0x9e485a : red,
     )
   }
-  for (const [id, x, c] of [
-    [20, -23, 0x2a958e],
-    [21, 22, amber],
+  for (const [id, x, c, lane, cell] of [
+    [20, -19, 0x2a958e, -12, -10],
+    [21, 22, amber, 12, 9],
   ]) {
     for (let i = 0; i < 4; i++) {
       const p = [x + 11 * (i - 1.5), 28 + 5 * cos(4 * i), 7 * sin(3 * i)]
       // Her molekül kendi ekseninde; CO₂'ler komşusuyla tek zincir gibi dizilmesin.
       const a = 0.52 + 1.15 * i
       const d = [3 * cos(a), 3 * sin(a)]
-      // O₂'de iki oksijen eş; CO₂'de ortadaki karbon biraz büyük.
-      ball(id, p, id === 21 ? 2.3 : 2.05, c)
-      ball(id, [p[0] + d[0], p[1] + d[1], p[2]], id === 21 ? 1.9 : 2.05, c)
+      // Oksijen atomları iki molekülde de aynı boyda; CO₂'de ortadaki karbon biraz büyük.
+      ball(id, p, id === 21 ? 2.3 : 1.9, c)
+      ball(id, [p[0] + d[0], p[1] + d[1], p[2]], 1.9, c)
       if (id === 21) ball(id, [p[0] - d[0], p[1] - d[1], p[2]], 1.9, c)
     }
-    // Noktalar alveol duvarını geçer; O₂ bir alyuvarda biter, CO₂ bir alyuvardan çıkar.
-    const cell = id === 20 ? -29 : 28
+    // Noktalar iki epitel hücresinin arasındaki ince duvarı geçer. O₂ bir alyuvarda biter,
+    // CO₂ komşu alyuvardan çıkar; iki geçiş aynı bölgede olur.
     const points = [
-      [x, 24, 6],
-      [x, 10, 5],
-      [x, -1, 3],
-      [cell + (x - cell) * 0.4, h(cell) - 11, -1],
+      [lane, 24, 6],
+      [lane, 10, 5],
+      [lane, -1, 3],
+      [cell + (lane - cell) * 0.4, h(cell) - 11, -1],
       [cell, h(cell) - 13, -3],
     ]
     travel(ctx, id === 20 ? points : points.reverse(), c, 1.6, 5, 0, 2)
-    pin(id, [x - 5.5, 28 + 5 * cos(4), 7 * sin(3) + 2])
+    // O₂ işareti soldan ikinci, CO₂ işareti sağdan ikinci molekülde; etiket sütunları ayrışsın.
+    const k = id === 20 ? 1 : 2
+    pin(id, [x + 11 * (k - 1.5), 28 + 5 * cos(4 * k), 7 * sin(3 * k) + 2])
   }
-  pin(18, [-48, 6, 3])
-  pin(17, [50, h(50) - 13 + 11 * cos(2.55), -5 - 11 * sin(2.55)])
-  pin(19, [11, h(11) - 13, 1])
+  pin(18, [-50, h(-50) + 4, 6])
+  pin(17, [38, h(38) - 13 + 11 * cos(2.55), -5 - 11 * sin(2.55)])
+  pin(19, [-27, h(-27) - 13, 1])
 }
 
 export default {
