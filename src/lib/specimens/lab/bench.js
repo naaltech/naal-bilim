@@ -444,13 +444,17 @@ export const marble = study(
         const scale = 1 - (i ? 0.68 : 0.22) * t
         grains.forEach((m, j) => {
           m.scale.setScalar(scale)
-          m.position.y = (0.5 + (Math.floor(j / n) % n)) * (12 / n) * scale + 0.25
+          // Üst üste küpler arasındaki boşluk korunur; yapışık yüz asitle temas etmez.
+          m.position.y = ((12 / n) * (0.5 + (Math.floor(j / n) % n)) + 0.4 * (Math.floor(j / n) % n)) * scale + 0.25
         })
         gas(t, scale ** 2)
       })
     }
   },
-  () => "Başlangıçta eşit kütlede mermer var. Sağdaki 27 küçük küpün toplam yüzeyi soldaki tek küpün üç katıdır.",
+  (t) =>
+    "Başlangıçta mermer kütleleri eşitti ve 27 küçük küpün toplam yüzeyi tek küpün üç katıydı. Şu anki oran " +
+    num(3 * ((1 - 0.68 * t) / (1 - 0.22 * t)) ** 2, 1) +
+    ".",
   "Zaman",
   [0.18, 0.48, 1],
 )

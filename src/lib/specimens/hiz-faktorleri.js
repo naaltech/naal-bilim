@@ -58,6 +58,8 @@ function concentration(c) {
   })
 }
 // Katalizör tepkimeye farklı ve daha düşük enerjili bir yol açar; ΔH değişmez.
+// Katalizörlü tanecik aynı sürede 2,2 kat yol alır; t = 1 / 2,2 anında ürüne ulaşır.
+const speedup = 2.2
 function catalyst(c) {
   const g = energy(c, 9, [-46, -24, 0], 92, 44)
   const slow = g.curve(10, 0.62, 0.15, 0.95, rust)
@@ -68,8 +70,7 @@ function catalyst(c) {
   const a = g.dot(10, rust, 1.6),
     b = g.dot(11, jade, 1.6)
   c.animate((t) => {
-    // Katalizörlü yol aynı sürede daha çok yol alır.
-    const u = clamp(t * 2.2)
+    const u = clamp(t * speedup)
     a.move(t, slow.E(t))
     b.move(u, fast.E(u))
   })
@@ -155,7 +156,7 @@ export default {
       eye: [0, 0, 1],
       samples: [0.5],
       draw: catalyst,
-      caption: (t) => (t < 0.46 ? "Katalizörlü yolda tanecik engeli daha çabuk aşıyor." : "Katalizörlü tepkime bitti; katalizörsüz tepkime hâlâ sürüyor. ΔH ikisinde de aynı."),
+      caption: (t) => (t * speedup < 1 ? "Katalizörlü yolda tanecik engeli daha çabuk aşıyor." : "Katalizörlü tepkime bitti; katalizörsüz tepkime hâlâ sürüyor. ΔH ikisinde de aynı."),
     },
     {
       name: "Yüzey alanı",

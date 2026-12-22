@@ -2,7 +2,7 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import { Scene, MeshBasicMaterial, Vector3, LinearSRGBColorSpace, Triangle } from "three"
 import { buildView } from "../src/lib/specimen/geometry.js"
-import { shapes, sci } from "../src/lib/specimens/lab/kit.js"
+import { shapes, sci, num, int } from "../src/lib/specimens/lab/kit.js"
 import { lens } from "../src/lib/experiments/physics.js"
 import { escape, circuit } from "../src/lib/experiments/model.js"
 
@@ -448,4 +448,17 @@ test("Etiketli parça çökünce etiketiyle birlikte kaybolur", async () => {
     }
   }
   assert.deepEqual(ghosts, [])
+})
+
+test("Negatif sayılar tire yerine eksi işaretiyle yazılır", () => {
+  assert.equal(num(-0.04), "0,0")
+  assert.equal(num(-3.72, 2), "−3,72")
+  assert.equal(int(-1234), "−1.234")
+  assert.equal(num(12.5), "12,5")
+})
+
+test("Mermer altyazısı küpler küçüldükçe yüzey oranını hesaplar", async () => {
+  const { caption } = await experiment("hiz-faktorleri", "yakin-plan")
+  assert.match(caption(0), /Şu anki oran 3,0\./)
+  assert.match(caption(1), /Şu anki oran 0,5\./)
 })
