@@ -104,7 +104,7 @@ export default {
     [1, "HCl molekülleri", "Polar moleküller", "Dipol–dipol", "Kalıcı dipolleri vardır.", "Hidrojen klorür oda koşullarında gazdır."],
     [2, "Dipol–dipol etkileşimi", "δ⁺ ··· δ⁻", "Dipol–dipol", "Bir molekülün pozitif ucu komşusunun negatif ucunu çeker.", "Kovalent bağdan çok daha zayıftır."],
     [3, "Su molekülleri", "H₂O", "Hidrojen bağı", "Her su molekülü dört komşusuyla hidrojen bağı kurabilir.", "Buzun açık yapısı ve suyun yüksek kaynama noktası hidrojen bağlarından gelir."],
-    [4, "Hidrojen bağı", "O–H ··· O", "Hidrojen bağı", "F, O veya N'ye bağlı H atomu ile komşu moleküldeki F, O veya N'nin ortaklanmamış çifti arasındaki etkileşimdir.", "Moleküller arası etkileşimlerin en güçlüsüdür."],
+    [4, "Hidrojen bağı", "O–H ··· O", "Hidrojen bağı", "F, O veya N'ye bağlı H atomu ile komşu moleküldeki F, O veya N'nin ortaklanmamış çifti arasındaki etkileşimdir.", "Nötr moleküller arasındaki etkileşimlerin en güçlüsüdür."],
     [5, "Anlık dipol", "Elektron bulutu", "London kuvvetleri", "Elektronların hareketiyle bulut bir an bir yana kayar.", "Bütün moleküller arasında vardır."],
     [6, "İndüklenmiş dipol", "Komşu atom", "London kuvvetleri", "Anlık dipol komşu atomun bulutunu da kaydırır; iki dipol birbirini çeker.", "Molekül büyüdükçe London kuvvetleri güçlenir."],
     [7, "Çekirdekler", "Soy gaz atomları", "London kuvvetleri", "Apolar atomlar arasında yalnızca London kuvvetleri etkindir.", "Argonun −186 °C'de sıvılaşması bu kuvvetlerle olur."],

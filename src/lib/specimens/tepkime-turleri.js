@@ -112,7 +112,7 @@ export default {
     [6, "Çinko levha", "Zn", "Yükseltgenme–indirgenme", "Elektron vererek Zn²⁺ iyonu olarak çözünür: yükseltgenir.", "Zn → Zn²⁺ + 2e⁻"],
     [7, "Bakır", "Cu", "Yükseltgenme–indirgenme", "Cu²⁺ iyonları elektron alıp levha üzerinde bakır olarak birikir: indirgenir.", "Cu²⁺ + 2e⁻ → Cu"],
     [8, "Bakır(II) sülfat çözeltisi", "CuSO₄", "Yükseltgenme–indirgenme", "Cu²⁺ iyonları azaldıkça mavi renk açılır.", "Renk değişimi kimyasal değişimin göstergesidir."],
-    [10, "Hidronyum iyonları", "H₃O⁺", "Asit–baz", "Asidin suda oluşturduğu iyonlardır.", "HCl(suda) → H⁺ + Cl⁻"],
+    [10, "Hidronyum iyonları", "H₃O⁺", "Asit–baz", "Asidin suda oluşturduğu iyonlardır.", "HCl + H₂O → H₃O⁺ + Cl⁻"],
     [11, "Hidroksit iyonları", "OH⁻", "Asit–baz", "Bazın suda oluşturduğu iyonlardır.", "NaOH(suda) → Na⁺ + OH⁻"],
     [12, "Su molekülleri", "H₂O", "Asit–baz", "H₃O⁺ ve OH⁻ birleşerek su oluşturur: nötrleşme.", "Belirteç rengi sarıdan yeşile döner; ortam nötr olur."],
     [13, "Metan", "CH₄", "Yanma", "Doğal gazın ana bileşenidir.", "Yanma tepkimeleri ısı ve ışık verir."],
