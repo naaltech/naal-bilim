@@ -108,8 +108,9 @@ function bird(c) {
   )
 }
 function cow(c) {
+  // Yemek borusu yalnız yön gösterir; börkenek sayılmasın.
   c.tube(
-    13,
+    0,
     [
       [-32, 36, 0],
       [-22, 20, 0],
@@ -120,6 +121,7 @@ function cow(c) {
   )
   c.ball(12, [-17, -1, -4], [28, 25, 17], gold)
   c.ball(13, [5, 11, 7], [12, 12, 10], rust)
+  c.pin(13, [8, 15, 15.5])
   c.ball(14, [24, 3, 2], [14, 16, 14], iris)
   loop(10, (t) => {
     const x = 21 * t - 10
