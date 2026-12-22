@@ -31,8 +31,8 @@ function curve(c) {
   g.plot(0, () => added / 250, ink, 0.2, 2)
   for (const [text, u] of [["0", 0], ["50", 0.5], ["100", 1]]) stamp(c, 0, text, g.at(u, -0.1), 4.6)
   for (const v of [100, 200]) stamp(c, 0, String(v), [-16.5, ...g.at(0, v / 250).slice(1)], 4.6)
-  stamp(c, 0, "Sıcaklık (°C)", [36, -31.5, 0], 4.2)
-  stamp(c, 0, "g / 100 g su", [-8, 29.5, 0], 4.2)
+  stamp(c, 0, "Sıcaklık (°C)", [36, -32.8, 0], 5)
+  stamp(c, 0, "g / 100 g su", [-8, 30, 0], 5)
   const dot = g.dot(1, ink)
   c.animate((t) => {
     // Yığın, altyazının "dipte … g katı" yazdığı sürece görünür. Hacmi kütleyle orantılı

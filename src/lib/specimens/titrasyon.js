@@ -142,8 +142,8 @@ function rig(c, ph, color, curveId) {
   const coords = sol.geometry.attributes.position
   sol.geometry.setAttribute("rest", coords.clone())
   const original = sol.geometry.attributes.rest
-  stamp(c, 5, "pH", [-15, 29.5, 0], 4.6)
-  stamp(c, 5, "NaOH (mL)", [39, -35, 0], 4.2)
+  stamp(c, 5, "pH", [-15, 30, 0], 5.2)
+  stamp(c, 5, "NaOH (mL)", [39, -36, 0], 5)
   for (let i = 0; i <= 2; i++) {
     stamp(c, 5, String(i * 25), [-8 + 27 * i, -30, 0], 4.6)
     if (i) stamp(c, 5, String(7 * i), [-12.5, -26 + i * 25, 0], 4.6)
