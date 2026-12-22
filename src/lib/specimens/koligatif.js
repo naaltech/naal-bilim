@@ -116,7 +116,7 @@ export default {
       eye: [0, 0.1, 1],
       samples: [0.85],
       draw: boiling,
-      caption: (t) => "Saf su " + num(heat(t, 100), 1) + " °C · tuzlu su " + num(heat(t, Tb), 2) + " °C",
+      caption: (t) => "Saf su " + num(heat(t, 100), 2) + " °C · tuzlu su " + num(heat(t, Tb), 2) + " °C",
     },
     {
       name: "Donma noktası",
@@ -127,7 +127,7 @@ export default {
       eye: [0, 0.1, 1],
       samples: [0.8],
       draw: freezing,
-      caption: (t) => "Saf su " + num(cool(t, 0), 1) + " °C · tuzlu su " + num(cool(t, Tf), 2) + " °C · İdeal çözeltide ilk buz −3,72 °C’de oluşur.",
+      caption: (t) => "Saf su " + num(cool(t, 0), 2) + " °C · tuzlu su " + num(cool(t, Tf), 2) + " °C · İdeal çözeltide ilk buz −3,72 °C’de oluşur.",
     },
     {
       name: "Yollara tuz",

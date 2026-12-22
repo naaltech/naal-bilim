@@ -47,12 +47,15 @@ export function seeded(seed = 1) {
     return ((s >>> 0) % 100000) / 100000
   }
 }
-// Türkçe sayı yazımı.
+// Türkçe sayı yazımı: ondalık virgül, binlik nokta ve tire değil eksi işareti (−).
 export function num(x, d = 1) {
   const s = (Math.round(x * 10 ** d) / 10 ** d).toFixed(d)
-  return (s === "-0" || /^-0[.,]0*$/.test(s) ? s.slice(1) : s).replace(".", ",")
+  return (s === "-0" || /^-0[.,]0*$/.test(s) ? s.slice(1) : s).replace(".", ",").replace("-", "−")
 }
-export const int = (x) => String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, ".")
+export const int = (x) =>
+  String(Math.round(x))
+    .replace(/\B(?=(\d{3})+(?!\d))/g, ".")
+    .replace("-", "−")
 const sup = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" }
 export const power = (n) => String(n).replace(/[-0-9]/g, (d) => sup[d])
 export function sci(x, d = 2) {

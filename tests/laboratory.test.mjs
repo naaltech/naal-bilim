@@ -245,8 +245,8 @@ test("Maxwell–Boltzmann enerji olasılığı grafiğin ötesini de kapsar", as
 
 test("Buz oluşunca saf su sabit sıcaklıkta kalır, tuzlu suyun sıcaklığı düşer", async () => {
   const { caption } = await experiment("koligatif", "donma")
-  assert.match(caption(18.72 / 40), /0,0 °C · tuzlu su -3,72 °C/)
-  assert.match(caption(1), /0,0 °C · tuzlu su -6,20 °C/)
+  assert.match(caption(18.72 / 40), /0,00 °C · tuzlu su −3,72 °C/)
+  assert.match(caption(1), /0,00 °C · tuzlu su −6,20 °C/)
 })
 
 test("mRNA kalıp DNA ile eşleşir ve T yerine U taşır", async () => {
