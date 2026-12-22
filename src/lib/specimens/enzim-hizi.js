@@ -67,8 +67,8 @@ function speed(c, i) {
     loop(18, (u, j) => {
       const b = c.ball(3, [(j % 6) * 13 - 32, 28 + 6 * Math.floor(j / 6), 0], 2.5, plum)
       c.animate((t) => {
-        b.scale.setScalar(t >= u ? 2.5 : 0.001)
-        show(b, t >= u)
+        b.scale.setScalar(t > u ? 2.5 : 0.001)
+        show(b, t > u)
       })
     })
 }
