@@ -89,7 +89,7 @@ export default {
     [3, "Bileşik", "Sabit oran", "Dalton", "Farklı atomlar belirli oranlarda birleşerek bileşik oluşturur.", "Su molekülünde hidrojen ve oksijen her zaman aynı oranda bulunur."],
     [4, "Pozitif küre", "Thomson", "Thomson", "Atomun pozitif yükü bütün hacme dağılmıştır.", "Thomson elektronu 1897'de katot ışınlarıyla keşfetti."],
     [5, "Elektronlar", "Negatif yük", "Thomson", "Pozitif kürenin içine üzümlü kekteki üzümler gibi gömülüdür.", "Toplam yük sıfırdır."],
-    [6, "Altın levha", "İnce folyo", "Rutherford", "Birkaç yüz atom kalınlığında altın levha.", "Geiger ve Marsden deneyi (1909)."],
+    [6, "Altın levha", "İnce folyo", "Rutherford", "Yaklaşık 0,4 µm kalınlığında, yani bini aşkın atom katmanından oluşan altın levha.", "Geiger ve Marsden deneyi (1909)."],
     [7, "Alfa kaynağı", "Radyoaktif madde", "Rutherford", "Pozitif yüklü alfa tanecikleri yayar.", "Alfa taneciği bir helyum çekirdeğidir."],
     [8, "Ekran", "Çinko sülfür", "Rutherford", "Taneciklerin çarptığı yerde ışık parlaması görülür.", "Sapan ve geri dönen tanecikler sayıldı."],
     [9, "Alfa tanecikleri", "He²⁺", "Rutherford", "Çoğu sapmadan geçer: atomun büyük bölümü boşluktur. Çok azı geri döner: pozitif yük küçük bir çekirdekte toplanmıştır.", "Çekirdek, atomdan yaklaşık 100.000 kat küçüktür."],
