@@ -292,8 +292,8 @@ export function corti(make) {
           const dz = z - 0.3 + k * 0.82
           const dx = (row - 1) * 0.72 - (inner ? 0.06 * k * k : 0.42 * Math.abs(k))
           const h = top * [0.48, 0.7, 1][row]
-          // İç tüylü hücrenin stereosilyaları dış tüylülerinkinden kalındır.
-          const r = inner ? 0.36 : 0.3
+          // İç tüylü hücrenin stereosilyaları dış tüylülerinkinden yaklaşık 1,5 kat kalındır.
+          const r = inner ? 0.36 : 0.24
           hair.push(
             sweep(
               [
