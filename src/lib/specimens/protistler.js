@@ -127,6 +127,8 @@ function amoeba(c) {
     c.ball(11, [x, y, 6], 2, rust)
   }
   c.ball(11, [37, 17, 1], 4, rust)
+  // Yalancı ayak işareti sol alttaki çıkıntının ucunda.
+  c.pin(10, [-41.4, -19.9, 0])
 }
 export default {
   sources: ["Biyotik 2026 · 9. sınıf · BİKAF 7", "Biyotik 2026 · 10. sınıf · BİKAF 3"],

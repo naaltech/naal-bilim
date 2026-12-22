@@ -21,6 +21,8 @@ function envelope(c) {
     )
     for (let j = -1; j <= 1; j++) c.ball(8, [2 * j, 42, 0], [1.5, 3, 2], green, [0, 0, -j * 0.42], g)
   })
+  // Kapsit işareti kesik kenarda dursun; kutu ortası RNA'nın arkasındaki duvara düşüyor.
+  c.pin(10, [18.8, -13.2, 1.9])
 }
 export default {
   sources: ["Biyotik 2026 · 9. sınıf · BİKAF 1, s. 22", phageSource],

@@ -73,6 +73,8 @@ function cap(c) {
       r = 43 * sin(b) * edge(a)
     c.ball(1, [r * cos(a), 17 + 22 * cos(b) + (sin(a * 8) * b) / 1.73, r * sin(a)], 1 + (i % 4) * 0.52, cream)
   })
+  // Kutu ortası şapkanın altındaki kesik ete düşüyor. İşareti kırmızı üst yüze koy.
+  c.pin(1, [12.2, 26.1, 36.8])
 }
 function mold(c) {
   threads(c, -21)
