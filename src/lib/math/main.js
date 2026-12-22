@@ -63,7 +63,7 @@ function update() {
     $("#slicing").hidden = !state.cut
     planes.forEach((button, n) => button.setAttribute("aria-pressed", plane === n))
     $("#pers").textContent = "%" + state.perspective
-    $("#position").textContent = state.w.toFixed(2).replace(".", ",")
+    $("#position").textContent = (state.w <= -0.005 ? "−" : "") + Math.abs(state.w).toFixed(2).replace(".", ",")
     $("#note").textContent = [
       "Noktanın boyutu yoktur. 1D’yi seçerek noktayı bir doğrultuda uzat.",
       "Noktanın iki konumunu birleştiren doğru parçası tek boyutludur.",

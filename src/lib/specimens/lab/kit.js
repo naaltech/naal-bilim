@@ -47,7 +47,7 @@ export function seeded(seed = 1) {
     return ((s >>> 0) % 100000) / 100000
   }
 }
-// Türkçe sayı yazımı: ondalık virgül, binlik nokta ve tire değil eksi işareti (−).
+// Türkçe sayı yazımı: ondalık virgül ve tire değil eksi işareti (−). Binlik nokta yalnız int() ile konur.
 export function num(x, d = 1) {
   const s = (Math.round(x * 10 ** d) / 10 ** d).toFixed(d)
   return (s === "-0" || /^-0[.,]0*$/.test(s) ? s.slice(1) : s).replace(".", ",").replace("-", "−")

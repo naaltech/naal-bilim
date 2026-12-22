@@ -185,7 +185,7 @@ function update(mode) {
     state.activity = activity
     state.flux = flux
     const mv = Math.round(value)
-    caption = `${mv > 0 ? "+" : ""}${mv} mV · ${phase}`
+    caption = `${mv > 0 ? "+" : mv < 0 ? "−" : ""}${Math.abs(mv)} mV · ${phase}`
     if (t === 1 && strength) caption += strength === 2 ? " · Üç impuls, aynı genlik" : " · Bir impuls"
     if (!panel.hidden) {
       marker.setAttribute("cx", 3 + t * 172)
