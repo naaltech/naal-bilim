@@ -61,7 +61,7 @@ export default {
   sources: ["Kimya 10 · MEB ders kitabı · 1. tema, 1.1.3. Mol Kavramı, s. 47–60"],
   parts: [
     ...closeup.parts,
-    [1, "Karbon", "12 g", "Bir mol", "1 mol karbon atomunun kütlesi 12 gramdır.", "Mol, 12 g karbon-12'deki atom sayısı kadar tanecik içeren madde miktarıdır."],
+    [1, "Karbon", "12 g", "Bir mol", "1 mol karbon-12 atomunun kütlesi 12 gramdır.", "1 mol, tam 6,02214076 × 10²³ tanecik içerir (2019 SI tanımı). Bu sayı 12 g karbon-12'deki atom sayısına çok yakındır."],
     [2, "Su", "18 g = 18 mL", "Bir mol", "1 mol su molekülü yaklaşık bir yemek kaşığı sudur.", "H₂O: 2 × 1 + 16 = 18 g/mol"],
     [3, "Sofra tuzu", "58,5 g", "Bir mol", "1 mol NaCl birimi.", "NaCl: 23 + 35,5 = 58,5 g/mol"],
     [4, "Bakır", "63,5 g", "Bir mol", "1 mol bakır atomu.", "Bakırın mol kütlesi periyodik tabloda yazar."],

@@ -117,7 +117,7 @@ export default {
     [6, "Kızılötesi ışınlar", "Isı ışıması", "Sera etkisi", "Sera gazları yeryüzünden gelen kızılötesi ışınımın bir bölümünü soğurur. Atmosfer hem yere hem uzaya ışınım yayar.", "Sera gazları: CO₂, CH₄, N₂O ve su buharı."],
     [7, "Karbon dioksit", "CO₂", "Sera etkisi", "Fosil yakıtların yanmasıyla atmosferdeki miktarı artar.", "Sanayi devriminden önce 280 ppm olan CO₂ derişimi 420 ppm'i aştı."],
     [8, "Yeryüzü", "Kara ve deniz", "Sera etkisi", "Güneş ışınlarını soğurup ısınır.", "Küresel ısınma buzulları eritir, deniz seviyesini yükseltir."],
-    [9, "Termometre", "Ortalama sıcaklık", "Sera etkisi", "Bu örnek hesapta CO₂ iki katına çıktığında denge sıcaklığı 3 °C artar. Oklar yalnız yönleri gösterir.", "Paris Anlaşması ısınmayı 1,5 °C ile sınırlamayı hedefler."],
+    [9, "Termometre", "Ortalama sıcaklık", "Sera etkisi", "Bu örnek hesapta CO₂ iki katına çıktığında denge sıcaklığı 3 °C artar. Oklar yalnız yönleri gösterir.", "Paris Anlaşması ısınmayı 2 °C'nin epey altında tutmayı ve 1,5 °C ile sınırlamaya çalışmayı hedefler."],
     [10, "Fabrika", "Fosil yakıt", "Asit yağmuru", "Kükürt içeren kömür yakıldığında SO₂ açığa çıkar.", "S + O₂ → SO₂"],
     [11, "Kükürt dioksit", "SO₂", "Asit yağmuru", "Havada SO₃'e yükseltgenir ve su ile sülfürik asit oluşturur.", "SO₃ + H₂O → H₂SO₄. Azot oksitler de nitrik asit oluşturur."],
     [12, "Asit yağmuru", "pH < 5,6", "Asit yağmuru", "Ormanlara, göllere ve yapılara zarar verir.", "Normal yağmur suyu da CO₂ nedeniyle hafif asidiktir (pH ≈ 5,6)."],

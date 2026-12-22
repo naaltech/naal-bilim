@@ -169,7 +169,7 @@ export default {
     [
       1,
       "Lizozom zarı",
-      "Tek katlı zar",
+      "Tek zar",
       "Hücre içi sindirim",
       "Sindirim enzimlerini sitozolden ayırır.",
       "Zara gömülü pompayı bul.",

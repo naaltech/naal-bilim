@@ -239,7 +239,7 @@ export default {
       "Likenler",
       "Süksesyon",
       "Çıplak kayalarda toprak oluşumuna katkıda bulunabilir.",
-      "Sarı ve yeşil örtünün yayılışını izle.",
+      "Kayaya yapışık sarı lekelerin yayılışını izle.",
     ],
     [
       11,
