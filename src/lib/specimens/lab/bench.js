@@ -450,7 +450,7 @@ export const marble = study(
       })
     }
   },
-  () => "Başlangıçta eşit kütlede mermer var. Sağdaki küçük parçaların toplam yüzeyi üç kat daha büyük.",
+  () => "Başlangıçta eşit kütlede mermer var. Sağdaki 27 küçük küpün toplam yüzeyi soldaki tek küpün üç katıdır.",
   "Zaman",
   [0.18, 0.48, 1],
 )
