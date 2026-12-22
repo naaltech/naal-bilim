@@ -5,7 +5,8 @@ export function height(x, z) {
   const hill = Math.exp(-((x + 32) ** 2 + (z + 13) ** 2) / 390)
   return 17 * hill + 1.1 * sin(x * 0.17) * cos(z * 0.11) - 0.048 * x
 }
-export function valley(c, land, river, soil = land, cover = green) {
+// layers: kesit duvarındaki üç katmanın rengi (varsayılan toprak profili).
+export function valley(c, land, river, soil = land, cover = green, layers = [brown, 0xbb835b, 0x956349]) {
   const y = (x, z) => height(x, z) - Math.max(0, (x - 12) * 0.3)
   c.mesh(
     land,
@@ -28,7 +29,7 @@ export function valley(c, land, river, soil = land, cover = green) {
             const layers = [top, top * 0.78 - 4, top * 0.48 - 10, -24]
             return [x, layers[i] * (1 - u) + layers[i + 1] * u, z]
           }),
-          [brown, 0xbb835b, 0x956349][i],
+          layers[i],
         )
     }
   c.box(soil, [0, -24.4, 0], [104, 0.9, 62], brown)

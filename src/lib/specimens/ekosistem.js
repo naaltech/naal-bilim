@@ -1,4 +1,4 @@
-import { loop, stream, tau, sin, cos, ease, show } from "./biyoloji/forms.js"
+import { loop, stream, tau, sin, cos, ease, show, sheet } from "./biyoloji/forms.js"
 import {
   brown,
   aqua,
@@ -70,8 +70,19 @@ function web(c) {
   bird(c, 5, [0, 32, 0], 1.4)
 }
 function succession(c) {
-  // Birincil süksesyon topraksız kayada başlar; yüzey "Toprak" değil, kaya olarak adlandırılır.
-  valley(c, 18, 2, 18, 0xbdae8f)
+  // Birincil süksesyon topraksız kayada başlar: yüzey ve kesit ana kayadır. Likenlerden sonra
+  // kayanın üstünde ince bir toprak tabakası belirir; otlar, çalılar ve ağaçlar onun üstünde gelişir.
+  valley(c, 18, 2, 18, 0xbdae8f, [0xa49d90, 0x8f897e, 0x7b766d])
+  const soil = c.mesh(
+    1,
+    sheet(60, 54, (u, v) => {
+      const x = 65 * u - 52,
+        z = v * 62 - 31
+      return [x, height(x, z) + 0.35, z]
+    }),
+    0x8a6a48,
+  )
+  c.animate((u) => show(soil, u >= 0.22))
   loop(16, (t, i) => {
     const x = -46 + 54 * t,
       z = 22 * sin(i * 4),
@@ -83,7 +94,8 @@ function succession(c) {
       // Likenler kayaya yapışık, yassı lekeler hâlinde yayılır.
       const k = 1 + 3 * ease(u * 4)
       moss.scale.set(k, 0.4 * k, k)
-      shrub.scale.setScalar(0.002 + 5 * ease(u * 3 - 0.65))
+      // Ağaçlar büyüdükçe gölgede kalan çalılar geriler: türler birbirinin yerini alır.
+      shrub.scale.setScalar(0.002 + 5 * ease(u * 3 - 0.65) * (1 - 0.65 * ease(u * 3 - 1.8)))
       g.scale.setScalar(0.001 + (0.6 + t * 0.4) * ease(u * 3 - 1.8))
       // Henüz çıkmamış çalı ve ağacın etiketi boş zemini göstermesin.
       show(shrub, ease(u * 3 - 0.65) > 0.05)
@@ -310,7 +322,7 @@ export default {
     {
       name: "Süksesyon",
       hash: "suksesyon",
-      labels: [18, 10, 11, 3],
+      labels: [18, 10, 1, 11, 3],
       hint: "Birincil süksesyon örneğinde öncü türlerden ağaçlara geçişi izle. Uzun zaman aralıkları sıkıştırıldı.",
       motion: "Komünitenin değişimi",
       eye: [0.4, 0.64, 1],
