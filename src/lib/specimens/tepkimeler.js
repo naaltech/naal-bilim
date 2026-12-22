@@ -19,22 +19,26 @@ function join(c, reverse, peptide) {
         g,
       )
       c.ball(s < 0 ? 8 : 9, [s * 4, 0, 0], 3.7, s < 0 ? ink : blue, null, g)
+      // Peptit bağı trans'tır: karbonil O aşağıda, amit H yukarıda.
+      const side = s < 0 ? -9 : 9
       for (const k of s < 0 ? [-1, 1] : [0])
         c.tube(
           s < 0 ? 8 : 9,
           [
             [s * 4 + k, 0, 0],
-            [s * 4 + k, -9, 0],
+            [s * 4 + k, side, 0],
           ],
           0.75,
           ink,
           g,
         )
-      c.ball(s < 0 ? 8 : 9, [s * 4, -9, 0], s < 0 ? 3.6 : 2, s < 0 ? rust : cream, null, g)
+      c.ball(s < 0 ? 8 : 9, [s * 4, side, 0], s < 0 ? 3.6 : 2, s < 0 ? rust : cream, null, g)
     } else {
       const path = line(6, (t) => [s * (16 + 11 * cos(t * tau)), 11 * sin(t * tau), 2 * cos(3 * t * tau)])
       c.tube(1, path, 1.6, jade, g)
-      path.slice(0, 6).forEach((p, i) => c.ball(1, p, 3.7, i === 2 ? rust : jade, null, g))
+      // İç uçtaki atom solda C1, sağda C4'tür: halka oksijeni solda C1'in, sağda C5'in yanındadır
+      // (O5–C1–C2–C3–C4–C5). Maltozda bağ α(1→4)'tür.
+      path.slice(0, 6).forEach((p, i) => c.ball(1, p, 3.7, i === (s < 0 ? 2 : 1) ? rust : jade, null, g))
     }
   }
   // Soldaki birimin –OH grubu (C–O–H sırasıyla, H içe bakar) ve sağdakinin H atomu su olarak ayrılır.
@@ -63,6 +67,9 @@ function join(c, reverse, peptide) {
   const inner = peptide ? 19 : 20
   const start = { oh: [4.5 - inner, 0], h: [peptide ? inner - 4.5 : 10.5, 0] }
   const lerp = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]
+  // OH grubu suya katılırken döner: H'si birimin yanında içe, suda sola bakar. Böylece sağdan
+  // gelen H, OH'nin içinden geçmeden suyun sağ hidrojeni olur.
+  const turn = 2 * Math.atan(4 / 3)
   c.animate((t) => {
     let d, ohAt, hAt, waterY, split
     if (!reverse) {
@@ -71,7 +78,8 @@ function join(c, reverse, peptide) {
       d = 1 - ease(2 * t - 0.7)
       split = t < 0.5
       ohAt = lerp(start.oh, [0, 20], v)
-      hAt = lerp(start.h, [-4, 23], v)
+      hAt = lerp(start.h, [4, 23], v)
+      oh.rotation.z = turn * v
       waterY = 20
     } else {
       // Hidroliz: su bağın üstüne iner ve ayrışır; ancak ondan sonra bağ kopar ve OH ile H
@@ -79,9 +87,10 @@ function join(c, reverse, peptide) {
       const fall = ease(t / 0.42)
       split = t >= 0.45
       d = ease((t - 0.5) / 0.45)
-      waterY = 20 - 13 * fall
-      ohAt = lerp([0, 7], start.oh, d)
-      hAt = lerp([-4, 10], start.h, d)
+      waterY = 20 - 11 * fall
+      ohAt = lerp([0, 9], start.oh, d)
+      hAt = lerp([4, 12], start.h, d)
+      oh.rotation.z = turn * (1 - d)
     }
     l.position.x = -15 * d
     r.position.x = 15 * d
