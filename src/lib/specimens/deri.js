@@ -566,6 +566,9 @@ export default {
       draw(c) {
         slice(c)
         receptors(c, true)
+        // Katman işaretleri sinir dallarının arasına, ön yüze düşsün.
+        c.pin(2, [54, 25.5, 0.3])
+        c.pin(4, [-21, 4, 0.3])
       },
     },
     {
