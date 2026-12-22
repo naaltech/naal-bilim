@@ -1,4 +1,5 @@
 import { TAU, series, cycle, cylinder, grains } from "./hareket/sekil.js"
+import { excitationParts, excitationViews } from "./hareket/uyari.js"
 
 const anatomy = "Kasın yapısı",
   cell = "Kas hücresi",
@@ -195,10 +196,14 @@ function filaments(ctx) {
 }
 export default {
   sources: [
-    "Biyotik 2026 · Föy 5, s. 11–13",
+    "Biyotik 2026 · Föy 5, s. 11–13 · Föy 6, s. 2–6",
     [
       "OpenStax · Kas lifinin kasılması ve gevşemesi",
       "https://openstax.org/books/anatomy-and-physiology/pages/10-3-muscle-fiber-contraction-and-relaxation",
+    ],
+    [
+      "OpenStax · Kas geriliminin sinirsel denetimi",
+      "https://openstax.org/books/anatomy-and-physiology/pages/10-4-nervous-system-control-of-muscle-tension",
     ],
   ],
   parts: [
@@ -338,6 +343,7 @@ export default {
       "Sarkomerin ortasında kalın filamentlerin düzenini koruyan bağlantı bölgesidir.",
       "İki taraftan yaklaşan aktinlerin uçları arasında kalır.",
     ],
+    ...excitationParts,
   ],
   views: [
     {
@@ -366,5 +372,6 @@ export default {
       seconds: 7,
       draw: filaments,
     },
+    ...excitationViews,
   ],
 }

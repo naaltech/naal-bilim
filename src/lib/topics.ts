@@ -77,7 +77,7 @@ const biology = [
     "kasilma",
     "Kas kasılması",
     "Destek ve hareket",
-    "Kas lifinden sarkomere yaklaşarak aktin ve miyozinin hareketini izle.",
+    "Motor nörondan sarkomere kadar uyarıyı takip et, kas sarsısını ve aktin ile miyozinin hareketini izle.",
   ],
   [
     "kol",

@@ -20,7 +20,7 @@ export const connections = {
   eklem: { 1: "kemik", 4: "omurilik#diz", 5: "kikirdak#1", 6: "kikirdak#3", 15: "iskelet#eksen" },
   kol: { 2: "iskelet#kol", 6: "kasilma", 7: "kasilma", 8: "kas" },
   kas: { 1: "kasilma#lif", 4: "kasilma#sarkomer", 5: "kalp", 9: "sindirim#mide" },
-  kasilma: { 2: "kol", 8: "hucre#cekirdek" },
+  kasilma: { 2: "kol", 8: "hucre#cekirdek", 18: "noron", 20: "kasilma#kavsak", 21: "omurilik", 25: "solunum#mitokondri" },
   kalp: { 4: "akciger#alveol", 5: "akciger#alveol", 10: "kas#kalp", 19: "akciger#difuzyon" },
   kan: { 19: "kalp", 8: "akciger", 17: "akciger", 7: "bobrek", 18: "bobrek", 16: "sindirim", 41: "lenf#kilcal", 43: "protein" },
   lenf: { 14: "kan#agac", 15: "kan#agac", 23: "kan#alisveris", 25: "kan#alisveris", 50: "sindirim#villus", 10: "endokrin" },

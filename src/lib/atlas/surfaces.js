@@ -140,10 +140,14 @@ export const surfaces = {
   kas: palette("muscle", { nucleus: [3, 7, 10], heart: [5, 6], membrane: [8], cell: [9] }),
   kasilma: palette("muscle", {
     tendon: [1],
-    membrane: [5, 9],
-    cell: [6],
+    membrane: [5, 9, 23, 24, 26],
+    cell: [6, 18],
     nucleus: [8],
-    protein: [11, 12, 13],
+    protein: [11, 12, 13, 28, 30],
+    nerve: [19, 20, 21, 22],
+    organ: [25],
+    molecule: [27, 29, 31, 32],
+    plain: [33, 34, 35, 36, 37, 38, 39, 40],
   }),
   kol: palette("bone", { muscle: [6, 7, 8], tendon: [9, 10, 11] }),
   kalp: palette("vessel", {
