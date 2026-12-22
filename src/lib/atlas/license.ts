@@ -21,8 +21,9 @@ export function modelCitation(slug: string, name: string, url: URL) {
     `Özgün içerik · CC BY 4.0 · ${ccBy}`,
   ]
   if (bodyPartsModels.has(slug) || slug === "akciger") {
-    const [credit, link] = slug === "akciger" ? lung : bodyParts
-    lines.push(credit, link, "Seçili yüzeyler sadeleştirildi, yeniden ölçeklendi ve renklendirildi (CC BY 4.0).")
+    // Akciğer modelinde kaburgalar ve omurlar BodyParts3D verisidir.
+    if (slug === "akciger") lines.push(...lung)
+    lines.push(...bodyParts, "Seçili yüzeyler sadeleştirildi, yeniden ölçeklendi ve renklendirildi (CC BY 4.0).")
   }
   if (slug === "goz" || slug === "beyin") {
     lines.push(`FreeSurfer fsaverage verilerinden uyarlanmıştır · ${new URL("/beyin/FreeSurfer.txt", url)}`)

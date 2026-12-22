@@ -1,6 +1,7 @@
-import { ccBy, lung } from "../atlas/license.ts"
+import { lung } from "../atlas/license.ts"
 import { red, blue, ivory, amber, grid, path, PI, sin, cos, tau, travel } from "./organ/shape.js"
-import { readAtlas } from "./hareket/atlas.js"
+import { readAtlas, references } from "./hareket/atlas.js"
+import { breathParts, breathViews } from "./organ/soluk.js"
 
 const anatomy = await readAtlas(new URL("./organ/lung.bin", import.meta.url))
 const air = "Hava yolları",
@@ -300,8 +301,13 @@ function diffusion(ctx) {
 export default {
   sources: [
     lung,
-    ["CC BY 4.0 · Lisans koşulları", ccBy],
-    "Akciğerler, bronş ağacı ve gırtlak NLM Visible Human Male verilerinden hazırlanan HuBMAP modelinden uyarlandı. Yüzeyler sadeleştirildi, yeniden ölçeklendi ve renklendirildi. Diyafram, solunum hareketi ve mikroskobik görünümler şematiktir.",
+    ...references,
+    "Akciğerler, bronş ağacı ve gırtlak NLM Visible Human Male verilerinden hazırlanan HuBMAP modelinden uyarlandı. Yüzeyler sadeleştirildi, yeniden ölçeklendi ve renklendirildi. Diyafram, plevra, solunum hareketi ve mikroskobik görünümler şematiktir.",
+    "Biyotik 2026 · Föy 8, s. 5–8",
+    [
+      "OpenStax · Soluk alıp verme",
+      "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-3-the-process-of-breathing",
+    ],
     [
       "Akciğer damarları ve segmentlerin sınıflandırılması",
       "https://pmc.ncbi.nlm.nih.gov/articles/PMC6039811/",
@@ -555,6 +561,7 @@ export default {
       "İbriksi kıkırdakların tepesindeki küçük, çift kıkırdaklardır.",
       "Gırtlağın arka yüzündeki iki küçük çıkıntıyı bul.",
     ],
+    ...breathParts,
   ],
   views: [
     {
@@ -608,5 +615,6 @@ export default {
       draw: diffusion,
       eye: [0, 0.22, 1],
     },
+    ...breathViews({ anatomy, segments, colors }),
   ],
 }

@@ -113,7 +113,7 @@ const biology = [
     "akciger",
     "Akciğer ve alveoller",
     "İç organlar",
-    "Hava yollarını izleyip alveollerdeki gaz alışverişine yaklaş.",
+    "Göğüs kafesinin soluk alırken nasıl genişlediğini izle, hava yollarından alveollerdeki gaz alışverişine yaklaş.",
   ],
   [
     "bobrek",
