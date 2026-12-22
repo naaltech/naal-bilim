@@ -202,10 +202,13 @@ export const surfaces = {
     molecule: [20, 21],
   }),
   bobrek: palette("organ", {
-    membrane: [1, 9],
+    membrane: [1, 9, 34],
     gland: [2, 24],
     tendon: [3],
-    cell: [18],
+    cell: [18, 32],
+    molecule: [27, 28, 29, 30, 31, 36],
+    protein: [33, 35],
+    solution: [37],
     vessel: [7, 8, 10, 11, 12, 19, 22, 23, 25, 26],
   }),
   sindirim: palette("organ", {

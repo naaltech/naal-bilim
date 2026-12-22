@@ -119,7 +119,7 @@ const biology = [
     "bobrek",
     "Böbrek ve nefron",
     "İç organlar",
-    "Böbreğin iç yapısını ve nefron boyunca madde taşınmasını incele.",
+    "Böbreğin iç yapısını incele, nefronda suyun ve çözünen maddelerin yolunu izle.",
   ],
   [
     "sindirim",

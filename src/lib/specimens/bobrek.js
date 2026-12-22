@@ -1,5 +1,6 @@
 import { readAtlas, references } from "./hareket/atlas.js"
 import { red, blue, ivory, lobe, grid, path, tau, sin, cos, PI, travel } from "./organ/shape.js"
+import { transportParts, transportViews } from "./organ/nefron.js"
 
 const organ = "Böbrek",
   collecting = "İdrar yolları",
@@ -397,6 +398,11 @@ export default {
       "OpenStax · Böbreğin yapısı",
       "https://openstax.org/books/anatomy-and-physiology/pages/25-3-gross-anatomy-of-the-kidney",
     ],
+    [
+      "OpenStax · Tüplerde geri emilim ve salgılama",
+      "https://openstax.org/books/anatomy-and-physiology/pages/25-6-tubular-reabsorption",
+    ],
+    "Biyotik 2026 · Föy 8, s. 9–12, 15",
   ],
   parts: [
     [
@@ -549,7 +555,7 @@ export default {
       "Vasa peritubularia",
       loop,
       "Geri emilen maddeleri kana alır. Bazı maddeler kandan tüpe salgılanır.",
-      "Henle kulpunu izleyen düz kılcallarla tüpün komşuluğunu incele.",
+      "Öz bölgesinde Henle kulpuna ve toplama kanalına eşlik eden düz bölümlerine vasa recta denir.",
     ],
 
     [
@@ -608,6 +614,7 @@ export default {
       "Birleşerek alt ana toplardamarı oluştururlar.",
       "Mavi damarların birleşme noktasını arkadan izle.",
     ],
+    ...transportParts,
   ],
   views: [
     {
@@ -642,5 +649,6 @@ export default {
       motion: "Süzülme",
       draw: (ctx) => corpuscle(ctx, true),
     },
+    ...transportViews(corpuscle),
   ],
 }
