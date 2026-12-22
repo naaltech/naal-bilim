@@ -1,6 +1,7 @@
 import { random, grains, series } from "./hareket/sekil.js"
 import { references } from "./hareket/atlas.js"
 import { overview, brain, thyroid, adrenals, digestive, gonads, feedbackLoop } from "./organ/endokrin-atlas.js"
+import { balanceParts, balanceViews } from "./organ/denge.js"
 import { red, ivory, grid, lobe, path, tau, sin, cos, PI, travel } from "./organ/shape.js"
 
 const head = "Beyin ve hipofiz",
@@ -360,6 +361,15 @@ export default {
     [
       "Endocrine Society · Hormonlar ve iç salgı bezleri",
       "https://www.endocrine.org/patient-engagement/endocrine-library/hormones-and-endocrine-function",
+    ],
+    "Biyotik 2026 · Föy 7, s. 13–15",
+    [
+      "OpenStax · Pankreas, insülin ve glukagon",
+      "https://openstax.org/books/anatomy-and-physiology-2e/pages/17-9-the-endocrine-pancreas",
+    ],
+    [
+      "OpenStax · Kalsiyum dengesi",
+      "https://openstax.org/books/anatomy-and-physiology-2e/pages/6-7-calcium-homeostasis-interactions-of-the-skeletal-system-and-other-organ-systems",
     ],
     ["OpenStax · Endokrin sistem", "https://openstax.org/books/anatomy-and-physiology-2e/pages/17-introduction"],
   ],
@@ -732,6 +742,7 @@ export default {
       "Tiroit hormonları kanda yükseldiğinde hipotalamus ve hipofizi baskılar. Böylece bezin uyarılması azalır.",
       "Sarı yol ikiye ayrılır. Geri bildirim başladığında mor ve turkuaz hatların solduğunu gör.",
     ],
+    ...balanceParts,
   ],
   views: [
     {
@@ -806,5 +817,6 @@ export default {
       draw: gonads,
       eye: [0.1, 0.21, 1],
     },
+    ...balanceViews,
   ],
 }

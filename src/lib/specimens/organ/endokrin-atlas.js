@@ -208,6 +208,24 @@ function thyroidProfile(s) {
   ]
 }
 
+// Bez arkadan görünür: dört paratiroit arka yüzdedir, kıstak önde kalır.
+export function thyroidGland(ctx, parent) {
+  const g = ctx.group(parent)
+  g.rotation.y = PI
+  for (const s of [-1, 1]) {
+    const point = leaf(ctx, g, 5, 0xcb5749, thyroidProfile(s), 0.034)
+    for (const v of [0.29, 0.72]) {
+      const [x, y, z] = point(v, PI + s * 0.2, 0.9)
+      leaf(ctx, g, 6, 0xf9bf4f, [[x, y + 4.4, z, 0, 0], [x, y + 2.6, z, 2.3, 1.8], [x, y - 0.3, z, 3, 2.2], [x + 0.3, y - 2.6, z, 2.2, 1.6], [x + 0.4, y - 4.2, z, 0, 0]], 0.033)
+    }
+    for (let i = 0; i < 6; i++) {
+      const line = path(16, (t) => point(0.14 + 0.72 * t, PI - 1 + 0.4 * i + 0.16 * sin(t * 9 + i), 0.35))
+      ctx.tube(5, line, [0.75, 0.55, 0.3], i % 3 ? 0x9b3544 : 0x526d91, g)
+    }
+  }
+  ctx.tube(42, [[-17, -4, 4], [-9, -5, 9], [0, -5, 11], [9, -5, 9], [17, -4, 4]], [6.6, 5, 4.3, 5, 6.6], 0xcf5549, g)
+}
+
 export function thyroid(ctx) {
   const { add, parent, pin } = specimen(ctx, [0, 1374, 99], 1.07)
   add(17)

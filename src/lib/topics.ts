@@ -131,7 +131,7 @@ const biology = [
     "endokrin",
     "Endokrin sistem",
     "İç organlar",
-    "İç salgı bezlerini ve hormonların hedefleriyle ilişkisini incele.",
+    "İç salgı bezlerini incele, hormonların kan şekerini ve kalsiyumu nasıl dengelediğini izle.",
   ],
   [
     "hucre",

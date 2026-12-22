@@ -28,7 +28,7 @@ export const connections = {
   akciger: { 2: "kikirdak", 54: "kas#duz", 58: "iskelet", 15: "kalp#dolasim", 16: "kalp#dolasim", 17: "kalp#dolasim" },
   bobrek: { 24: "endokrin#bobrekustu", 36: "endokrin#hipofiz", 17: "bobrek#adh", 7: "kalp#dolasim", 8: "kalp#dolasim" },
   sindirim: { 4: "omurgali#mide", 1: "dil", 15: "endokrin#adacik", 21: "kalp#dolasim", 23: "hucre" },
-  endokrin: { 1: "beyin#kesit", 8: "bobrek", 11: "sindirim#salgi", 17: "akciger" },
+  endokrin: { 50: "sindirim", 53: "kasilma#lif", 60: "kemik-dokusu", 64: "bobrek#nefron", 65: "sindirim#villus", 1: "beyin#kesit", 8: "bobrek", 11: "sindirim#salgi", 17: "akciger" },
   cevresel: {
     1: "beyin",
     2: "omurilik",
