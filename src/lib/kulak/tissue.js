@@ -286,7 +286,8 @@ export function corti(make) {
       nuclei.push(ball(foot, -17, z + 3, 2.2, 2.7, 1.3, 0.25, 12))
       // Demet üç sıradır ve boyları basamak gibi dışa (+x, modiolustan uzağa) doğru artar.
       // Sıralar sarmal boyunca (z) uzanır; dış tüylü hücrelerde V'nin ucu dışa bakar.
-      const top = inner ? 4.6 : 7.4
+      // İç tüylü hücrenin demeti tektoryal zara gömülmez; uçları zarın altında kalır.
+      const top = inner ? 4.2 : 7.4
       for (let row = 0; row < 3; row++) {
         for (let k = -3; k <= 3; k++) {
           const dz = z - 0.3 + k * 0.82

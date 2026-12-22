@@ -307,7 +307,8 @@ export function tick(time, mode, focus) {
     }
   }
   if (mode === 4 && !s.section) {
-    uniforms.excite.value = Math.abs(move)
+    // Demet en uzun sıraya (+x) eğildiğinde kanallar açılır ve lif uyarılır; ters yönde uyarı azalır.
+    uniforms.excite.value = Math.max(0, move)
     for (const mesh of api.meshes) {
       const { corti, id } = mesh.userData
       if (!corti) continue
