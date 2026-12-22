@@ -7,7 +7,8 @@ const air = "Hava yolları",
   lungs = "Akciğer lopları",
   sacs = "Alveoller",
   exchange = "Gaz alışverişi",
-  larynx = "Gırtlak"
+  larynx = "Gırtlak",
+  muscle = "Solunum kası"
 const tissue = 0xe3ac89
 const colors = {
   1: tissue,
@@ -404,7 +405,7 @@ export default {
       12,
       "Diyafram",
       "Diaphragma",
-      air,
+      muscle,
       "Göğüs boşluğunu karın boşluğundan ayıran kubbe biçimli kastır. Kasılınca aşağı iner ve göğüs boşluğu genişler.",
       "Akciğerler genişlerken içerideki basınç düşer ve hava içeri girer.",
     ],
