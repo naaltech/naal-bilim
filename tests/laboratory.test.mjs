@@ -459,6 +459,14 @@ test("Negatif sayılar tire yerine eksi işaretiyle yazılır", () => {
 
 test("Mermer altyazısı küpler küçüldükçe yüzey oranını hesaplar", async () => {
   const { caption } = await experiment("hiz-faktorleri", "yakin-plan")
-  assert.match(caption(0), /Şu anki oran 3,0\./)
-  assert.match(caption(1), /Şu anki oran 0,5\./)
+  assert.match(caption(0), /tek küpünkünün 3,0 katı\. Kalan mermer: tek parça %100, küçük parçalar %100\./)
+  assert.match(caption(1), /tek küpünkünün 0,5 katı\. Kalan mermer: tek parça %47, küçük parçalar %3\./)
+})
+
+test("Katalizör altyazısı iki taneciğin ürüne ulaştığı anlarla uyuşur", async () => {
+  const { default: specimen } = await import("../src/lib/specimens/hiz-faktorleri.js")
+  const { caption } = specimen.views.find((v) => v.hash === "katalizor")
+  assert.match(caption(0.3), /ürüne önce ulaşacak/)
+  assert.match(caption(0.6), /katalizörsüz yoldaki henüz ulaşmadı/)
+  assert.match(caption(1), /İki yoldaki tanecik de ürüne ulaştı/)
 })

@@ -58,7 +58,8 @@ function concentration(c) {
   })
 }
 // Katalizör tepkimeye farklı ve daha düşük enerjili bir yol açar; ΔH değişmez.
-// Katalizörlü tanecik aynı sürede 2,2 kat yol alır; t = 1 / 2,2 anında ürüne ulaşır.
+// Animasyon kolaylığı: katalizörlü yoldaki örnek tanecik t = 1 / 2,2 anında, katalizörsüz
+// yoldaki t = 1 anında ürüne ulaşır. Altyazılar bu iki ana bağlıdır.
 const speedup = 2.2
 function catalyst(c) {
   const g = energy(c, 9, [-46, -24, 0], 92, 44)
@@ -156,7 +157,12 @@ export default {
       eye: [0, 0, 1],
       samples: [0.5],
       draw: catalyst,
-      caption: (t) => (t * speedup < 1 ? "Katalizörlü yolda tanecik engeli daha çabuk aşıyor." : "Katalizörlü tepkime bitti; katalizörsüz tepkime hâlâ sürüyor. ΔH ikisinde de aynı."),
+      caption: (t) =>
+        t * speedup < 1
+          ? "Katalizörlü yolun engeli daha düşük. Bu yoldaki tanecik ürüne önce ulaşacak."
+          : t < 1
+            ? "Katalizörlü yoldaki tanecik ürüne ulaştı; katalizörsüz yoldaki henüz ulaşmadı. ΔH ikisinde de aynı."
+            : "İki yoldaki tanecik de ürüne ulaştı. Katalizör Ea'yı düşürerek birim zamanda engeli aşan tanecik sayısını artırır, ΔH'yi değiştirmez.",
     },
     {
       name: "Yüzey alanı",

@@ -104,7 +104,7 @@ export default {
     [2, "Plastik parçalar", "Santimetre boyutu", "Parçalanma", "Güneşin morötesi ışınları ve dalgalar plastiği kırılganlaştırır.", "Fotobozunma"],
     [3, "Mikroplastikler", "< 5 mm", "Parçalanma", "Gözle zor görülen plastik tanecikler.", "Kozmetik ürünlerdeki mikro boncuklar ve sentetik lifler de kaynaktır."],
     [4, "Nanoplastikler", "< 100 nm", "Parçalanma", "Hücre zarından geçebilecek kadar küçüktür.", "Su arıtma tesislerinde tutulmaları çok zordur."],
-    [5, "Deniz", "Okyanus", "Parçalanma", "Karada yanlış atılan plastiklerin bir kısmı akarsular ve rüzgârla denizlere taşınır ve orada birikir.", "Atıkları azaltmak, yeniden kullanmak ve geri dönüştürmek gerekir."],
+    [5, "Deniz", "Okyanus", "Parçalanma", "Karada yanlış atılan plastiklerin bir kısmı akarsular ve rüzgârla denizlere taşınıp orada birikir.", "Atıkları azaltmak, yeniden kullanmak ve geri dönüştürmek gerekir."],
     [6, "Planktonlar", "Besin zincirinin başı", "Biyobirikim", "Bazı zooplanktonlar mikroplastikleri besinle birlikte alabilir.", "Mikroplastikler zararlı kimyasalları yüzeylerinde toplar."],
     [7, "Küçük balık", "Plankton tüketicisi", "Biyobirikim", "Çok sayıda plankton yer.", "Alınan ve atılan miktarlar, birikimi birlikte belirler."],
     [8, "Büyük balık", "Üst tüketici", "Biyobirikim", "Avıyla birlikte mikroplastik alabilir.", "Besinle aktarım, üst basamaklarda derişimin mutlaka artacağı anlamına gelmez."],

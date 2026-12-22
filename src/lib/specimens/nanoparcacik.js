@@ -65,7 +65,7 @@ export default {
     ...closeup.parts,
     [1, "Küp", "1 cm kenarlı", "Yüzey alanı", "Bölündükçe toplam hacim aynı kalır, toplam yüzey alanı artar.", "Nanoparçacıklar 1–100 nm boyutundadır."],
     [2, "Toplam yüzey alanı", "6·n·a²", "Yüzey alanı", "Kenar başına n parçaya bölünen küpün yüzeyi n katına çıkar.", "Yüzeyi büyük parçacıklar daha hızlı tepkimeye girer; bu yüzden nanoparçacıklar iyi katalizördür."],
-    [3, "Altın çözeltileri", "Koloidal altın", "Altın nanoparçacıklar", "Parçacık boyu değiştikçe çözeltinin rengi kırmızıdan maviye kayar.", "Roma dönemine ait Lykurgos kupasının renk değiştiren camında altın ve gümüş nanoparçacıklar bulunur."],
+    [3, "Altın çözeltileri", "Koloidal altın", "Altın nanoparçacıklar", "Parçacık boyu değiştikçe çözeltinin rengi kırmızıdan maviye kayar.", "Roma dönemine ait Lykurgos kupasının renk değiştiren camında altın–gümüş alaşımı nanoparçacıklar bulunur."],
     [4, "Nanoparçacıklar", "10–100 nm", "Altın nanoparçacıklar", "Işıkla etkileşimleri boyutlarına bağlıdır.", "Hızlı gebelik testlerinde de altın nanoparçacıklar kullanılır."],
     [5, "Külçe altın", "Makro boyut", "Altın nanoparçacıklar", "Büyük parçalar hâlinde altın sarıdır ve neredeyse hiç tepkimeye girmez.", "Nano boyutta ise katalizör olarak etkindir."],
   ],

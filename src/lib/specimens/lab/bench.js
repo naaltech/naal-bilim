@@ -451,10 +451,20 @@ export const marble = study(
       })
     }
   },
-  (t) =>
-    "Başlangıçta mermer kütleleri eşitti ve 27 küçük küpün toplam yüzeyi tek küpün üç katıydı. Şu anki oran " +
-    num(3 * ((1 - 0.68 * t) / (1 - 0.22 * t)) ** 2, 1) +
-    ".",
+  (t) => {
+    // Küplerin kenarı soldakinde 1 − 0,22t, sağdakilerde 1 − 0,68t oranında küçülür.
+    const left = 1 - 0.22 * t,
+      right = 1 - 0.68 * t
+    return (
+      "Küçük küplerin toplam yüzeyi tek küpünkünün " +
+      num(3 * (right / left) ** 2, 1) +
+      " katı. Kalan mermer: tek parça %" +
+      num(100 * left ** 3, 0) +
+      ", küçük parçalar %" +
+      num(100 * right ** 3, 0) +
+      "."
+    )
+  },
   "Zaman",
   [0.18, 0.48, 1],
 )
