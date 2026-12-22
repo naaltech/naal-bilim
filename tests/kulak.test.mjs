@@ -2,7 +2,7 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import { Box3, DoubleSide, Scene, MeshBasicMaterial, Raycaster, Vector3 } from "three"
 import { builder } from "../src/lib/kulak/geometry.js"
-import { labyrinth, ossicles } from "../src/lib/kulak/inner.js"
+import { labyrinth, loops, ossicles } from "../src/lib/kulak/inner.js"
 import { profile } from "../src/lib/kulak/channels.js"
 import { destination, layout, mobile, modes, s, sampleTarget, visible } from "../src/lib/kulak/display.js"
 
@@ -161,4 +161,29 @@ test("Helikotremada iki dış kanalın yuvarlak ucu birleşir, zarlar uca uzanma
     assert.equal(hit?.object.userData.id, id)
     assert.ok(hit.point.z > -0.5)
   }
+})
+
+test("Üç yarım daire kanalı birbirine dik üç düzlemde uzanır", () => {
+  // Kapalı çokgenin alan vektörü, noktalar bir düzlemden biraz sapsa da ortalama normali verir.
+  const normals = loops.map((points) => {
+    const normal = new Vector3()
+    const knots = points.map((p) => new Vector3(...p))
+    knots.forEach((p, i) => normal.add(p.clone().cross(knots[(i + 1) % knots.length])))
+    return normal.normalize()
+  })
+  for (const [i, knots] of loops.entries()) {
+    const origin = new Vector3(...knots[0])
+    for (const p of knots) assert.ok(Math.abs(new Vector3(...p).sub(origin).dot(normals[i])) < 1.5)
+    for (let j = 0; j < i; j++) {
+      const degrees = (Math.acos(Math.abs(normals[i].dot(normals[j]))) * 180) / Math.PI
+      assert.ok(degrees > 85, `${j + 1}. ve ${i + 1}. kanal arasında ${degrees.toFixed(1)}°`)
+    }
+  }
+  // Ön ve arka kanal ortak bacakta birleşir, oradan dışa açılır: biri öne, öbürü arkaya.
+  const [leg] = loops[0].slice(-1)
+  const lean = (points) => points.reduce((s, p) => [s[0] + p[0] - leg[0], s[1] + p[2] - leg[2]], [0, 0])
+  const [front, back] = [lean(loops[0]), lean(loops[1])]
+  assert.ok(front[0] < 0 && front[1] > 0)
+  assert.ok(back[0] < 0 && back[1] < 0)
+  assert.deepEqual(loops[0].slice(-2), loops[1].slice(-2))
 })
