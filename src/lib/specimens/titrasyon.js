@@ -145,8 +145,8 @@ function rig(c, ph, color, curveId) {
   stamp(c, 5, "pH", [-15, 29.5, 0], 4.6)
   stamp(c, 5, "NaOH (mL)", [39, -35, 0], 4.2)
   for (let i = 0; i <= 2; i++) {
-    stamp(c, 5, String(i * 25), [-8 + 27 * i, -29.5, 0], 3.6)
-    if (i) stamp(c, 5, String(7 * i), [-11.5, -26 + i * 25, 0], 3.6)
+    stamp(c, 5, String(i * 25), [-8 + 27 * i, -30, 0], 4.6)
+    if (i) stamp(c, 5, String(7 * i), [-12.5, -26 + i * 25, 0], 4.6)
   }
   const g = chart(c, 5, [-8, -26, 0], 54, 50)
   // Grafik etiketi hacim ekseninin ucuna, eğri etiketi üst düzlüğe bağlanır: iki çizgi de

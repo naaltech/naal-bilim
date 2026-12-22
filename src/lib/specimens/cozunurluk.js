@@ -29,8 +29,8 @@ function curve(c) {
   c.pin(2, g.at(0.85, at(nacl, 85) / 250))
   // 100 g çizgisi
   g.plot(0, () => added / 250, ink, 0.2, 2)
-  for (const [text, u] of [["0", 0], ["50", 0.5], ["100", 1]]) stamp(c, 0, text, g.at(u, -0.08), 3.6)
-  for (const v of [100, 200]) stamp(c, 0, String(v), [-15, ...g.at(0, v / 250).slice(1)], 3.6)
+  for (const [text, u] of [["0", 0], ["50", 0.5], ["100", 1]]) stamp(c, 0, text, g.at(u, -0.1), 4.6)
+  for (const v of [100, 200]) stamp(c, 0, String(v), [-16.5, ...g.at(0, v / 250).slice(1)], 4.6)
   stamp(c, 0, "Sıcaklık (°C)", [36, -31.5, 0], 4.2)
   stamp(c, 0, "g / 100 g su", [-8, 29.5, 0], 4.2)
   const dot = g.dot(1, ink)
