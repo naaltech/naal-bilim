@@ -559,6 +559,8 @@ function organs(c) {
           organ.position.x = (id === 13 ? -118 : 106) * t
         })
     }
+  // Kutunun ortası ince bağırsak kıvrımlarına düşer. İşareti enine kolonun ön yüzüne koy.
+  c.pin(10, [8, 1, 22.5])
 }
 
 export default {
