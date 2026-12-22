@@ -229,19 +229,26 @@ function diffusion(ctx) {
     ball(18, [x, h(x) + 2, 0], [10, 2.8, 9], 0xe5a27a)
     ball(18, [x, h(x) + 3, 0], [4, 2.4, 5], 0x995567)
   }
+  // Kılcal damar boyuna kesilmiş: ön yarısı kaldırıldı, alyuvarlar içinde görünür.
   for (const s of [-1, 1]) {
-    tube(
-      17,
-      path(22, (t) => [s * 59 * t, h(s * 59 * t) - 13, -5]),
-      11,
-      s < 0 ? 0x89abc4 : 0xe79080,
-    )
-    tube(
-      17,
-      path(22, (t) => [s * 59 * t, h(s * 59 * t) - 3, 7]),
-      1.65,
-      0xe0a18d,
-    )
+    const tone = s < 0 ? 0x89abc4 : 0xe79080
+    for (const f of [0, 1])
+      mesh(
+        17,
+        grid(22, 16, (u, v) => {
+          const x = s * 59 * u,
+            a = PI * (f ? 1 - v : v)
+          return [x, h(x) - 13 + 11 * cos(a), -5 - 11 * sin(a)]
+        }),
+        tone,
+      )
+    for (const e of [1, -1])
+      tube(
+        17,
+        path(22, (t) => [s * 59 * t, h(s * 59 * t) - 13 + e * 11, -5]),
+        1.3,
+        tone,
+      )
   }
   for (let i = 0; i < 6; i++) {
     const x = -48 + i * 19
@@ -252,7 +259,7 @@ function diffusion(ctx) {
         return [
           x + r * cos(v * tau),
           h(x) - 13 + 4 * cos(u * PI) * (1.6 - 0.95 * cos(u * PI) ** 2) + r * 0.26 * cos(v * tau),
-          8 + r * sin(v * tau),
+          -5 + r * sin(v * tau),
         ]
       }),
       i < 3 ? 0x9e485a : red,
@@ -263,7 +270,7 @@ function diffusion(ctx) {
     [21, 22, amber],
   ]) {
     for (let i = 0; i < 4; i++) {
-      const p = [x + 8 * (i - 1.5), 28 + 5 * cos(4 * i), 5 * sin(3 * i)]
+      const p = [x + 11 * (i - 1.5), 28 + 5 * cos(4 * i), 7 * sin(3 * i)]
       // Her molekül kendi ekseninde; CO₂'ler komşusuyla tek zincir gibi dizilmesin.
       const a = 0.52 + 1.15 * i
       const d = [3 * cos(a), 3 * sin(a)]
@@ -272,18 +279,21 @@ function diffusion(ctx) {
       ball(id, [p[0] + d[0], p[1] + d[1], p[2]], id === 21 ? 1.9 : 2.05, c)
       if (id === 21) ball(id, [p[0] - d[0], p[1] - d[1], p[2]], 1.9, c)
     }
+    // Noktalar alveol duvarını geçer; O₂ bir alyuvarda biter, CO₂ bir alyuvardan çıkar.
+    const cell = id === 20 ? -29 : 28
     const points = [
-      [x, 24, 16],
-      [x, 10, 20],
-      [x, -8, 20],
-      [x, -15, 17],
+      [x, 24, 6],
+      [x, 10, 5],
+      [x, -1, 3],
+      [cell + (x - cell) * 0.4, h(cell) - 11, -1],
+      [cell, h(cell) - 13, -3],
     ]
     travel(ctx, id === 20 ? points : points.reverse(), c, 1.6, 5, 0, 2)
-    pin(id, [x, 28, 3])
+    pin(id, [x - 5.5, 28 + 5 * cos(4), 7 * sin(3) + 2])
   }
   pin(18, [-48, 6, 3])
-  pin(17, [53, -4, 7])
-  pin(19, [13, -15, 10])
+  pin(17, [50, h(50) - 13 + 11 * cos(2.55), -5 - 11 * sin(2.55)])
+  pin(19, [11, h(11) - 13, 1])
 }
 
 export default {
@@ -468,7 +478,7 @@ export default {
       "CO₂",
       exchange,
       "Net geçişi kandan alveole doğrudur. Soluk verirken dışarı atılır.",
-      "Sarı noktalar oksijenle ters yönde ilerler.",
+      "Turuncu noktalar oksijenle ters yönde ilerler.",
     ],
     [
       22,

@@ -808,7 +808,7 @@ export default {
     {
       name: "Mide",
       hash: "mide",
-      hint: "Sarı noktalar besinin girişini ve kimusun bağırsağa geçişini gösterir. Midede karışma ve bekleme süresi kısaltıldı.",
+      hint: "Turuncu noktalar besinin girişini ve kimusun bağırsağa geçişini gösterir. Midede karışma ve bekleme süresi kısaltıldı.",
       labels: [3, 4, 5, 6, 19],
       motion: "Besinin yolu",
       draw: stomach,
