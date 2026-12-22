@@ -118,6 +118,8 @@ function moss(c) {
       c.ball(12, [-2, 59, 0], [3, 6, 3], gold, [0, 0, 0.74], g)
     }
   })
+  // İşaret sapın değil, ilk kapsülün üzerinde dursun.
+  c.pin(12, [-30.2, 41.1, 2])
 }
 export default {
   sources: ["Biyotik 2026 · 9. sınıf · BİKAF 7"],
