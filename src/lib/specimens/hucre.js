@@ -537,6 +537,8 @@ export default {
       eye: [0.08, 0.21, 1],
       draw(c) {
         mitochondrion(c, 0, 0, 3, 0.2, true)
+        // Kutu ortası bir kristaya düşüyor. Matriks işareti iki krista arasındaki boşlukta.
+        c.pin(13, [-16.7, -12.6, 30.9])
       },
     },
   ],

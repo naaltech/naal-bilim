@@ -42,6 +42,8 @@ function skeletal(ctx) {
       nucleus(ctx, 3, s * 24 - y * 0.5, y - 3.7, -9, g)
     }
   }
+  // Lifin kutu ortası ortadaki lifin içinde kalıyor. İşareti üst lifin iki bandı arasına koy.
+  ctx.pin(1, [29, 23.5, 9.7])
   shortening(ctx, g, 0.2)
 }
 

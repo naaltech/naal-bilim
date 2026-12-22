@@ -122,6 +122,10 @@ function bridge(c) {
       3,
     )
   }
+  // İnce katmanların işaretleri kanallar arasında, ön yüzde dursun; çizgiler kesişmesin.
+  c.pin(2, [-14, -8.5, 7.6])
+  c.pin(1, [7, -8.5, 6.6])
+  c.pin(12, [0, 8.5, 6.6])
 }
 
 export default {
