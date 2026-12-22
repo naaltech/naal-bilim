@@ -59,6 +59,11 @@ function cell(c) {
   ])
     c.ball(14, [x, y, 2], 2.7, gold, null, g)
   c.animate((t) => g.scale.setScalar(1 - 0.28 * sin(PI * t) ** 2))
+  // Sağ sütundaki dört katmanın işaretleri sağ kenarda, yukarıdan aşağı sırayla dursun.
+  c.pin(1, [54.4, 24.4, 2.2])
+  c.pin(2, [52.6, 16.5, 1])
+  c.pin(5, [38.2, 8, 7])
+  c.pin(4, [22, -10, 9.1])
 }
 function plastids(c) {
   chloroplast(c, 8, [-33, 9, 0], 2.2, 0.55)
