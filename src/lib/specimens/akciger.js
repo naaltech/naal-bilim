@@ -264,9 +264,13 @@ function diffusion(ctx) {
   ]) {
     for (let i = 0; i < 4; i++) {
       const p = [x + 8 * (i - 1.5), 28 + 5 * cos(4 * i), 5 * sin(3 * i)]
-      ball(id, p, 2.3, c)
-      ball(id, [p[0] + 2.6, p[1] + 1.5, p[2]], 1.9, c)
-      if (id === 21) ball(id, [p[0] - 2.6, p[1] - 1.5, p[2]], 1.9, c)
+      // Her molekül kendi ekseninde; CO₂'ler komşusuyla tek zincir gibi dizilmesin.
+      const a = 0.52 + 1.15 * i
+      const d = [3 * cos(a), 3 * sin(a)]
+      // O₂'de iki oksijen eş; CO₂'de ortadaki karbon biraz büyük.
+      ball(id, p, id === 21 ? 2.3 : 2.05, c)
+      ball(id, [p[0] + d[0], p[1] + d[1], p[2]], id === 21 ? 1.9 : 2.05, c)
+      if (id === 21) ball(id, [p[0] - d[0], p[1] - d[1], p[2]], 1.9, c)
     }
     const points = [
       [x, 24, 16],
