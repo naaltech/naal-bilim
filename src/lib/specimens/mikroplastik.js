@@ -97,6 +97,7 @@ export default {
   sources: [
     "Kimya 11 · MEB ders kitabı · 3. tema, 3.1.2–3.1.3. Nanoteknoloji Ürünleri, Mikroplastikler ve Nanoplastikler, s. 296–311",
     ["Miller ve ark. · Deniz canlılarında mikroplastik birikimi", "https://doi.org/10.1371/journal.pone.0240792"],
+    ["Geyer ve ark. · Üretilen bütün plastiklerin akıbeti", "https://doi.org/10.1126/sciadv.1700782"],
   ],
   parts: [
     ...closeup.parts,

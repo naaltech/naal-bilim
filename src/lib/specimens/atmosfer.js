@@ -104,7 +104,10 @@ function acidRain(c) {
 }
 
 export default {
-  sources: ["Kimya 10 · MEB ders kitabı · 3. tema, 3.1.2. Atmosferdeki Tepkimeler ve Küresel Sorunlar, s. 243–251"],
+  sources: [
+    "Kimya 10 · MEB ders kitabı · 3. tema, 3.1.2. Atmosferdeki Tepkimeler ve Küresel Sorunlar, s. 243–251",
+    ["BM · Paris Anlaşması, madde 2", "https://unfccc.int/sites/default/files/english_paris_agreement.pdf"],
+  ],
   parts: [
     ...closeup.parts,
     [1, "Ozon molekülleri", "O₃", "Ozon tabakası", "Stratosferde Güneş'ten gelen zararlı morötesi ışınları soğurur.", "O₃ + UV → O₂ + O"],
