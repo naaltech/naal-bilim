@@ -1,0 +1,516 @@
+---
+import magnifier from "heroicons/24/outline/magnifying-glass.svg?raw"
+import xMark from "heroicons/24/outline/x-mark.svg?raw"
+import chevronLeft from "heroicons/24/outline/chevron-left.svg?raw"
+import chevronRight from "heroicons/24/outline/chevron-right.svg?raw"
+import Footer from "@/components/Footer.astro"
+import Header from "@/components/Header.astro"
+import Icon from "@/components/Icon.astro"
+import Layout from "@/layouts/Layout.astro"
+import flask from "@/assets/periyodik/cam.webp"
+import balance from "@/assets/periyodik/terazi.webp"
+import { classes, elements, groupName, position, state, states } from "@/lib/elements"
+
+const modes = [
+  ["sinif", "Sınıf"],
+  ["blok", "Blok"],
+  ["hal", "Hâl"],
+  ["en", "Elektronegatiflik"],
+  ["yaricap", "Atom yarıçapı"],
+  ["iyon", "İyonlaşma enerjisi"],
+]
+const legends = [
+  ...classes.map(([id, name]) => ["sinif", id, id === "bilinmiyor" ? "Bilinmiyor" : name]),
+  ...["s", "p", "d", "f"].map((id) => ["blok", id, id + " bloku"]),
+  ...states.map(([id, name]) => ["hal", id, name]),
+]
+// Renk şiddeti: değerin en küçük ve en büyük değer arasındaki yeri.
+const scale = (key: "en" | "yaricap" | "iyon") => {
+  const values = elements.flatMap((e) => e[key] ?? [])
+  const min = Math.min(...values), max = Math.max(...values)
+  return (value: number | null) => (value === null ? null : Math.round(8 + (92 * (value - min)) / (max - min)))
+}
+const heat = { en: scale("en"), yaricap: scale("yaricap"), iyon: scale("iyon") }
+// Dar hücreye sığmayan adlar bu noktadan ikinci satıra bölünür.
+const breaks = ["Ruther-fordiyum", "Darm-stadtiyum", "Kalifor-niyum", "Mende-levyum", "Protak-tinyum", "Livermor-yum", "Seabor-giyum", "Koper-nikyum", "Lavren-siyum", "Aynştay-nyum", "Meit-neriyum", "Röntgen-yum", "Gado-linyum", "Dispro-zyum", "Stron-siyum"]
+const split = Object.fromEntries(breaks.map((name) => [name.replace("-", ""), name.replace("-", "\u00ad")]))
+const cells = elements.map((e) => {
+  const place = position(e.z)
+  const vars = (["en", "yaricap", "iyon"] as const)
+    .map((key) => [key, heat[key](e[key])])
+    .filter(([, value]) => value !== null)
+    .map(([key, value]) => `--${key}:${value}%`)
+  return {
+    ...e,
+    ...place,
+    hal: state(e.z),
+    style: [`grid-area:${place.row + (place.row > 7 ? 2 : 1)}/${place.column! + 1}`, `--len:${Math.max(split[e.ad] ? 9 : e.ad.length, 7)}`, ...vars].join(";"),
+  }
+})
+// Grup başlığı, sütunun ilk elementinin hemen üstünde durur.
+const firstRow = (g: number) => (g === 1 || g === 18 ? 1 : g === 2 || g >= 13 ? 2 : 4)
+---
+
+<Layout
+  title="Periyodik Tablo | NAAL Bilim"
+  description="118 elementin atom kütlesi, elektron dizilimi, fiziksel ve periyodik özellikleri, keşfi ve kullanım alanları."
+  path="/periyodik-tablo"
+>
+  <Header />
+  <main id="periyodik" class="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+    <div class="relative mb-5 pt-7 sm:pt-9">
+      <img src={flask.src} alt="" width="640" height="480" decoding="async" class="pt-art left-0" />
+      <img src={balance.src} alt="" width="640" height="480" decoding="async" class="pt-art right-0" />
+      <h1 class="pb-5 text-center text-3xl font-bold sm:pb-6 md:text-5xl">Periyodik Tablo</h1>
+      <search class="relative mx-auto block max-w-xl">
+        <label for="ara" class="sr-only">Element ara</label>
+        <Icon svg={magnifier} class="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+        <input
+          id="ara"
+          type="search"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Ad, simge veya atom numarası"
+          class="w-full rounded-lg border bg-card py-3 pl-11 pr-4 text-base shadow-sm outline-none placeholder:text-muted-foreground focus:border-foreground/40 focus:ring-2 focus:ring-primary"
+        />
+      </search>
+    </div>
+
+    <div class="flex flex-wrap justify-center gap-1.5" role="group" aria-label="Tabloyu renklendir">
+      {modes.map(([id, name], i) => (
+        <button data-mode={id} aria-pressed={i === 0 ? "true" : "false"} class="rounded-md px-3 py-2 text-sm font-medium hover:bg-muted aria-pressed:bg-primary">
+          {name}
+        </button>
+      ))}
+    </div>
+
+    <div id="lejant" class="flex min-h-[4.5rem] flex-wrap content-center items-center justify-center gap-x-1 gap-y-0.5 py-2 text-sm xl:min-h-[3.25rem]" role="group" aria-label="Gruba göre süz">
+      {legends.map(([mode, id, name]) => (
+        <button data-of={mode} data-value={id} aria-pressed="false" hidden={mode !== "sinif"} class="pt-key">
+          <span class="pt-swatch" {...{ [`data-${mode}`]: id }}></span>{name}
+        </button>
+      ))}
+      <p id="olcek" class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-2 text-muted-foreground" hidden>
+        <span id="olcek-min"></span><span class="pt-ramp"></span><span id="olcek-max"></span><span id="olcek-not"></span>
+      </p>
+    </div>
+    <p id="sonuc" class="sr-only text-center text-sm font-medium" role="status" aria-live="polite"></p>
+
+    <div class="pt-scroll" id="kaydir">
+      <div class="pt-grid" id="tablo" data-renk="sinif">
+        {Array.from({ length: 18 }, (_, i) => i + 1).map((g) => (
+          <span class="pt-group" style={`grid-area:${firstRow(g)}/${g + 1}`} aria-hidden="true"><b>{groupName(g)}</b> {g}</span>
+        ))}
+        {[1, 2, 3, 4, 5, 6, 7].map((p) => <span class="pt-period" style={`grid-area:${p + 1}/1`} aria-hidden="true">{p}</span>)}
+        <span class="pt-period" style="grid-area:10/1" aria-hidden="true">6</span>
+        <span class="pt-period" style="grid-area:11/1" aria-hidden="true">7</span>
+        <div id="ozet" class="pt-summary" aria-hidden="true"></div>
+        {cells.map((e) => (
+          <button
+            class="pt-cell"
+            style={e.style}
+            data-z={e.z}
+            data-sinif={e.sinif}
+            data-blok={e.block}
+            data-hal={e.hal}
+            data-yok={(["en", "yaricap", "iyon"] as const).filter((key) => e[key] === null).join(" ")}
+            tabindex={e.z === 1 ? 0 : -1}
+            aria-label={`${e.ad}, ${e.s}, atom numarası ${e.z}`}
+          >
+            <span class="pt-z">{e.z}</span>
+            <span class="pt-s">{e.s}</span>
+            <span class="pt-ad">{split[e.ad] ?? e.ad}</span>
+          </button>
+        ))}
+        <span class="pt-note" style="grid-area:10/2/11/5" aria-hidden="true">Lantanitler<br />58–71</span>
+        <span class="pt-note" style="grid-area:11/2/12/5" aria-hidden="true">Aktinitler<br />90–103</span>
+      </div>
+    </div>
+
+    <details class="mt-6 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+      <summary class="cursor-pointer font-medium">Veriler hakkında</summary>
+      <p class="mt-3">
+        Lantan ve aktinyum burada 3B grubunda gösterilir. Bazı tablolarda bu yerlerde lutesyum ve lavrensiyum bulunur.
+        Köşeli ayraç içindeki kütle, kararlı izotopu olmayan elementin bir izotopunun kütle numarasıdır.
+        Atom yarıçapı kovalent yarıçaptır, soy gazlar gibi az bileşik yapan elementlerde tahminîdir. Elektronegatiflik Pauling
+        ölçeğindedir, kurşunun değeri +2 basamağı içindir. 104 ve sonrasındaki elementler yalnızca birkaç atom hâlinde
+        üretildiği için birçok özelliği ölçülememiştir, elektron dizilimleri hesaplamaya dayanır.
+      </p>
+      <p class="mt-2">
+        Kaynaklar:{" "}
+        <a class="underline" href="https://pubchem.ncbi.nlm.nih.gov/periodic-table/">PubChem</a>,{" "}
+        <a class="underline" href="https://physics.nist.gov/PhysRefData/ASD/ionEnergy.html">NIST</a> (iyonlaşma enerjisi),{" "}
+        <a class="underline" href="https://iupac.org/what-we-do/periodic-table-of-elements/">IUPAC</a> (atom kütlesi),{" "}
+        <a class="underline" href="https://doi.org/10.1039/b801115j">Cordero ve ark. 2008</a> (kovalent yarıçap).
+      </p>
+    </details>
+  </main>
+
+  <dialog id="ayrinti" class="pt-dialog" aria-labelledby="ayrinti-ad">
+    <div class="pt-bar">
+      <button id="onceki" class="pt-icon" aria-label="Önceki element"><Icon svg={chevronLeft} class="h-5 w-5" /></button>
+      <button id="sonraki" class="pt-icon" aria-label="Sonraki element"><Icon svg={chevronRight} class="h-5 w-5" /></button>
+      <button id="kapat" class="pt-icon ml-auto" aria-label="Kapat"><Icon svg={xMark} class="h-5 w-5" /></button>
+    </div>
+    <div id="icerik"></div>
+  </dialog>
+  <Footer />
+</Layout>
+
+<script>
+  import { classes, elements, fullConfiguration, groupName, position, shells, state, states, type Element } from "@/lib/elements"
+
+  type Trend = "en" | "yaricap" | "iyon"
+  const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!
+  const table = $("#tablo"), dialog = $<HTMLDialogElement>("#ayrinti"), input = $<HTMLInputElement>("#ara")
+  const cells = [...document.querySelectorAll<HTMLElement>(".pt-cell")]
+  const modes = [...document.querySelectorAll<HTMLElement>("[data-mode]")]
+  const keys = [...document.querySelectorAll<HTMLElement>("[data-of]")]
+  const className = Object.fromEntries(classes), stateName = Object.fromEntries(states)
+  const trends: Record<Trend, { name: string; unit: string; note: string }> = {
+    en: { name: "Elektronegatiflik", unit: "", note: "Periyotta soldan sağa genellikle artar, grupta aşağı doğru genellikle azalır." },
+    yaricap: { name: "Atom yarıçapı", unit: " pm", note: "Periyotta soldan sağa genellikle azalır, grupta aşağı doğru genellikle artar." },
+    iyon: { name: "1. iyonlaşma enerjisi", unit: " kJ/mol", note: "Periyotta soldan sağa genellikle artar, grupta aşağı doğru genellikle azalır." },
+  }
+  const number = (value: number, digits = 3) => value.toLocaleString("tr-TR", { maximumFractionDigits: digits, useGrouping: false }).replace("-", "−")
+  const mass = (e: Element) => e.kutle.replace(".", ",")
+  const sup = (text: string) => text.replace(/([spdf])(\d+)/g, "$1<sup>$2</sup>")
+  const celsius = (kelvin: number | null) => (kelvin === null ? null : `${number(kelvin - 273.15, 1)} °C`)
+  const fold = (text: string) =>
+    text.toLocaleLowerCase("tr-TR").replace(/ı/g, "i").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  const range = (key: Trend) => {
+    const values = elements.flatMap((e) => e[key] ?? [])
+    return [Math.min(...values), Math.max(...values)]
+  }
+
+  let mode = "sinif", filter = "", current = 1
+  let best: HTMLElement | null = null
+
+  function melting(e: Element) {
+    if (e.s === "He") return "1 atm'de katılaşmaz"
+    if (e.s === "C") return "1 atm'de erimez, süblimleşir"
+    if (e.s === "As") return "1 atm'de erimez, süblimleşir"
+    const text = celsius(e.erime)
+    return text && (e.z >= 100 || e.z === 85 || e.z === 87) ? text + " (tahminî)" : text
+  }
+  const place = (e: Element) => {
+    const { group, period } = position(e.z)
+    return `${period}. periyot, ${group ? `${groupName(group)} (${group}. grup)` : "f bloku"}`
+  }
+  // He, Ne ve Ar'ın Pauling ölçeğinde değeri tanımlı değildir; ötekilerde yalnızca veri eksiktir.
+  const missing = (e: Element, key: Trend) => (key === "en" && [2, 10, 18].includes(e.z) ? "Tanımlı değil" : "Veri yok")
+  const row = (label: string, value: string | null) => `<div><dt>${label}</dt><dd>${value ?? "Bilinmiyor"}</dd></div>`
+  const tile = (e: Element) => `<div class="pt-tile" data-sinif="${e.sinif}"><span>${e.z}</span><b>${e.s}</b></div>`
+
+  function summarize(z: number) {
+    const e = elements[z - 1]
+    $("#ozet").innerHTML =
+      tile(e) +
+      `<div><p class="pt-title">${e.ad}</p><p class="pt-sub">${className[e.sinif]} · ${place(e)}</p>
+       <dl>${row("Atom kütlesi", mass(e))}${row("Elektron dizilimi", sup(e.dizilim))}${row("25 °C'ta", stateName[state(z)])}${row("Elektronegatiflik", e.en === null ? missing(e, "en") : number(e.en))}</dl></div>`
+  }
+
+  function trend(e: Element, key: Trend) {
+    const value = e[key], [min, max] = range(key)
+    const bar = value === null ? "" : `<i style="width:${4 + (96 * (value - min)) / (max - min)}%"></i>`
+    return `<div class="pt-trend"><dt>${trends[key].name}</dt><dd>${value === null ? missing(e, key) : number(value) + trends[key].unit}</dd><span>${bar}</span></div>`
+  }
+
+  function render(z: number) {
+    current = z
+    const e = elements[z - 1], gas = state(z) === "gaz"
+    const sublimes = e.s === "C" || e.s === "As"
+    $("#icerik").innerHTML = `
+      <div class="pt-head">${tile(e)}<div>
+        <h2 id="ayrinti-ad" class="pt-title">${e.ad}</h2>
+        <p class="pt-sub">${className[e.sinif]}</p><p class="pt-sub">${place(e)}</p></div></div>
+      <p class="pt-text">${e.metin}</p>
+      <h3>Atom yapısı</h3>
+      <dl>
+        ${row("Atom numarası", String(z))}
+        ${row(e.kutle.startsWith("[") ? "Kütle numarası (bir izotop)" : "Bağıl atom kütlesi", mass(e))}
+        ${row("Blok", position(z).block)}
+        ${row("Elektron dizilimi" + (z >= 104 ? " (hesaplanan)" : ""), sup(e.dizilim))}
+        ${z > 2 ? row("Açık dizilim", sup(fullConfiguration(z))) : ""}
+        ${row("Katmanlardaki elektronlar", shells(z).join(" · "))}
+        ${row("Yaygın yükseltgenme basamakları", e.basamak)}
+      </dl>
+      <h3>Periyodik özellikler</h3>
+      <dl>${trend(e, "en")}${trend(e, "yaricap")}${trend(e, "iyon")}</dl>
+      <h3>Fiziksel özellikler</h3>
+      <dl>
+        ${row("25 °C'taki hâli", stateName[state(z)] + (z === 85 || z === 87 || (z >= 100 && z < 104) ? " (tahminî)" : ""))}
+        ${row("Erime noktası", melting(e))}
+        ${row(sublimes ? "Süblimleşme noktası" : "Kaynama noktası", celsius(e.kaynama))}
+        ${row("Yoğunluk" + (gas ? " (0 °C, 1 atm)" : ""), e.yogunluk === null ? null : gas ? number(e.yogunluk * 1000) + " g/L" : number(e.yogunluk, 2) + " g/cm³")}
+      </dl>
+      <h3>Keşfi</h3>
+      <p class="pt-text">${e.kesif}</p>`
+    $<HTMLButtonElement>("#onceki").disabled = z === 1
+    $<HTMLButtonElement>("#sonraki").disabled = z === elements.length
+    dialog.scrollTop = 0
+    summarize(z)
+    history.replaceState(null, "", "#" + e.s)
+  }
+  function open(z: number) {
+    render(z)
+    if (!dialog.open) dialog.showModal()
+  }
+  function step(by: number) {
+    if (elements[current + by - 1]) render(current + by)
+  }
+  function focusCell(z: number) {
+    cells.forEach((cell) => (cell.tabIndex = Number(cell.dataset.z) === z ? 0 : -1))
+    cells[z - 1].focus()
+  }
+
+  // 0 tam eşleşme, 1 adın başı, 2 adın içi, 3 eşleşme yok.
+  function rank(e: Element, query: string) {
+    if (/^\d+$/.test(query)) return e.z === Number(query) ? 0 : 3
+    const names = [fold(e.ad), ...(e.s === "W" ? ["tungsten"] : [])]
+    if (fold(e.s) === query || names.includes(query)) return 0
+    return names.some((name) => name.startsWith(query)) ? 1 : names.some((name) => name.includes(query)) ? 2 : 3
+  }
+  function update() {
+    const query = fold(input.value.trim())
+    const ranks = elements.map((e) => (query ? rank(e, query) : 0))
+    // Adın içinde geçenler yalnızca daha iyi eşleşme yoksa gösterilir: "bor" Seaborgiyum'u öne çıkarmaz.
+    const limit = Math.min(...ranks) < 2 ? 1 : 2
+    let shown = 0
+    best = null
+    cells.forEach((cell, i) => {
+      const e = elements[i], label = cell.querySelector<HTMLElement>(".pt-ad")!
+      label.dataset.ad ??= label.textContent!
+      const match = ranks[i] <= limit && (!filter || cell.dataset[mode] === filter)
+      cell.classList.toggle("pt-dim", !match)
+      if (match) {
+        shown++
+        if (query && (!best || ranks[i] < ranks[Number(best.dataset.z) - 1])) best = cell
+      }
+      const key = mode in trends ? (mode as Trend) : null
+      const value = key && e[key]
+      label.textContent = !key ? label.dataset.ad : value === null ? "–" : number(value!)
+      cell.setAttribute("aria-label", `${e.ad}, ${e.s}, atom numarası ${e.z}` +
+        (key ? `, ${trends[key].name} ${value === null ? missing(e, key) : number(value!) + trends[key].unit}` : ""))
+    })
+    const status = $("#sonuc")
+    status.textContent = !query && !filter ? "" : shown ? `${shown} element` : "Aramana uyan bir element bulunamadı."
+    status.classList.toggle("sr-only", shown > 0)
+    if (best) {
+      const scroller = $("#kaydir"), target = best as HTMLElement
+      scroller.scrollLeft = target.offsetLeft - (scroller.clientWidth - target.offsetWidth) / 2
+    }
+  }
+  function setMode(next: string) {
+    mode = next
+    filter = ""
+    table.dataset.renk = mode
+    modes.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.mode === mode)))
+    keys.forEach((key) => {
+      key.hidden = key.dataset.of !== mode
+      key.setAttribute("aria-pressed", "false")
+    })
+    const numeric = mode in trends
+    $("#olcek").hidden = !numeric
+    if (numeric) {
+      const { unit, note } = trends[mode as Trend], [min, max] = range(mode as Trend)
+      $("#olcek-min").textContent = number(min)
+      $("#olcek-max").textContent = number(max) + unit
+      $("#olcek-not").textContent = note
+    }
+    update()
+  }
+
+  modes.forEach((button) => button.addEventListener("click", () => setMode(button.dataset.mode!)))
+  keys.forEach((key) =>
+    key.addEventListener("click", () => {
+      filter = filter === key.dataset.value ? "" : key.dataset.value!
+      keys.forEach((other) => other.setAttribute("aria-pressed", String(!!filter && other === key)))
+      update()
+    }),
+  )
+  input.addEventListener("input", update)
+  input.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || !input.value.trim()) return
+    // Aynı tuş vuruşu, açılan penceredeki ilk düğmeye de basmasın.
+    event.preventDefault()
+    if (best) open(Number(best.dataset.z))
+  })
+
+  cells.forEach((cell, i) => {
+    cell.addEventListener("click", () => open(i + 1))
+    cell.addEventListener("pointerenter", () => summarize(i + 1))
+    cell.addEventListener("focus", () => summarize(i + 1))
+  })
+  const arrows: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
+  table.addEventListener("keydown", (event) => {
+    const move = arrows[event.key], from = (event.target as HTMLElement).dataset.z
+    if (!move || !from) return
+    event.preventDefault()
+    let { column, row } = position(Number(from))
+    // Boşlukları atlayarak aynı yöndeki ilk elemente gider.
+    for (let i = 0; i < 18; i++) {
+      column! += move[0]
+      row += move[1]
+      const next = elements.find(({ z }) => position(z).column === column && position(z).row === row)
+      if (next) return focusCell(next.z)
+    }
+  })
+
+  $("#onceki").addEventListener("click", () => step(-1))
+  $("#sonraki").addEventListener("click", () => step(1))
+  $("#kapat").addEventListener("click", () => dialog.close())
+  dialog.addEventListener("click", (event) => event.target === dialog && dialog.close())
+  // Belge düzeyinde dinlenir: ilk ve son elementte düğme kapanınca odak pencereden çıkar.
+  document.addEventListener("keydown", (event) => {
+    if (!dialog.open) return
+    if (event.key === "ArrowLeft") step(-1)
+    if (event.key === "ArrowRight") step(1)
+  })
+  dialog.addEventListener("close", () => {
+    history.replaceState(null, "", location.pathname + location.search)
+    focusCell(current)
+  })
+
+  function fromHash() {
+    const e = elements.find(({ s }) => s.toLowerCase() === location.hash.slice(1).toLowerCase())
+    if (e) open(e.z)
+  }
+  window.addEventListener("hashchange", fromHash)
+  summarize(1)
+  update()
+  fromHash()
+</script>
+
+<style is:global>
+  #periyodik [hidden] { display: none }
+  [data-sinif="ametal"] { --renk: #a5e8b8 }
+  [data-sinif="halojen"] { --renk: #dcec9a }
+  [data-sinif="soygaz"] { --renk: #9fe7f1 }
+  [data-sinif="yari"] { --renk: #fbe576 }
+  [data-sinif="alkali"] { --renk: #ffb4a6 }
+  [data-sinif="toprak"] { --renk: #ffd2a0 }
+  [data-sinif="gecis"] { --renk: #c3d6fb }
+  [data-sinif="metal"] { --renk: #ccd5de }
+  [data-sinif="lantanit"] { --renk: #e2cdf8 }
+  [data-sinif="aktinit"] { --renk: #f8c6df }
+  [data-sinif="bilinmiyor"] { --renk: #f0f0f0 }
+  .pt-swatch[data-blok="s"], [data-renk="blok"] [data-blok="s"] { --renk: #ffb4a6 }
+  .pt-swatch[data-blok="p"], [data-renk="blok"] [data-blok="p"] { --renk: #a5e8b8 }
+  .pt-swatch[data-blok="d"], [data-renk="blok"] [data-blok="d"] { --renk: #c3d6fb }
+  .pt-swatch[data-blok="f"], [data-renk="blok"] [data-blok="f"] { --renk: #e2cdf8 }
+  .pt-swatch[data-hal="kati"], [data-renk="hal"] [data-hal="kati"] { --renk: #d9dee4 }
+  .pt-swatch[data-hal="sivi"], [data-renk="hal"] [data-hal="sivi"] { --renk: #7fc4ff }
+  .pt-swatch[data-hal="gaz"], [data-renk="hal"] [data-hal="gaz"] { --renk: #fbe576 }
+  .pt-swatch[data-hal="bilinmiyor"], [data-renk="hal"] [data-hal="bilinmiyor"] { --renk: #f6f6f6 }
+  [data-renk="en"] .pt-cell { --renk: color-mix(in oklab, hsl(var(--primary)) var(--en, 0%), white) }
+  [data-renk="yaricap"] .pt-cell { --renk: color-mix(in oklab, hsl(var(--primary)) var(--yaricap, 0%), white) }
+  [data-renk="iyon"] .pt-cell { --renk: color-mix(in oklab, hsl(var(--primary)) var(--iyon, 0%), white) }
+  [data-renk="en"] [data-yok~="en"], [data-renk="yaricap"] [data-yok~="yaricap"], [data-renk="iyon"] [data-yok~="iyon"] {
+    --renk: #f3f3f3;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .pt-art { display: none; position: absolute; top: .75rem; width: 15rem; height: auto; pointer-events: none }
+  @media (min-width: 1152px) { .pt-art { display: block } }
+  .pt-key {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .3rem .5rem;
+    border-radius: .375rem;
+  }
+  .pt-key:hover { background: hsl(var(--muted)) }
+  .pt-key[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px hsl(var(--foreground)) }
+  .pt-swatch { width: .9rem; height: .9rem; border-radius: .2rem; background: var(--renk); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .15) }
+  .pt-ramp { width: 9rem; height: .75rem; border-radius: .2rem; background: linear-gradient(to right, color-mix(in oklab, hsl(var(--primary)) 8%, white), hsl(var(--primary))); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .15) }
+
+  .pt-scroll { position: relative; overflow-x: auto; margin-inline: -1rem; padding: .25rem 1rem .75rem }
+  .pt-grid {
+    display: grid;
+    grid-template-columns: 1rem repeat(18, minmax(0, 1fr));
+    grid-template-rows: 1.35rem repeat(7, auto) .9rem auto auto;
+    gap: 3px;
+    min-width: 70rem;
+  }
+  .pt-group { align-self: end; padding-bottom: .1rem; text-align: center; font-size: .6875rem; line-height: 1rem; color: hsl(var(--muted-foreground)); white-space: nowrap }
+  .pt-group b { font-weight: 600; color: hsl(var(--foreground)) }
+  .pt-period { align-self: center; font-size: .75rem; font-weight: 600; color: hsl(var(--muted-foreground)) }
+  .pt-note { align-self: center; padding-right: .75rem; text-align: right; font-size: .75rem; line-height: 1.1rem; color: hsl(var(--muted-foreground)) }
+  .pt-cell {
+    container-type: inline-size;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    aspect-ratio: 1;
+    min-width: 0;
+    padding: 6%;
+    overflow: hidden;
+    border-radius: .3rem;
+    background: var(--renk);
+    text-align: left;
+    line-height: 1;
+    transition: opacity .15s, background-color .15s;
+    touch-action: manipulation;
+  }
+  .pt-cell:hover, .pt-cell:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 0; z-index: 1 }
+  .pt-dim { opacity: .2 }
+  .pt-z { font-size: max(.625rem, 17cqi); font-variant-numeric: tabular-nums }
+  .pt-s { font-size: 37cqi; font-weight: 600; letter-spacing: -.02em }
+  .pt-ad { font-size: min(.75rem, calc(165cqi / var(--len))) }
+  [data-renk="en"] .pt-ad, [data-renk="yaricap"] .pt-ad, [data-renk="iyon"] .pt-ad { font-size: max(.625rem, 18cqi); font-variant-numeric: tabular-nums }
+
+  .pt-summary { display: none; grid-area: 1 / 4 / 4 / 14; gap: 1.25rem; align-items: center; min-width: 0; padding: 0 clamp(.25rem, 3vw - 1.5rem, 1.5rem) }
+  .pt-tile { display: flex; flex: none; flex-direction: column; justify-content: space-between; width: 6.5rem; height: 6.5rem; padding: .5rem .6rem; border-radius: .5rem; background: var(--renk); line-height: 1 }
+  .pt-tile span { font-size: .9375rem }
+  .pt-tile b { font-size: 3rem; font-weight: 600; letter-spacing: -.02em }
+  .pt-title { font-size: 1.5rem; font-weight: 700; line-height: 1.2 }
+  .pt-sub { font-size: .875rem; line-height: 1.4; color: hsl(var(--muted-foreground)) }
+  .pt-summary dl { display: grid; grid-template-columns: auto auto; gap: .25rem 1.5rem; margin-top: .6rem; font-size: .875rem }
+  .pt-summary dl div { display: flex; gap: .5rem; white-space: nowrap }
+  .pt-summary dt, .pt-dialog dt { color: hsl(var(--muted-foreground)) }
+  .pt-summary dd, .pt-dialog dd { font-weight: 500 }
+  #periyodik sup, .pt-dialog sup { font-size: .7em; line-height: 0 }
+
+  .pt-dialog {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(28rem, 100vw);
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0 1.5rem 2rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: hsl(var(--background));
+    color: hsl(var(--foreground));
+    box-shadow: 0 0 3rem rgb(0 0 0 / .18);
+  }
+  .pt-dialog::backdrop { background: rgb(0 0 0 / .2) }
+  .pt-bar { position: sticky; top: 0; z-index: 1; display: flex; gap: .25rem; margin-inline: -.625rem; padding: .625rem 0; background: inherit }
+  .pt-icon { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: .375rem }
+  .pt-icon:hover { background: hsl(var(--muted)) }
+  .pt-icon:disabled { opacity: .3; pointer-events: none }
+  .pt-head { display: flex; align-items: center; gap: 1.25rem }
+  .pt-text { margin-top: 1rem; line-height: 1.6 }
+  .pt-dialog h3 { margin-top: 1.75rem; font-weight: 600 }
+  .pt-dialog h3 + .pt-text { margin-top: .35rem }
+  .pt-dialog dl { margin-top: .35rem; font-size: .9375rem }
+  .pt-dialog dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem 1rem; padding: .5rem 0; border-bottom: 1px solid hsl(var(--foreground) / .1) }
+  .pt-dialog dd { max-width: 100%; text-align: right; font-variant-numeric: tabular-nums }
+  .pt-trend span { flex-basis: 100%; height: .3rem; margin-top: .3rem; border-radius: 1rem; background: hsl(var(--muted)); overflow: hidden }
+  .pt-trend i { display: block; height: 100%; border-radius: inherit; background: hsl(var(--primary)) }
+
+  @media (min-width: 640px) { .pt-scroll { margin-inline: -1.5rem; padding-inline: 1.5rem } }
+  @media (min-width: 1152px) {
+    .pt-summary { display: flex }
+    .pt-scroll { overflow: visible; margin: 0; padding: .25rem 0 }
+    .pt-grid { gap: 4px; min-width: 0 }
+  }
+  @media (max-width: 639px) {
+    .pt-dialog { inset: auto 0 0; width: 100%; height: auto; max-height: 88dvh; padding-inline: 1.25rem; border-radius: 1rem 1rem 0 0 }
+  }
+  @media (prefers-reduced-motion: reduce) { .pt-cell { transition: none } }
+</style>
