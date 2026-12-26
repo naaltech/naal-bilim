@@ -86,7 +86,7 @@ export function inkPass(renderer, u, material, isolated = null, ready = Promise.
       rt.setSize(1, 1)
       rt.dispose()
     },
-    render(scene, camera, overlay, opacity, baseOpacity = 1) {
+    render(scene, camera, overlay, opacity, baseOpacity = 1, clear = true) {
       const { width: w, height: h } = renderer.domElement
       rt.setSize(w, h)
       pixel.set(1 / w, 1 / h)
@@ -94,7 +94,7 @@ export function inkPass(renderer, u, material, isolated = null, ready = Promise.
         layer(overlay, camera, 1, true)
         return
       }
-      layer(scene, camera, baseOpacity, true)
+      layer(scene, camera, baseOpacity, clear)
       if (opacity > 0 && overlay.children.length) layer(overlay, camera, opacity, false)
     },
   }

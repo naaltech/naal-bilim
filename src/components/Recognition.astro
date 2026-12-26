@@ -1,0 +1,55 @@
+---
+import { icons } from "@/lib/atlas/icons"
+import hint from "heroicons/24/outline/light-bulb.svg?raw"
+import erase from "heroicons/24/outline/backspace.svg?raw"
+import clock from "heroicons/24/outline/clock.svg?raw"
+import "@/lib/anatomy/style.css"
+---
+<section id="recognition" aria-label="Yapıyı Tanı" hidden>
+  <div id="quiz-tools">
+    <button id="quiz-spin" aria-pressed="false" title="Otomatik döndür" aria-label="Otomatik döndür">360°</button>
+    <button id="quiz-out" title="Uzaklaş" aria-label="Uzaklaş"><Fragment set:html={icons.minus}/></button>
+    <button id="quiz-home" title="Sorulan yapıya dön" aria-label="Sorulan yapıya dön"><Fragment set:html={icons.reset}/></button>
+    <button id="quiz-in" title="Yaklaş" aria-label="Yaklaş"><Fragment set:html={icons.plus}/></button>
+  </div>
+  <div class="quiz-stats">
+    <b id="quiz-count"></b>
+    <ol id="quiz-progress" aria-label="Tur ilerlemesi"></ol>
+    <span><Fragment set:html={clock}/><time>00:00</time></span>
+    <button id="end-round">Turu bitir</button>
+  </div>
+  <div id="quiz-task">
+    <label for="entry">Renkli yapının adı ne?</label>
+    <span id="quiz-message" role="status"></span>
+    <form autocomplete="off">
+      <div id="answer">
+        <div id="letters" aria-hidden="true"></div>
+        <input id="entry" type="text" maxlength="90" aria-describedby="length quiz-message" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" />
+      </div>
+      <button aria-label="Yanıtı kontrol et" title="Yanıtı kontrol et"><Fragment set:html={icons.go}/></button>
+    </form>
+    <div class="quiz-actions">
+      <button id="hint"><Fragment set:html={hint}/>Harf al</button>
+      <div id="length-choice">
+        <span id="length"></span>
+        <select id="answer-form" aria-label="Yanıt biçimi" title="Model, Biyotik veya bilimsel ad"></select>
+      </div>
+      <button id="pass">Göster ve geç<Fragment set:html={icons.next}/></button>
+    </div>
+    <div id="keyboard" aria-label="Türkçe klavye" role="group">
+      {["qwertyuıopğü","asdfghjklşi","zxcvbnmöç"].map((row, i) =>
+        <div>
+          {Array.from(row).map(k => <button data-key={k} tabindex="-1">{k.toLocaleUpperCase("tr")}</button>)}
+          {i === 2 && <button data-key="erase" aria-label="Sil" tabindex="-1"><Fragment set:html={erase}/></button>}
+        </div>
+      )}
+    </div>
+  </div>
+  <section id="quiz-result" hidden>
+    <h2 tabindex="-1">Tur tamamlandı</h2>
+    <p id="score"></p>
+    <button id="again">Yeni tur</button>
+    <button id="review">Tekrar çalış</button>
+    <ul></ul>
+  </section>
+</section>

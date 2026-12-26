@@ -47,7 +47,7 @@ export function atlas(config) {
     needPins = true,
     lastTime = 0,
     down = null
-  let renderer, ink, u, meshes, pins, ctrl
+  let renderer, ink, u, meshes, pins, ctrl, quiz, savedView
   let pixelRatio = 0
   const press = (selector, v) => $(selector)?.setAttribute("aria-pressed", String(v))
   $("nav").innerHTML = modes
@@ -105,12 +105,96 @@ export function atlas(config) {
       view(hashes.indexOf(hash))
       arrange(false)
     } else if (parts[+hash]) select(+hash)
+    const trigger = $("#recognize")
+    if (trigger) {
+      trigger.disabled = false
+      trigger.onclick = async () => {
+        if (savedView) return quiz.close()
+        trigger.disabled = true
+        try {
+          const { recognition } = await import("../anatomy/main.js")
+          quiz ??= recognition({
+            trigger,
+            order,
+            parts,
+            stage,
+            canvas,
+            resize,
+            zoom,
+            stopSpin,
+            enter() {
+              interruptFlight()
+              savedView = {
+                mode,
+                focus,
+                labels,
+                split,
+                tint,
+                spin,
+                solo,
+                hash: location.hash,
+                camera: camera.position.clone(),
+                target: ctrl.target.clone(),
+                zoom: camera.zoom,
+              }
+              labels = false
+              u.tint.value = 0
+              hideTip()
+            },
+            leave(id) {
+              const saved = savedView
+              savedView = null
+              labels = saved.labels
+              u.tint.value = Number(saved.tint)
+              stopSpin()
+              resize()
+              view(saved.mode, false)
+              if (id) return select(id)
+              if (saved.focus) {
+                select(saved.focus)
+                if (saved.solo) $("#solo").click()
+              } else if (saved.split) $("#split").click()
+              interruptFlight()
+              arrange(false)
+              camera.position.copy(saved.camera)
+              ctrl.target.copy(saved.target)
+              camera.zoom = saved.zoom
+              camera.updateProjectionMatrix()
+              ctrl.update()
+              if (saved.spin) $("#spin").click()
+              history.replaceState(null, "", location.pathname + location.search + saved.hash)
+            },
+            rotate() {
+              $("#spin").click()
+            },
+            prepare(id) {
+              // Önce dizindeki kesiti ve hareketli modelde yapının göründüğü anı aç.
+              const index = config.destination(id, 0)
+              const keep = mode === index && savedView.id
+              savedView.id = id
+              savedView.box = null
+              view(index, false, !!keep)
+              scene.updateMatrixWorld(true)
+              const targets = meshes.filter((m) => m.visible && isTarget(m, id))
+              const box = quiz.targetBounds(targets, id)
+              if (box.isEmpty()) return false
+              savedView.box = box
+              arrange(true)
+              return true
+            },
+          })
+          quiz.open()
+        } finally {
+          trigger.disabled = false
+        }
+      }
+    }
     new ResizeObserver(resize).observe(stage)
     window.addEventListener("resize", resize)
   }
   function resize() {
     const W = stage.clientWidth,
-      H = stage.clientHeight
+      H = savedView ? canvas.clientHeight : stage.clientHeight
     if (!W || !H) return
     if (W === w && H === h && pixelRatio === devicePixelRatio) return
     w = W
@@ -157,7 +241,7 @@ export function atlas(config) {
     invalidate(true)
   }
   function settle() {
-    for (const m of meshes) m.visible = config.visible(m, mode, focus, solo, split)
+    for (const m of meshes) m.visible = config.visible(m, mode, savedView?.id || focus, solo, split)
     u.strength.value = focus ? 1 : 0
   }
   function interruptFlight() {
@@ -194,7 +278,7 @@ export function atlas(config) {
     const framing = config.frame({
       mode,
       view,
-      focus,
+      focus: savedView?.box && !view.byPart ? savedView.id : focus,
       solo,
       meshes,
       center,
@@ -210,6 +294,11 @@ export function atlas(config) {
     })
     let size = framing.size
     y = framing.y
+    const aiming = savedView?.box
+    if (aiming) {
+      size = quiz.targetFrame(aiming, center, dir, width, height, size)
+      y = 0
+    }
     const gapStart = separation
     size = Math.max(0.55, size)
     const from = camera.position.clone().sub(ctrl.target).normalize()
@@ -222,15 +311,17 @@ export function atlas(config) {
     camera.zoom = 1
     settle()
     const motion = animate && !reduce.matches
-    const passage = motion ? transition?.(previous, mode, meshes, scene.scale, from, dir) : null
+    const passage = motion && !aiming ? transition?.(previous, mode, meshes, scene.scale, from, dir) : null
     const next = {
       passage,
       time: performance.now(),
-      duration: motion ? (passage?.duration ?? 470) : 0,
+      duration: motion ? (aiming ? 950 : (passage?.duration ?? 470)) : 0,
       step(progress) {
-        const t = passage
-          ? T.MathUtils.smootherstep(progress, 0, mode === 2 ? 1 : 0.48)
-          : 1 - Math.pow(1 - progress, 3.3)
+        const t = aiming
+          ? T.MathUtils.smootherstep(progress, 0, 1)
+          : passage
+            ? T.MathUtils.smootherstep(progress, 0, mode === 2 ? 1 : 0.48)
+            : 1 - Math.pow(1 - progress, 3.3)
         scale = T.MathUtils.lerp(s0, size, t)
         ox = T.MathUtils.lerp(x0, x, t)
         oy = T.MathUtils.lerp(y0, y, t)
@@ -242,6 +333,12 @@ export function atlas(config) {
           ox += pose.x * scale
           oy += pose.y * scale
         } else camera.position.copy(from).applyQuaternion(rotation.identity().slerp(rot, t))
+        if (aiming && motion) {
+          // Kısa bir yay çizerek yaklaş, sonunda kesitin doğru yönünde dur.
+          const arc = Math.sin(Math.PI * t)
+          camera.position.applyAxisAngle(camera.up, 0.38 * arc)
+          scale *= 1 - 0.13 * arc
+        }
         projection()
         camera.position.multiplyScalar(450).add(ctrl.target)
         ctrl.update()
@@ -261,6 +358,26 @@ export function atlas(config) {
     if (!frame) frame = requestAnimationFrame(draw)
   }
   const scaleLabel = $("#scale")
+  function isTarget(mesh, id) {
+    const data = mesh.userData
+    if (data.kind === "cortex" && (id < 5 || isLandmark(id))) return true
+    return config.matches(data.id, id)
+  }
+  function drawQuestion(id) {
+    // Saydam çevreyi ve renkli yapıyı ayrı çiz. Öndeki bir doku içteki hedefi örtmez.
+    ink.render(scene, camera, null, 0, 0.27)
+    const context = meshes.filter((m) => m.visible && !isTarget(m, id))
+    for (const m of context) m.visible = false
+    u.focus.value = id
+    u.solo.value = 1
+    try {
+      ink.render(scene, camera, null, 0, 1, false)
+    } finally {
+      u.focus.value = -1
+      u.solo.value = 0
+      for (const m of context) m.visible = true
+    }
+  }
   function draw(time) {
     // OrbitControls bu güncelleme sırasında change olayını hemen tetikleyebilir. Yeni duruş
     // aşağıda zaten çiziliyor.
@@ -278,9 +395,10 @@ export function atlas(config) {
       ctrl.update(Math.min(0.05, (time - lastTime) / 1000))
       ctrl.autoRotate = false
     }
-    const moving = config.tick?.(time, mode, focus, solo, flight)
+    const moving = !savedView && config.tick?.(time, mode, focus, solo, flight)
     lastTime = time
     if (flight?.passage) flight.passage.render(ink, camera)
+    else if (savedView?.id) drawQuestion(savedView.id)
     else ink.render(scene, camera)
     if (needPins) {
       pins.update(mode, w, h, scale * camera.zoom, labels && !focus && !flight && !split)
@@ -294,14 +412,15 @@ export function atlas(config) {
   function stopSpin() {
     spin = false
     press("#spin", false)
+    if (savedView) press("#quiz-spin", false)
   }
   function updateTools() {
     $("#color").hidden = modes[mode].hideColor ?? false
     $("#split").hidden = modes[mode].hideSlider ?? false
   }
-  function view(i) {
+  function view(i, animate = true, keepCamera = false) {
     if (!ready) return
-    history.replaceState(null, "", "#" + hashes[i])
+    if (!savedView) history.replaceState(null, "", "#" + hashes[i])
     toggleSplit(false)
     const prev = mode
     mode = i
@@ -316,7 +435,9 @@ export function atlas(config) {
 
     updateTools()
     config.changed?.(i, 0)
-    arrange(true, prev)
+    if (savedView?.id && (!modes[i].byPart || modes[i].motion)) config.changed?.(i, savedView.id)
+    if (keepCamera) settle()
+    else arrange(animate, prev)
   }
   function select(id) {
     if (!ready) return
@@ -373,7 +494,7 @@ export function atlas(config) {
   }
   function pick(ev) {
     const rect = canvas.getBoundingClientRect()
-    if ((solo && !isLandmark(focus)) || !pins) return
+    if (savedView || (solo && !isLandmark(focus)) || !pins) return
     return pins.hit(((ev.clientX - rect.left) * 2) / w - 1, 1 - ((ev.clientY - rect.top) * 2) / h)?.id
   }
   canvas.onpointerdown = (e) => {
@@ -382,7 +503,7 @@ export function atlas(config) {
   }
   canvas.onpointercancel = () => (down = null)
   canvas.onpointerup = (e) => {
-    if (down && Math.hypot(e.clientX - down.clientX, e.clientY - down.clientY) < 5) {
+    if (!savedView && down && Math.hypot(e.clientX - down.clientX, e.clientY - down.clientY) < 5) {
       const id = pick(e)
       if (id) select(id)
       else if (focus && !solo) view(mode)
@@ -422,6 +543,7 @@ export function atlas(config) {
   $("#spin").onclick = () => {
     spin = !spin
     press("#spin", spin)
+    if (savedView) press("#quiz-spin", spin)
     hideTip()
     invalidate(true)
   }
@@ -554,6 +676,11 @@ ${config.sources}`,
   }
   window.addEventListener("keydown", (e) => {
     if (sheet.open || !ready || e.altKey || e.ctrlKey || e.metaKey) return
+    if (savedView) {
+      if (e.key === "Escape") return quiz.close()
+      if (e.target !== canvas && !["+", "-"].includes(e.key)) return
+      if (/^[0-9]$/.test(e.key)) return
+    }
     if (e.key === "Escape" && (focus || split)) view(mode)
     if (["INPUT", "SELECT"].includes(e.target.tagName) || e.defaultPrevented) return
     if (/^[1-9]$/.test(e.key) && +e.key <= modes.length) view(+e.key - 1)

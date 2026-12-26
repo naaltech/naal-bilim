@@ -382,25 +382,25 @@ export function engraving(renderer) {
   }
   return {
     ...pass,
-    render(scene, camera, overlay, opacity, baseOpacity = 1) {
+    render(scene, camera, overlay, opacity, baseOpacity = 1, clear = true) {
       if (!checked) check()
-      if (!level) pass.render(scene, camera, overlay, opacity, baseOpacity)
+      if (!level) pass.render(scene, camera, overlay, opacity, baseOpacity, clear)
       else {
         const { width, height } = renderer.domElement
         target.setSize(width, height)
         if (!baseOpacity && opacity === 1) layer(overlay, camera, 1, true)
         else {
-          layer(scene, camera, baseOpacity, true)
+          layer(scene, camera, baseOpacity, clear)
           if (opacity > 0 && overlay?.children.length) layer(overlay, camera, opacity, false)
         }
       }
-      if (level < 2 && tries > 0 && !u.strength.value && baseOpacity === 1) {
+      if (level < 2 && tries > 0 && !u.strength.value && baseOpacity === 1 && clear) {
         tries--
         const result = dark()
         if (result !== null) tries = 0
         if (result) {
           up()
-          this.render(scene, camera, overlay, opacity, baseOpacity)
+          this.render(scene, camera, overlay, opacity, baseOpacity, clear)
         }
       }
     },
