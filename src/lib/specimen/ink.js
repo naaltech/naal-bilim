@@ -11,7 +11,7 @@ export function engraving(renderer) {
     surface: { value: 0 },
     frame: { value: new T.Vector4() },
   }
-  const material = new T.ShaderMaterial({
+  const shader = {
     uniforms: u,
     side: T.DoubleSide,
     vertexShader: `
@@ -33,6 +33,10 @@ export function engraving(renderer) {
       uniform sampler2D paper;
       ${finish}
       void main(){
+        #ifdef MASK
+          // Renk yazma ama derinliği koru. Komşular hedefin arkada kalan yüzünü örtsün.
+          if(part!=focus){gl_FragColor=vec4(0.);return;}
+        #endif
         vec3 N=normalize(n);
         if(N.z<0.)N=-N;
         float light=clamp(.46+.54*dot(N,normalize(vec3(-.48,.68,.88))),0.,1.);
@@ -50,6 +54,8 @@ export function engraving(renderer) {
         }
         gl_FragColor=vec4(c,opacity);
       }`,
-  })
-  return paintedPass(renderer, u, material)
+  }
+  const material = new T.ShaderMaterial(shader)
+  const masked = new T.ShaderMaterial({ ...shader, defines: { MASK: 1 } })
+  return paintedPass(renderer, u, material, masked)
 }

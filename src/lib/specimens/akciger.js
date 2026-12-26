@@ -81,6 +81,7 @@ const segments = [
   [47, 11, "Arka", "posterius", "Tepe segmentiyle birlikte tek bir bölge olarak da sınıflandırılır."],
   [48, 11, "Üst dilcik", "lingulare superius", "Sol üst lobun dil biçimindeki uzantısının üst bölümüdür."],
 ]
+const regions = segments.map(([id]) => id)
 function include(ctx, ids, parent) {
   for (const id of ids) ctx.mesh(id, anatomy.get(id)[0].geometry, colors[id], parent)
 }
@@ -572,6 +573,9 @@ export default {
       motion: "Bir soluk",
       samples: [0.5],
       seconds: 5,
+      covered: Object.fromEntries([7, 8, 9, 10, 11].map((id) => [id, [7, 8, 9, 10, 11]])),
+      // Alt loplar en geniş yüzleriyle arkada durur.
+      facing: { 7: [-0.42, 0.1, -0.9], 10: [0.42, 0.1, -0.9] },
       draw: thorax,
     },
     {
@@ -588,6 +592,26 @@ export default {
       labels: [29, 31, 37, 44, 45, 46, 38, 43],
       motion: "Segmentleri ayır",
       samples: [0.5],
+      // Bir segmenti yalnız aynı akciğerdeki komşuları örter, kalbe bakan yüzler de görülebilsin.
+      // Sol iç taban segmentini komşuları her yönden kapatır, o bütün olarak gösterilir.
+      covered: Object.fromEntries(regions.filter((id) => id !== 41).map((id) => [id, regions.filter((other) => other < 39 === id < 39)])),
+      // Arkada ve yanlarda kalan segmentler önden bakınca yalnız iç yüzlerini gösterir.
+      facing: {
+        30: [-0.4, 0.34, -0.85],
+        32: [0.34, 0.17, -0.93],
+        33: [0.26, 0, -0.97],
+        34: [0.32, -0.34, 0.88],
+        35: [-0.98, 0.05, -0.17],
+        36: [-0.95, -0.26, 0.17],
+        38: [-0.86, 0.09, 0.5],
+        39: [-0.41, 0.26, -0.88],
+        40: [-0.5, 0, -0.87],
+        42: [0.9, 0.14, -0.42],
+        43: [0.96, -0.26, -0.08],
+        44: [-0.6, -0.34, 0.72],
+        47: [0.38, 0.42, -0.82],
+        48: [0.55, -0.26, 0.79],
+      },
       draw: segmentView,
     },
     {

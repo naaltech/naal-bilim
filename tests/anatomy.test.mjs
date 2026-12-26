@@ -10,10 +10,12 @@ import { parts as ear } from "../src/lib/kulak/data.js"
 import {
   checkEntry,
   compact,
+  fit,
   fold,
+  hintSlots,
   lettersOf,
   mask,
-  nextHint,
+  otherName,
   question,
   shuffle,
   slotValue,
@@ -40,14 +42,71 @@ test("Girilen harfler otomatik sözcük aralarından etkilenmez", () => {
   assert.equal(compact("T3 ve T4"), "T3veT4")
 })
 
-test("Harf al yazılmış harfleri atlar ve ilk eksiği veya yanlışı bulur", () => {
+test("İpucu yalnız boş veya yanlış yerlerden seçilir, son eksik harf öğrenciye kalır", () => {
   const name = "Ön kol kemiği"
-  assert.equal(nextHint(name, ""), 0)
-  assert.equal(nextHint(name, "ön"), 2)
-  assert.equal(nextHint(name, "ONKOL"), 5)
-  assert.equal(nextHint(name, "Önkxl"), 3)
-  assert.equal(nextHint(name, compact(name)), -1)
-  assert.equal(nextHint("DNA’sı", "DNA"), 3)
+  const open = (text) => hintSlots(name, fit(name, new Set(), text).slots)
+  assert.deepEqual(open(""), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+  assert.deepEqual(open("ONKOLKEM"), [8, 9, 10])
+  assert.deepEqual(open("Önkxlkemi"), [3, 9, 10])
+  assert.deepEqual(open("Önkolkemiğ"), [])
+  assert.deepEqual(open(compact(name)), [])
+})
+
+test("Açılan harf silinemez ve yazılanlar onun çevresine yerleşir", () => {
+  const entry = (name, given, raw) => {
+    const { slots, typed, extra } = fit(name, new Set(given), raw)
+    return [slots.map((c) => c || "_").join(""), typed, extra]
+  }
+  assert.deepEqual(entry("Omurilik", [2, 5], ""), ["__u__l__", "", ""])
+  assert.deepEqual(entry("Omurilik", [2, 5], "om"), ["omu__l__", "om", ""])
+  // Açık harfi atlayarak da sözcüğü bütün yazarak da aynı yanıta ulaşılır.
+  assert.deepEqual(entry("Omurilik", [2, 5], "omriik"), ["omurilik", "omriik", ""])
+  assert.deepEqual(entry("Omurilik", [2, 5], "omurilik"), ["omurilik", "omriik", ""])
+  assert.deepEqual(entry("Medulla", [4], "medul"), ["medull_", "medul", ""])
+  assert.deepEqual(entry("Medulla", [4], "medulla"), ["medulla", "medula", ""])
+  assert.deepEqual(entry("Medulla", [4], "medula"), ["medulla", "medula", ""])
+  assert.deepEqual(entry("CO₂", [0], "CO2"), ["CO", "O", ""])
+  assert.deepEqual(entry("CO₂", [0], "CO3"), ["CO", "O", "3"])
+})
+
+test("Her adda ipucu nereden gelirse gelsin tek tek yazınca doğru yanıt tamamlanır", () => {
+  for (const name of ["Ön kol kemiği", "Medulla spinalis", "Corpus callosum", "DNA’sı", "16S rRNA", "Ağ tabaka"]) {
+    const answer = lettersOf(name)
+    for (let bits = 0; bits < 2 ** Math.min(answer.length, 9); bits++) {
+      const given = new Set(Array.from(answer, (_, i) => i).filter((i) => (bits >> i) & 1))
+      if (given.size === answer.length) continue
+      for (const letters of [answer, Array.from(answer).filter((_, i) => !given.has(i))]) {
+        let typed = ""
+        for (const letter of letters) typed = fit(name, given, typed + letter).typed
+        assert.equal(fit(name, given, typed).slots.join(""), answer, name + " " + [...given])
+      }
+    }
+  }
+})
+
+test("İpucu hangi harfte olursa olsun kabul edilen diğer adlar da yazılabilir", () => {
+  const cases = [
+    ["beyin", brain[14], "hipofiz"],
+    ["bobrek", { id: 20, name: "Böbrekler", latin: "Renes" }, "böbrek"],
+    ["iskelet", { id: 9, name: "Kaburgalar", latin: "Costae" }, "kaburga"],
+    ["kalp", { id: 6, name: "Sağ kulakçık", latin: "Atrium dextrum" }, "sağ atrium"],
+    ["goz", eye[1], "sklera"],
+    ["akciger", { id: 3, name: "Sağ ana bronş", latin: "Bronchus principalis dexter" }, "sağ bronş"],
+  ]
+  for (const [slug, part, alias] of cases) {
+    const q = question(slug, part)
+    assert.ok(q.accepted.includes(fold(alias)), alias)
+    const { length } = lettersOf(q.name)
+    for (let i = 0; i < length; i++)
+      for (let j = i; j < length; j++) {
+        const given = new Set([i, j])
+        let typed = ""
+        for (const letter of compact(alias)) typed = fit(q.name, given, typed + letter).typed
+        assert.ok(otherName(q, q.name, given, typed, true), alias + " " + [i, j] + " " + typed)
+        assert.ok(!otherName(q, q.name, given, "zzz", true))
+        assert.ok(!otherName(q, q.name, given, "", true))
+      }
+  }
 })
 
 test("Kamera renkli parçanın dünya koordinatındaki merkezine yönelir ve parçayı kadraja sığdırır", () => {
@@ -67,7 +126,6 @@ test("Yanıt şablonu fazladan harfle büyümez, sabit sayılar ve yükler boşl
   assert.equal(slotValue("NAD⁺", "NAD+"), "NAD")
   assert.equal(slotValue("16S rRNA", "16S rRNA"), "SrRNA")
   assert.equal(lettersOf("Atmosferde CO₂"), "AtmosferdeCO")
-  assert.equal(nextHint("16S rRNA", "S"), 1)
 })
 
 test("Sabit çizgilere sığmayan formülün tamamı denetlenir", () => {

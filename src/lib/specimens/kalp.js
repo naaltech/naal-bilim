@@ -1,4 +1,5 @@
 import { red, blue, ivory, grid, lobe, path, sin, cos, tau, travel } from "./organ/shape.js"
+import { BufferGeometry, Float32BufferAttribute } from "three"
 import { readAtlas, references } from "./hareket/atlas.js"
 
 const anatomy = await readAtlas(new URL("./organ/heart.bin", import.meta.url))
@@ -61,12 +62,64 @@ const great = [1, 2, 3, 4, 5, 21, 22, 23, 31, 32, 33, 35]
 const outer = [...body, ...great, ...arteries, ...veins]
 const cut = [106, 107, 108, 109, 110, 113, 114, 115, 116, 130]
 
+// Kaynak ağda iplikler yarı yola kadar kapakla tek parça. Yaprağın serbest kenarından
+// aşağısını ipliklere ver. Kenar, ipliklerin birbirinden ayrıldığı yüksekliği izler ve
+// sınırdaki üçgenler o çizgide bölünür.
+const margins = {
+  114: [[-43, 1.5], [-36, -0.5], [-29, 0.2], [-23, 1], [-19.5, 4], [-16, 5], [-12, 3.5], [-8, 2.5]],
+  115: [[4, 0.5], [9, -0.5], [15, 0.5], [21, 2.5], [27, 4], [32, 3], [38, 2]],
+}
+function splitBelow(geometry, margin) {
+  const level = (x) => {
+    const i = Math.max(1, margin.findIndex(([end]) => end >= x))
+    const [ax, ay] = margin[i - 1],
+      [bx, by] = margin[i]
+    return ay + ((by - ay) * (x - ax)) / (bx - ax)
+  }
+  const names = ["position", "normal"]
+  const { index, attributes } = geometry
+  const read = (i) => names.flatMap((name) => [0, 1, 2].map((k) => attributes[name].getComponent(i, k)))
+  const sides = [[], []]
+  for (let t = 0; t < index.count; t += 3) {
+    const corners = [0, 1, 2].map((k) => read(index.getX(t + k)))
+    for (const [side, sign] of [1, -1].entries()) {
+      const kept = []
+      corners.forEach((a, i) => {
+        const b = corners[(i + 1) % 3]
+        const da = (a[1] - level(a[0])) * sign,
+          db = (b[1] - level(b[0])) * sign
+        if (da >= 0) kept.push(a)
+        if (da * db < 0) kept.push(a.map((v, k) => v + ((b[k] - v) * da) / (da - db)))
+      })
+      for (let k = 2; k < kept.length; k++) sides[side].push(kept[0], kept[k - 1], kept[k])
+    }
+  }
+  return sides.map((points) => {
+    const g = new BufferGeometry()
+    names.forEach((name, n) =>
+      g.setAttribute(name, new Float32BufferAttribute(points.flatMap((p) => p.slice(n * 3, n * 3 + 3)), 3)),
+    )
+    g.setIndex(points.map((_, i) => i))
+    return g
+  })
+}
+const leaflets = new Map(
+  [114, 115].map((key) => [key, anatomy.get(key).map(({ geometry }) => splitBelow(geometry, margins[key]))]),
+)
+
 function add(ctx, ids, scale = 1, center = [0, 0, 0]) {
   const group = ctx.group()
   group.scale.setScalar(scale)
   group.position.set(...center)
   for (const key of ids) {
     const id = key === 131 ? 4 : key === 132 ? 5 : key % 100
+    if (leaflets.has(key)) {
+      for (const [leaflet, cords] of leaflets.get(key)) {
+        ctx.mesh(id, leaflet, colors[key], group)
+        ctx.mesh(16, cords, colors[116], group)
+      }
+      continue
+    }
     for (const { geometry } of anatomy.get(key)) ctx.mesh(id, geometry, colors[key], group)
   }
   return group
@@ -124,8 +177,8 @@ function section(ctx) {
     8: [-33, -21, -6],
     9: [23, -35, -4],
     13: [-3, -42, 5],
-    14: [-28, -6, 2],
-    15: [14, -5, 2],
+    14: [-28, 4, 2],
+    15: [18, 4, 2],
     16: [-26, -29, 0],
     30: [28, -39, 3],
     10: [-33, -53, 6],
@@ -743,6 +796,15 @@ export default {
       hash: "kesit",
       hint: "Eğik kesitte mavi renk kalbin sağındaki, kırmızı solundaki odacıkları işaretler. Kapak yapraklarını papiller kaslara bağlayan ince iplikleri bul.",
       labels: [6, 7, 8, 9, 14, 15, 13, 16, 30, 10],
+      covered: {
+        8: [9, 10, 13],
+        9: [8, 10, 13],
+        13: [8, 9, 10],
+        14: [16],
+        15: [16],
+        16: [14, 15, 30],
+        30: [8, 9, 10, 13],
+      },
       draw: section,
     },
     {

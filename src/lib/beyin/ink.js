@@ -82,6 +82,10 @@ void main(){
   #ifdef ISOLATE
     if(selected<.5)discard;
   #endif
+  #ifdef MASK
+    // Renk yazma ama derinliği koru. Komşu kıvrımlar arkadaki kesik yüzeyi örtsün.
+    if(selected<.5){gl_FragColor=vec4(0.);return;}
+  #endif
   vec3 N=normalize(n);if(!gl_FrontFacing) N=-N;
   vec3 L=normalize(vec3(-.39,.61,.79));
   float a=clamp(light,0.,1.);
@@ -159,6 +163,9 @@ varying vec4 vp;
 void main(){
   #ifdef ISOLATE
     if(vp.a<.5)discard;
+  #endif
+  #ifdef MASK
+    if(vp.a<.5){gl_FragColor=vec4(0.);return;}
   #endif
   gl_FragColor=vec4(vp.rgb,1.);
 }`
@@ -257,8 +264,16 @@ export function engraving(renderer) {
     uniforms: u,
     side: T.DoubleSide,
   })
+  const masked = new T.ShaderMaterial({
+    vertexShader: vert,
+    fragmentShader: frag,
+    defines: { MASK: 1 },
+    uniforms: u,
+    side: T.DoubleSide,
+  })
   isolated.defaultAttributeValues.landmark = material.defaultAttributeValues.landmark
-  const pass = inkPass(renderer, u, material, isolated)
+  masked.defaultAttributeValues.landmark = material.defaultAttributeValues.landmark
+  const pass = inkPass(renderer, u, material, isolated, undefined, masked)
 
   // iPhone'da model simsiyah görünebiliyordu. Çizime başlamadan önce sabit değerli
   // bir üçgen (alın lobu, ışığa dönük) küçük bir hedefe çizilir ve rengi okunur.
@@ -268,9 +283,10 @@ export function engraving(renderer) {
   let level = asked === "temel" ? 2 : asked === "sade" ? 1 : 0,
     checked = level > 0,
     tries = 40,
-    basic = null
+    basic = null,
+    basicMask = null
   function simplify() {
-    for (const m of [material, isolated]) {
+    for (const m of [material, isolated, masked]) {
       m.vertexShader = plainVert
       m.fragmentShader = plainFrag
       m.needsUpdate = true
@@ -370,8 +386,15 @@ export function engraving(renderer) {
       basic ??= new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, alphaTest: 0.5 })
       const state = { focus: u.focus.value, tint: u.tint.value, solo: u.solo.value, strength: u.strength.value }
       scene.traverse((o) => o.isMesh && paintVertices(o.geometry, state))
-      scene.overrideMaterial = basic
-    } else scene.overrideMaterial = u.solo.value ? isolated : null
+      // Karıştırma kapalıyken saydam köşeler rengi siler, derinliği yine yazar.
+      basicMask ??= new T.MeshBasicMaterial({
+        vertexColors: true,
+        side: T.DoubleSide,
+        transparent: true,
+        blending: T.NoBlending,
+      })
+      scene.overrideMaterial = state.solo === 2 ? basicMask : basic
+    } else scene.overrideMaterial = u.solo.value === 2 ? masked : u.solo.value ? isolated : null
     renderer.setRenderTarget(target)
     renderer.render(scene, camera)
     renderer.setRenderTarget(null)

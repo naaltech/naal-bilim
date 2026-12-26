@@ -189,6 +189,9 @@ function init({ parts: entries, views, sources }) {
     },
     regionAt: (pick) => pick.object.userData.id,
     isLandmark: () => false,
+    // Tanıma sorusunda yüzeyi komşularıyla tamamlanan yapılar ve en iyi göründükleri yön.
+    occludes: (m, id) => !!modes[current].covered?.[id]?.includes(m.userData.id) && !m.userData.alpha,
+    facing: (id) => modes[current].facing?.[id],
     matches: (id, target) => id === target,
     destination(id, i) {
       if (modes[i].byPart.has(id)) return i

@@ -341,10 +341,65 @@ export function compact(value) {
   return value.normalize("NFC").replace(/[\s()·.’'-]/gu, "")
 }
 
-export function nextHint(name, value) {
+// Açılan harfler yerinde kilitlidir, giriş alanında yalnız öğrencinin yazdıkları durur.
+// Öğrenci sözcüğü baştan sona yazarsa zaten açık olan harf ikinci kez yerleşmez.
+export function fit(name, given, raw) {
   const answer = lettersOf(name)
-  for (let i = 0; i < answer.length; i++) {
-    if (fold(answer[i]) !== fold(value[i] ?? "")) return i
+  const digits = (s) => s.normalize("NFKC").replace(/\D/g, "")
+  const text = compact(raw)
+  // Şablondaki sabit rakamlar yeniden yazılabilir. Farklı bir rakam ise yanıtı yanlış yapar.
+  const letters = Array.from(digits(name).startsWith(digits(text)) ? lettersOf(text) : text)
+  // Açık harf yeniden yazıldı mı, yoksa sıradaki boşluk mu dolduruldu? Yanıtla en az
+  // çelişen yerleşimi seç. Eşitlikte harfi boşluğa koy ki öğrenci yazdığını görsün.
+  const seen = new Map()
+  function place(i, j) {
+    if (i === answer.length) return { cost: letters.length - j, slots: [], typed: "", extra: letters.slice(j).join("") }
+    const key = i * 100 + j
+    if (seen.has(key)) return seen.get(key)
+    const letter = letters[j] ?? ""
+    const same = fold(letter) === fold(answer[i])
+    let best
+    if (given.has(i)) {
+      best = place(i + 1, j)
+      const again = letter && same ? place(i + 1, j + 1) : best
+      if (again.cost < best.cost) best = again
+      best = { ...best, slots: [answer[i], ...best.slots] }
+    } else {
+      const rest = place(i + 1, j + (letter ? 1 : 0))
+      best = {
+        cost: rest.cost + (letter && !same ? 1 : 0),
+        slots: [letter, ...rest.slots],
+        typed: letter + rest.typed,
+        extra: rest.extra,
+      }
+    }
+    seen.set(key, best)
+    return best
   }
-  return -1
+  const { slots, typed, extra } = place(0, 0)
+  return { slots, typed, extra }
+}
+
+// Öğrenci, açık harfler varken kabul edilen başka bir adı mı yazdı? Açık harfle çakışan
+// harfler girişten düştüğü için her adı aynı biçimde tek tek yazıp sonucu karşılaştır.
+export function otherName(current, name, given, typed, manual) {
+  if (!typed) return false
+  const full = fold(lettersOf(name))
+  return current.accepted.some((alias) => {
+    if (alias === full || (!manual && full.startsWith(alias))) return false
+    let entry = ""
+    for (const letter of alias) {
+      const { typed: next, extra } = fit(name, given, entry + letter)
+      if (extra) return false
+      entry = next
+    }
+    return fold(entry) === fold(typed)
+  })
+}
+
+// Boş veya yanlış kalan yerler. Son eksik harfi öğrenci bulsun diye tek yer kalınca ipucu biter.
+export function hintSlots(name, slots) {
+  const answer = lettersOf(name)
+  const open = Array.from(answer, (_, i) => i).filter((i) => fold(answer[i]) !== fold(slots[i] ?? ""))
+  return open.length > 1 ? open : []
 }

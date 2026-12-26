@@ -115,6 +115,12 @@ function destination(id, mode) {
   else if ([19, 15, 13].includes(id) || (!mode && [8, 12, 14, 16].includes(id))) dest = 1
   return dest
 }
+// Tanıma sorusunda hedefi hangi komşular örter? Lob ve oluklar aynı ağın maskesidir, komşu
+// kıvrımlar kaldırılırsa kesik iç yüzleri görünür. Beyin sapının parçaları da iç içe geçer.
+function occludes(m, id) {
+  if (id < 5 || id === 20 || isLandmark(id)) return true
+  return id >= 15 && id <= 18 && m.userData.id >= 15 && m.userData.id <= 18
+}
 function describe(p) {
   const id = p.id
   const inspect = id === 22 ? "Yandan incele" : isLandmark(id) ? "Yakından incele" : "Tek başına incele"
@@ -152,6 +158,7 @@ atlas({
   visible,
   adjust,
   destination,
+  occludes,
   describe,
   scaleX: 1.078,
   spacePins: true,

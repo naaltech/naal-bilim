@@ -17,7 +17,7 @@ export function paperUniforms() {
   }
   return u
 }
-export function inkPass(renderer, u, material, isolated = null, ready = Promise.resolve()) {
+export function inkPass(renderer, u, material, isolated = null, ready = Promise.resolve(), masked = null) {
   const rt = new T.WebGLRenderTarget(1, 1, { depthTexture: new T.DepthTexture(1, 1) })
   const scene2 = new T.Scene(),
     cam2 = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)
@@ -69,7 +69,7 @@ export function inkPass(renderer, u, material, isolated = null, ready = Promise.
   // Yarım küreyi önce bütün olarak gölgelendirip sonra birleştir. Solarken arka yüzü görünmesin.
   function layer(scene, camera, opacity, clear) {
     renderer.setRenderTarget(rt)
-    scene.overrideMaterial = u.solo.value ? isolated : null
+    scene.overrideMaterial = u.solo.value === 2 ? masked : u.solo.value ? isolated : null
     renderer.render(scene, camera)
     renderer.setRenderTarget(null)
     lines.uniforms.opacity.value = opacity

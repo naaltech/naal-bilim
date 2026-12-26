@@ -3,9 +3,9 @@ import { grainVolume } from "./grain"
 import { pencil } from "./pencil"
 import { finishes, finishIndex, surfaces } from "./surfaces"
 
-export function paintedPass(renderer, uniforms, material) {
+export function paintedPass(renderer, uniforms, material, masked) {
   uniforms.volume = { value: grainVolume() }
-  return inkPass(renderer, uniforms, material)
+  return inkPass(renderer, uniforms, material, null, undefined, masked)
 }
 
 // Tek geometride birden çok yapı taşıyan modellerde seçim köşe başına yapılır.

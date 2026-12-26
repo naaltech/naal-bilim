@@ -1,4 +1,6 @@
 import * as T from "three"
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js"
+import { arbor } from "./arbor.js"
 import brainMeta from "@/assets/beyin/brain.json"
 import sectionMeta from "@/assets/beyin/section.json"
 import brain from "@/assets/beyin/brain.bin?url"
@@ -148,6 +150,11 @@ export async function anatomy(scene, material) {
       g.setAttribute("region", attr(reg))
       g.setAttribute("ao", attr(ao))
       g.setIndex(new T.BufferAttribute(index, 1))
+      if (kind === "median" && reg[0] === 19) {
+        // Kesit yüzeyi beyincik kabuğudur, üstündeki ak madde ağacı ayrı parça.
+        reg.fill(7)
+        g.scale(1, 1, 0.3)
+      }
       g.computeVertexNormals()
       add(g, kind === "cortex" ? 0 : reg[0], kind, side)
     }
@@ -158,6 +165,15 @@ export async function anatomy(scene, material) {
     loadGeometry(sectionMeta, section),
   ])
   prepareLobes(meshes, lobes)
+  const tree = mergeGeometries(
+    arbor().map((limb) => {
+      const [x, y] = limb[0],
+        [ex, ey] = limb.at(-1)
+      return bundle([[x, y, 0], ...limb.map(([a, b, r]) => [a, b, r, r * 0.8]), [ex, ey, 0]], limb.length + 1, 10)
+    }),
+  ).translate(0, 0, 1.9)
+  add(tree, 19, "median")
+  tree.attributes.medium.array.fill(0)
   add(
     bundle(
       [

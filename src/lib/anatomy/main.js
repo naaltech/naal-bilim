@@ -1,4 +1,4 @@
-import { checkEntry, compact, lettersOf, mask, nextHint, question, shuffle } from "./questions.js"
+import { checkEntry, compact, fit, hintSlots, lettersOf, mask, otherName, question, shuffle } from "./questions.js"
 
 import { targetBounds, targetFrame } from "./framing.js"
 
@@ -135,15 +135,15 @@ export function recognition({
   const letters = $("#letters")
   const submit = $("#quiz-task form button")
   const form = $("#answer-form")
-  const given = new Set()
-  let template, attempt, afterHint
+  let template, attempt, afterHint, given, slots
   function selectForm() {
     clearTimeout(check)
     afterHint = false
     attempt = ""
     template = current.forms[form.selectedIndex].text
     input.value = ""
-    given.clear()
+    slots = []
+    given = current.given[form.selectedIndex]
     promptAnswer()
     reveal()
   }
@@ -182,14 +182,15 @@ export function recognition({
   function reveal() {
     const name = template
     const answer = lettersOf(name)
-    const value = active ? input.value : answer
+    if (active) slots = fit(name, given, input.value).slots
+    const value = active ? slots : answer
     const { words, count } = mask(name, 0)
-    const next = nextHint(name, value)
-    hint.disabled = !active || next < 0 || next === answer.length - 1
-    submit.disabled = !active || !value
+    hint.disabled = !active || !hintSlots(name, slots).length
+    submit.disabled = !active || !input.value
     const wordCount = words.filter((word) => /[_\p{L}\d]/u.test(word)).length
     $("#length").textContent = count + " harf · " + wordCount + " kelime"
-    let index = 0
+    let index = 0,
+      open = 0
     const groups = name.split(/\s+/).map((word) => {
       const group = document.createElement("span")
       for (const c of word) {
@@ -198,9 +199,10 @@ export function recognition({
           cell.className = "fixed"
           cell.textContent = c
         } else {
-          cell.dataset.index = index
           cell.textContent = value[index] ?? ""
-          if (!active || (given.has(index) && value[index] === c)) cell.className = "open"
+          // İmleç yalnız öğrencinin doldurduğu yerlerde gezer.
+          if (!given.has(index)) cell.dataset.index = open++
+          if (!active || given.has(index)) cell.className = "open"
           else if (value[index]) cell.className = "filled"
           index++
         }
@@ -214,13 +216,15 @@ export function recognition({
   hint.onmousedown = (event) => event.preventDefault()
   hint.onclick = () => {
     if (!active || hint.disabled) return
-    const i = nextHint(template, input.value)
-    if (i < 0) return
+    const [i] = shuffle(hintSlots(template, slots))
+    if (i === undefined) return
+    // Harfin yerinde yanlış bir harf varsa onu kaldır, sonrakiler kaymasın.
+    input.value = slots.filter((_, slot) => slot !== i && !given.has(slot)).join("")
     given.add(i)
     hints++
-    input.setRangeText(lettersOf(template)[i], i, Math.min(i + 1, input.value.length), "end")
     input.focus({ preventScroll: true })
     evaluate(false, true)
+    tell(i + 1 + ". harf açıldı.")
   }
 
   function begin(list) {
@@ -238,6 +242,7 @@ export function recognition({
       const id = queue.shift()
       current = question(slug, parts[id])
       active = true
+      current.given = current.forms.map(() => new Set())
       form.replaceChildren(
         ...current.forms.map(({ title, size }, i) => new Option(title + " · " + size + " harf", String(i))),
       )
@@ -333,9 +338,20 @@ export function recognition({
       attempt = compact(input.value)
       afterHint = fromHint
     }
-    const { value, correct } = checkEntry(current, template, attempt, manual)
+    let { value, correct } = checkEntry(current, template, attempt, manual)
+    let extra = attempt.length > value.length
+    if (given.size) {
+      const entry = fit(template, given, attempt)
+      const full = entry.slots.every(Boolean) && entry.slots.join("") + entry.extra
+      if (full) correct ||= checkEntry(current, template, full, manual).correct
+      if (!entry.extra) correct ||= otherName(current, template, given, entry.typed, manual)
+      value = entry.typed
+      extra = !!entry.extra
+    }
     if (value !== input.value) {
-      const pos = compact(input.value.slice(0, input.selectionStart)).length
+      // Zaten açık olan harf yeniden yazıldıysa giriş kısalır, imleç de o kadar geri gelir.
+      const skipped = given.size && !extra ? compact(input.value).length - value.length : 0
+      const pos = compact(input.value.slice(0, input.selectionStart)).length - Math.max(0, skipped)
       input.value = value
       input.setSelectionRange(pos, pos)
     }
@@ -346,10 +362,10 @@ export function recognition({
     } else if (correct) {
       if (manual) finish(true)
       else check = setTimeout(() => finish(true), 260)
-    } else if ((manual && attempt) || attempt.length > value.length) {
+    } else if ((manual && attempt) || extra) {
       missed = true
       tell(
-        attempt.length > value.length
+        extra
           ? "Yanıtı ve harf sayısını kontrol et."
           : "Tekrar dene. İstersen bir harf açabilirsin.",
         "bad",
@@ -370,7 +386,7 @@ export function recognition({
       event.inputType === "insertText" &&
       !event.isComposing &&
       input.selectionStart === input.selectionEnd &&
-      input.value.length >= lettersOf(template).length
+      input.value.length >= lettersOf(template).length - given.size
     ) {
       event.preventDefault()
       if (event.data && /[\p{N}+⁺⁻]/u.test(event.data)) {
@@ -388,7 +404,7 @@ export function recognition({
     let from = input.selectionStart
     const to = input.selectionEnd
     if (key === "erase" && from === to) from = Math.max(0, from - 1)
-    if (key !== "erase" && input.value.length >= lettersOf(template).length && from === to) return
+    if (key !== "erase" && input.value.length >= lettersOf(template).length - given.size && from === to) return
     input.setRangeText(key === "erase" ? "" : key, from, to, "end")
     input.focus()
     evaluate(false)

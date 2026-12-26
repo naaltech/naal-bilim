@@ -93,13 +93,13 @@ export function buildView(view, mode, scene, material, slug) {
     const surface = finishIndex(slug, id)
     const pigment = new T.Color(color).convertLinearToSRGB()
     m.userData = { id, mode, decorative: !id, pigment, frame, surface }
-    m.onBeforeRender = () => {
+    m.onBeforeRender = (_renderer, _scene, _camera, _geometry, active) => {
       material.uniforms.alpha.value = m.userData.alpha ?? 1
       material.uniforms.frame.value.copy(frame)
       material.uniforms.surface.value = m.userData.surface
       material.uniforms.pigment.value.copy(pigment)
       material.uniforms.part.value = id
-      m.material.uniformsNeedUpdate = true
+      active.uniformsNeedUpdate = true
     }
     ;(parent || scene).add(m)
     objects.push(m)

@@ -296,6 +296,8 @@ export function atlas(config) {
     y = framing.y
     const aiming = savedView?.box
     if (aiming) {
+      const facing = config.facing?.(savedView.id)
+      if (facing) dir.fromArray(facing).normalize()
       size = quiz.targetFrame(aiming, center, dir, width, height, size)
       y = 0
     }
@@ -364,12 +366,14 @@ export function atlas(config) {
     return config.matches(data.id, id)
   }
   function drawQuestion(id) {
-    // Saydam çevreyi ve renkli yapıyı ayrı çiz. Öndeki bir doku içteki hedefi örtmez.
+    // Saydam çevreyi ve renkli yapıyı ayrı çiz. Öndeki bir doku içteki hedefi örtmez,
+    // yalnız modelin belirttiği komşular örter.
     ink.render(scene, camera, null, 0, 0.27)
-    const context = meshes.filter((m) => m.visible && !isTarget(m, id))
+    const others = meshes.filter((m) => m.visible && !isTarget(m, id))
+    const context = others.filter((m) => !config.occludes?.(m, id))
     for (const m of context) m.visible = false
     u.focus.value = id
-    u.solo.value = 1
+    u.solo.value = context.length < others.length ? 2 : 1
     try {
       ink.render(scene, camera, null, 0, 1, false)
     } finally {
