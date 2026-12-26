@@ -3,6 +3,8 @@ import Layout from "@/layouts/Layout.astro"
 import ModelLicense from "@/components/ModelLicense.astro"
 import NumberTag from "@/components/NumberTag.astro"
 import { icons } from "@/lib/atlas/icons"
+import { spatialGuide } from "@/lib/math/spatial-guide"
+import { mathLinks } from "@/lib/specimen/connections"
 import { guide } from "@/lib/experiments/guide"
 import { atlases, disciplines } from "@/lib/topics"
 import { toRoman } from "@/lib/supabase"
@@ -15,6 +17,9 @@ const { href, name, slug, description, discipline } = model
 const models = atlases.filter((item) => item.discipline === discipline)
 const index = models.indexOf(model)
 const experiment = guide[slug]
+const spatial = spatialGuide[slug]
+const marks = import.meta.glob<string>("/src/assets/specimens/marks/*.svg", { query: "?inline", import: "default", eager: true })
+const related = models.filter(item => mathLinks[slug as keyof typeof mathLinks]?.includes(item.slug))
 const fractal = slug === "mandelbrot"
 const previous = models[(index + models.length - 1) % models.length]
 const next = models[(index + 1) % models.length]
@@ -22,7 +27,7 @@ const cube = slug === "tesseract",
   ribbon = slug === "mobius-seridi",
   klein = slug === "klein-sisesi"
 const options =
-  experiment?.options ??
+  spatial?.options ?? experiment?.options ??
   [
     ["Dörtyüzlü", "Küp", "Sekizyüzlü", "Onikiyüzlü", "Yirmiyüzlü"],
     ["Möbius şeridi", "Silindir"],
@@ -31,7 +36,7 @@ const options =
   ][index]
 const source = ["PlatonicSolid", "MoebiusStrip", "KleinBottle", "Tesseract"][index]
 const explanation =
-  experiment?.explanation ??
+  spatial?.explanation ?? experiment?.explanation ??
   [
     "Her yüzü aynı düzgün çokgen olan ve her köşesinde eşit sayıda yüz buluşan beş dışbükey düzgün çokyüzlü vardır. Bir cisim seç ve köşe sayısından ayrıt sayısını çıkarıp yüz sayısını ekle.",
     "Kâğıt şeridin bir ucunu yarım tur çevirip diğer uca yapıştır. İki boyutlu yüzeyin üç boyutlu uzayda nasıl kıvrıldığını incele. Şemadaki oklar birleşen uçların yönünü gösterir. Kırmızı nokta tek sınır eğrisini izler. Bir tur sonunda başladığı yerin karşısına, ikinci tur sonunda başlangıca gelir. Şeridi bükmeden birleştirirsen iki ayrı sınır elde edersin.",
@@ -41,7 +46,7 @@ const explanation =
 ---
 
 <Layout title={name + " | NAAL Bilim"} {description} path={href}>
-  <div id="math" data-model={slug} data-experiment={!!experiment || undefined}>
+  <div id="math" data-model={slug} data-start={spatial?.start} data-experiment={!!experiment || undefined}>
     <header>
       <a
         href={"/laboratuvar?alan=" + discipline + "#" + slug}
@@ -63,7 +68,7 @@ const explanation =
     </header>
     <main>
       <section class="picker" aria-label="Model seçimi">
-        <h2>{experiment?.heading ?? ["Düzgün çokyüzlüler", "Yüzey", "Görünüm", "Boyut"][index]}</h2>
+        <h2>{spatial?.heading ?? experiment?.heading ?? ["Düzgün çokyüzlüler", "Yüzey", "Görünüm", "Boyut"][index]}</h2>
         <div class="choices">
           {options.map((option, i) => (
             <button data-choice={i} aria-pressed="false">
@@ -94,6 +99,12 @@ const explanation =
         )}
       </section>
       <section class="drawing" aria-label="Etkileşimli çizim">
+        {spatial && (
+          <div id="loading" role="status">
+            <img src={marks[`/src/assets/specimens/marks/${slug}.svg`]} alt="" width="48" height="48" />
+            Model hazırlanıyor…
+          </div>
+        )}
         <canvas
           tabindex="0"
           aria-label={
@@ -172,7 +183,19 @@ const explanation =
             <p id="reading" aria-live="polite"></p>
           </Fragment>
         )}
-        {!experiment && !cube && (
+        {spatial && (
+          <Fragment>
+            <h2>İncele</h2>
+            <label>
+              {spatial.slider}<output id="amount-value" />
+              <input type="range" id="amount" aria-label={spatial.slider} />
+            </label>
+            <label>
+              <input type="checkbox" id="detail" /> {spatial.toggle}
+            </label>
+          </Fragment>
+        )}
+        {!experiment && !cube && !spatial && (
           <Fragment>
             {(ribbon || klein) && (
               <div id="folding">
@@ -244,9 +267,12 @@ const explanation =
             Çizimi sürükleyerek veya yön tuşlarıyla döndür. Yakınlaştırmak için +, uzaklaştırmak için −,
             başlangıca dönmek için 0 tuşuna bas.
           </p>
-          <a href={"https://mathworld.wolfram.com/" + source + ".html"} target="_blank" rel="noopener">
-            Wolfram MathWorld · {name}
-          </a>
+          {(spatial?.references ?? [[source, name]]).map(([page, title]) => (
+            <p><a href={"https://mathworld.wolfram.com/" + page + ".html"} target="_blank" rel="noopener">
+              Wolfram MathWorld · {title}
+            </a></p>
+          ))}
+          {related.length > 0 && <p>İlgili modeller{related.map(item => <Fragment> · <a href={item.href}>{item.name}</a></Fragment>)}</p>}
           {klein && (
             <p>
               <a
@@ -541,7 +567,18 @@ const explanation =
     background: var(--trace);
     transform: translate(-50%, -50%);
   }
+  #loading {
+    position: absolute;
+    top: 40%;
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--soft);
+    pointer-events: none;
+  }
   .drawing {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -762,6 +799,10 @@ const explanation =
       gap: 8px 16px;
       align-items: center;
     }
+    #math[data-start] .settings label:has(input[type="checkbox"]) {
+      flex-wrap: nowrap;
+      font-size: 13px;
+    }
     .settings h2 {
       display: none;
     }
@@ -823,6 +864,9 @@ const explanation =
     }
     #stats :global(span) {
       font-size: 11px;
+    }
+    #math[data-start] #stats :global(b) {
+      font-size: 14px;
     }
     header :global(.tag) {
       display: none;

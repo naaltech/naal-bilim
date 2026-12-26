@@ -12,6 +12,7 @@ import {
   rad,
 } from "../src/lib/experiments/model.js"
 import { foldedStrip, foldedBottle, strip, bottle } from "../src/lib/math/geometry.js"
+import { spatialGuide } from "../src/lib/math/spatial-guide.ts"
 import { guide } from "../src/lib/experiments/guide.ts"
 import { atlases } from "../src/lib/topics.ts"
 import { access } from "node:fs/promises"
@@ -22,10 +23,12 @@ test("Her deneyin kartı, sayfası ve ayarları var", async () => {
   const entries = atlases.filter(
     (m) => m.discipline === "fizik" || (m.discipline === "matematik" && m.number > 4),
   )
-  assert.deepEqual(new Set(entries.map((m) => m.slug)), new Set(Object.keys(guide)))
+  assert.deepEqual(new Set(entries.map((m) => m.slug)), new Set([...Object.keys(guide), ...Object.keys(spatialGuide)]))
   for (const { slug } of entries) {
-    for (const path of ["assets/specimens/" + slug + ".webp", "pages/laboratuvar/" + slug + ".astro"])
+    const page = slug in spatialGuide ? "[...spatial]" : slug
+    for (const path of ["assets/specimens/" + slug + ".webp", "pages/laboratuvar/" + page + ".astro"])
       await access(new URL("../src/" + path, import.meta.url))
+    if (slug in spatialGuide) continue // Ayarların sınırları spatial.test.mjs içinde denetlenir.
     for (const [, , , max, value] of guide[slug].ranges) assert.ok(value <= max)
   }
 })

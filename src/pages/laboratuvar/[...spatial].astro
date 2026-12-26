@@ -1,0 +1,9 @@
+---
+import MathViewer from "@/components/MathViewer.astro"
+import { spatialGuide } from "@/lib/math/spatial-guide"
+
+export function getStaticPaths() {
+  return Object.keys(spatialGuide).map(spatial => ({ params: { spatial } }))
+}
+---
+<MathViewer />

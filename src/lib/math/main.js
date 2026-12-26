@@ -1,11 +1,22 @@
 import { Euler, Quaternion } from "three"
+import { spatialModels } from "./spatial.js"
 import { draw, view } from "./draw.js"
 import { solids, stripPosition } from "./geometry.js"
 
 const $ = (selector) => document.querySelector(selector)
 const canvas = $("canvas")
-const ctx = canvas.getContext("2d")
 const slug = $("#math").dataset.model
+const spatial = spatialModels[slug]
+const ctx = spatial ? null : canvas.getContext("2d")
+let drawSpatial
+if (spatial) {
+  import("./spatial-draw.js").then(({ spatialRenderer }) => {
+    drawSpatial = spatialRenderer(canvas, slug)
+    request()
+  }).catch(() => {
+    $("#loading").textContent = "3B görünüm açılamadı. WebGL desteğini kontrol edip sayfayı yenile."
+  })
+}
 const cube = slug === "tesseract",
   ribbon = slug === "mobius-seridi",
   klein = slug === "klein-sisesi"
@@ -14,14 +25,14 @@ const marker = $("#marker")
 const choices = [...document.querySelectorAll("[data-choice]")]
 const planes = [...document.querySelectorAll("[data-plane]")]
 const reduced = matchMedia("(prefers-reduced-motion: reduce)")
-const start = cube ? 4 : ribbon || klein ? 0 : 3
+const start = spatial ? Number($("#math").dataset.start) : cube ? 4 : ribbon || klein ? 0 : 3
 const state = { slug }
 const tracing = () => ribbon || (klein && state.choice === 0)
 let playing, plane, frame, last, transition
 function reset() {
   Object.assign(state, {
     choice: start,
-    rotation: view(slug),
+    rotation: spatial ? new Quaternion().setFromEuler(new Euler(...spatial.angles, "ZXY")) : view(slug),
     zoom: 1,
     perspective: 80,
     angles: [0, 0, 0],
@@ -42,7 +53,16 @@ function reset() {
     input.value = input.defaultValue
     input.checked = false
   }
+  if (spatial) {
+    state.detail = $("#detail").checked = slug !== "menger-sungeri"
+    initRange()
+  }
   update()
+}
+function initRange() {
+  const [min, max, value] = spatial.range(state.choice)
+  Object.assign($("#amount"), { min, max, value, disabled: min === max })
+  state.amount = value
 }
 function stats(items) {
   $("#stats").replaceChildren(
@@ -58,7 +78,16 @@ function stats(items) {
 function update() {
   const i = state.choice
   choices.forEach((button, n) => button.setAttribute("aria-pressed", i === n))
-  if (cube) {
+  if (spatial) {
+    if (state.dataChoice !== i || state.dataAmount !== state.amount) {
+      state.data = spatial.calculate(i, state.amount)
+      state.dataChoice = i
+      state.dataAmount = state.amount
+      $("#note").textContent = state.data.note
+      $("#amount-value").textContent = state.data.value
+      stats(state.data.stats)
+    }
+  } else if (cube) {
     $("#higher").hidden = i !== 4
     $("#slicing").hidden = !state.cut
     planes.forEach((button, n) => button.setAttribute("aria-pressed", plane === n))
@@ -203,6 +232,13 @@ function render(now) {
   }
   if (klein) $("#distance").textContent = "%" + state.gap
   state.moving = state.dragging || state.spin || state.assembling || (playing && !tracing())
+  if (spatial) {
+    if (drawSpatial) {
+      drawSpatial(state)
+      $("#loading").hidden = true
+    }
+    return
+  }
   const hits = draw(ctx, state)
   if (hits != null) $("#slice-info").textContent = hits ? hits + " kesit köşesi" : "Bu konumda kesit yok."
 }
@@ -222,7 +258,12 @@ choices.forEach(
         else state.dimension = i
         if (i !== 4) state.cut = $("#cut").checked = false
       }
+      const old = state.choice
       state.choice = i
+      if (spatial && old !== i) {
+        const [min, max] = spatial.range(i)
+        if (+$("#amount").min !== min || +$("#amount").max !== max) initRange()
+      }
       update()
     }),
 )
@@ -312,6 +353,11 @@ canvas.onkeydown = (event) => {
     event.preventDefault()
     keys[event.key]()
   }
+}
+if (spatial) {
+  document.addEventListener("keydown", (event) => {
+    if (event.target === document.body && ["+", "-", "0"].includes(event.key)) canvas.onkeydown(event)
+  })
 }
 new ResizeObserver(() => {
   const ratio = Math.min(devicePixelRatio, 2)

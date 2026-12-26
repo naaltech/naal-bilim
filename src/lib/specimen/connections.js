@@ -250,3 +250,27 @@ export const links = {
   "yesil-hidrojen": ["atmosfer", "entalpi"],
   mikroplastik: ["nanoparcacik", "atmosfer"],
 }
+
+// Matematik modellerinde ilgili konulara bilgi penceresinden geçilir.
+export const mathLinks = {
+  "menger-sungeri": ["mandelbrot", "platonik-cisimler"],
+  "torus-dugumleri": ["mobius-seridi", "klein-sisesi"],
+  "donel-cisimler": ["birim-cember", "ikinci-derece-yuzeyler"],
+  "ikinci-derece-yuzeyler": ["koni-kesitleri", "donel-cisimler"],
+  "sierpinski-dortyuzlusu": ["menger-sungeri", "platonik-cisimler"],
+  "helis": ["torus-dugumleri", "lissajous-egrileri"],
+  "lissajous-egrileri": ["helis", "birim-cember"],
+  "bezier-egrisi": ["lissajous-egrileri", "uzayda-vektorler"],
+  "dik-prizmalar": ["kesik-piramit", "cavalieri-ilkesi"],
+  "kesik-piramit": ["dik-prizmalar", "koni-kesitleri"],
+  "cavalieri-ilkesi": ["dik-prizmalar", "determinant"],
+  "kuresel-ucgen": ["altin-aci", "birim-cember"],
+  "kup-acinimlari": ["platonik-cisimler", "tesseract"],
+  "uzayda-vektorler": ["determinant", "birim-cember"],
+  "determinant": ["uzayda-vektorler", "cavalieri-ilkesi"],
+  "iki-zar": ["riemann-toplami", "determinant"],
+  "riemann-toplami": ["donel-cisimler", "dik-prizmalar"],
+  "minimal-yuzeyler": ["helis", "donel-cisimler"],
+  "kure-paketleme": ["platonik-cisimler", "altin-aci"],
+  "altin-aci": ["kuresel-ucgen", "kure-paketleme"],
+}
