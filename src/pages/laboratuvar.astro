@@ -1,4 +1,5 @@
 ---
+import beaker from "heroicons/24/outline/beaker.svg?raw"
 import arrowsOut from "heroicons/24/outline/arrows-pointing-out.svg?raw"
 import magnifier from "heroicons/24/outline/magnifying-glass.svg?raw"
 import Icon from "@/components/Icon.astro"
@@ -38,6 +39,9 @@ const fold = (text: string) =>
     </div>
   </div>
   <h1 class="pb-5 pt-4 text-center text-3xl font-bold sm:pb-6 sm:pt-5 md:text-5xl">Sanal Laboratuvar</h1>
+  <div id="kimya-araclari" hidden class="mb-5 text-center">
+    <a class="button gap-2 px-4" href="/laboratuvar/kimya"><Icon svg={beaker} class="size-5" />Sanal Kimya Laboratuvarı</a>
+  </div>
   <search class="mx-auto mb-5 block max-w-xl">
     <label for="ara" class="sr-only">Modellerde ara</label>
     <div class="relative">
@@ -128,6 +132,7 @@ const fold = (text: string) =>
       history.replaceState(null, "", "?" + query + location.hash)
     }
     function render() {
+      document.querySelector("#kimya-araclari").hidden = field !== "kimya"
       const words = fold(input.value).split(/\s+/).filter(Boolean)
       const elsewhere = {}
       let shown = 0

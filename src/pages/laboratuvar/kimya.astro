@@ -1,0 +1,117 @@
+---
+import Layout from "@/layouts/Layout.astro"
+import Icon from "@/components/Icon.astro"
+import { icons } from "@/lib/atlas/icons"
+import { ccBy, gpl, modelCitation } from "@/lib/atlas/license"
+import { bottles, keys, reactions, concentration } from "@/lib/bench/chemistry"
+import book from "heroicons/24/outline/book-open.svg?raw"
+import table from "heroicons/24/outline/table-cells.svg?raw"
+import trash from "heroicons/24/outline/trash.svg?raw"
+import flask from "heroicons/24/outline/beaker.svg?raw"
+import zoom from "heroicons/24/outline/magnifying-glass-plus.svg?raw"
+import "@/lib/bench/style.css"
+
+const name = "Sanal Kimya Laboratuvarı"
+const path = "/laboratuvar/kimya"
+---
+<Layout title={name + " | NAAL Bilim"} {path} description="Çözeltileri karıştır, oluşan çökeleği, renk değişimini ve gaz çıkışını gözle. İyonları ve denklemleri karşılaştır.">
+  <div id="bench">
+    <header>
+      <a class="tool back" href="/laboratuvar?alan=kimya" aria-label="Kimya modellerine dön"><Icon svg={icons.previous} class="size-4"/><span>Laboratuvar</span></a>
+      <h1>{name}</h1>
+      <button class="tool" data-open="experiments"><Icon svg={book} class="size-5"/>Deneyler</button>
+      <a class="tool" href="/periyodik-tablo" target="_blank" rel="noopener" aria-label="Periyodik tablo"><Icon svg={table} class="size-5"/><span>Periyodik tablo</span></a>
+      <button class="tool" data-open="help" aria-label="Kullanım ve kaynaklar" title="Kullanım ve kaynaklar"><Icon svg={icons.help} class="size-5"/></button>
+    </header>
+    <main>
+      <section id="supplies">
+        <div class="line"><h2>Çözeltiler</h2><span>{concentration.toFixed(2).replace(".",",")} mol/L</span></div>
+        <div class="shelf">
+          {keys.map(id => (
+            <button data-bottle={id} aria-label={bottles[id].name + " ekle"} title={bottles[id].name}>
+              <canvas width="300" height="372" aria-hidden="true"></canvas>
+              <b>{bottles[id].formula}</b><span>{bottles[id].name}</span>
+            </button>
+          ))}
+        </div>
+        <p id="tip">Soluk şişeler bu karışımda kullanılamaz.</p>
+        <div id="dose">
+          <h3>Ekleme miktarı</h3>
+          <div class="switch" role="group" aria-label="Ekleme miktarı">
+            {[25,50,75,100].map(v=><button data-ml={v}>{v} mL</button>)}
+          </div>
+        </div>
+      </section>
+      <section id="workspace" aria-label="Çalışma alanı">
+        <nav class="switch" aria-label="Görünüm">
+          <button data-mode="0"><Icon svg={flask} class="size-5"/>Deney masası</button>
+          <button data-mode="1"><Icon svg={zoom} class="size-5"/>Tanecikler</button>
+        </nav>
+        <div id="scene">
+          <canvas id="glass" width="1500" height="1100" aria-hidden="true"></canvas>
+          <div id="tubes">
+            {["A","B","C"].map((id,i) => <button data-tube={i} aria-label={"Deney " + id}></button>)}
+          </div>
+          <div id="particles" hidden>
+            <div id="scheme"></div>
+            <div id="species"></div>
+          </div>
+        </div>
+        <div id="controls">
+          <b id="volume"></b>
+          <button class="tool" id="undo"><Icon svg={icons.reset} class="size-4"/>Geri al</button>
+          <button class="tool" id="empty"><Icon svg={trash} class="size-4"/>Boşalt</button>
+        </div>
+        <p id="message" role="status"></p>
+        <div id="sample-guide">Deney değiştir
+          {["A","B","C"].map((id,i) => <button data-tube={i}>{id}</button>)}
+        </div>
+      </section>
+      <section id="notebook" aria-live="polite">
+        <div class="line"><h2>Deney defteri</h2><span id="sample"></span></div>
+        <div id="contents"></div>
+        <div id="observation">
+          <h3 id="title"></h3>
+          <p id="explain"></p>
+          <button id="suggest" class="tool bg-primary" hidden></button>
+          <label id="btb" hidden><input type="checkbox" class="size-4" />Bromtimol mavisi ekle</label>
+          <p id="yield"></p>
+        </div>
+        <div id="equations" hidden>
+          <div class="line"><h3>Denklem</h3><button id="toggle"></button></div>
+          <p id="equation"></p>
+        </div>
+        <div id="atoms" hidden>
+          <h3>Periyodik tabloda incele</h3>
+          <div class="flex flex-wrap gap-2 mt-2" id="symbols"></div>
+        </div>
+      </section>
+    </main>
+    <dialog id="experiments">
+      <form method="dialog"><h2>Deneyler</h2><button aria-label="Kapat"><Icon svg={icons.close} class="size-5"/></button></form>
+      <p>Seçtiğin deneyin ilk çözeltisi etkin behere konur. Bu beherdeki mevcut karışım silinir. Diğer deneyler korunur.</p>
+      {reactions.map((r,i) => <button data-recipe={i}>
+        <b>{r.title}</b><span>{bottles[r.a].formula} + {bottles[r.b].formula}</span>
+      </button>)}
+      <button data-recipe="-1"><b>Kontrol deneyi</b><span>NaCl + KI</span></button>
+    </dialog>
+    <dialog id="help">
+      <form method="dialog"><h2>Kullanım ve kaynaklar</h2><button aria-label="Kapat"><Icon svg={icons.close} class="size-5"/></button></form>
+      <p>Bir hacim seç. Şişeye dokun veya şişeyi behere sürükle. En çok iki farklı çözelti kullanabilirsin. Tüplükte A, B veya C’ye dokunarak üç ayrı deney arasında geçiş yap. Tüpler deneylerin küçük birer önizlemesidir.</p>
+      <p>Tanecikler sekmesinde tepkimeye giren iyonların en küçük tam sayı oranı ve çözeltide kalan miktarlar gösterilir. H⁺ suda hidratlanmış protonu temsil eder. Çözücü su ve belirteç tanecikleri gösterilmez.</p>
+      <p>Model 25 °C’de hacimlerin toplandığını, elektrolitlerin tamamen ayrıştığını ve tepkimelerin tamamlandığını varsayar. Çözünürlük dengesi, hidroliz, kompleksleşme ve gazın suda kalan kısmı hesaba katılmaz. pH yalnız HCl ve NaOH için hesaplanır. Renkler, süreler ve çökelti kalınlığı şematiktir. Bu bir sanal deneydir.</p>
+      <h3>Kaynaklar</h3>
+      <ul class="list-disc pl-5 underline">
+        <li><a href="https://chemguide.co.uk/14to16/analysis/cations.html">Chemguide · Metal iyonları ve hidroksitler</a></li>
+        <li><a href="https://chemguide.co.uk/inorganic/group7/testing.html">Chemguide · Halojenürlerin çöktürülmesi</a></li>
+        <li><a href="https://www.vanderbilt.edu/cseo/wp-content/uploads/sites/97/2025/10/Evidence-of-Chemical-Reactions_2022-2.pdf#page=9">Vanderbilt Üniversitesi · Bikarbonat ve asit</a></li>
+        <li><a href="https://intro.chem.okstate.edu/TCU/Acid%20and%20base%20titration.pdf">Oklahoma Eyalet Üniversitesi · Asit ve baz titrasyonu</a></li>
+        <li><a href="https://sites.allegheny.edu/chemistry/files/2023/01/L6S2023EquilibriumProcedure.pdf#page=2">Allegheny College · Bromtimol mavisi</a></li>
+      </ul>
+      <h3>Lisans ve Atıf</h3>
+      <p>{modelCitation("kimya",name,Astro.url)}</p>
+      <a class="underline" href={ccBy}>Görsel ve metinler · CC BY 4.0</a> · <a class="underline" href={gpl}>Kod · GPLv3</a>
+    </dialog>
+  </div>
+  <script>import "@/lib/bench/main"</script>
+</Layout>

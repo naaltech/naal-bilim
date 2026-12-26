@@ -1,0 +1,130 @@
+#bench {
+  --green: hsl(var(--primary));
+  --line: hsl(var(--foreground) / .14);
+  --soft: hsl(var(--muted));
+  --sub: hsl(var(--muted-foreground));
+  color: hsl(var(--foreground));
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  & [hidden] { display:none !important }
+  & header, & form, & .line, & #controls, & .switch, & .tool, & #btb, & [data-recipe], & .row {
+    display: flex; align-items: center; gap: 8px;
+  }
+  & header {border-bottom: 1px solid var(--line);padding: 16px 3%;gap:12px}
+  & h1 {font-size: clamp(18px,2vw,26px);font-weight: 700;margin-right:auto;letter-spacing:-.03em}
+  & h2 {font-weight: 650;font-size:21px;letter-spacing:-.025em}
+  & h3 {font-weight: 650;font-size:15px}
+  & button, & a {border-radius: 7px; touch-action: manipulation}
+  & button:disabled {opacity:.42;cursor:default}
+  & .tool, & #symbols a {border:1px solid var(--line);font-weight:550; padding:8px 12px;min-height:39px;justify-content:center;box-shadow:0 1px 2px #00000009}
+  & .tool:hover:not(:disabled), & #symbols a:hover, & [data-recipe]:hover {background:var(--soft)}
+  & #suggest:hover {background:color-mix(in srgb,var(--green),white 20%)}
+  & main {
+    display:grid; grid-template-columns: minmax(300px,1fr) minmax(0,1.85fr) minmax(300px,1fr);
+    max-width: 1560px; margin:0 auto; padding:clamp(24px,5vh,60px) 2.5%; align-items:start;
+  }
+  & .line, & form, & [data-recipe], & .row {justify-content:space-between}
+  & .line span, & #message, & .row span {color:var(--sub)}
+  & #supplies {padding-right:clamp(14px,2vw,32px)}
+  & #notebook {padding-left:clamp(14px,2vw,32px)}
+  & .shelf {display:grid;grid-template-columns: repeat(3,1fr);margin-top:14px;gap:5px}
+  & [data-bottle] {padding:5px 1px 8px;display:flex;align-items:center;flex-direction:column;cursor:grab;user-select:none}
+  & [data-bottle] canvas {height:clamp(69px,10vh,108px);touch-action:none;transition:transform .2s}
+  & [data-bottle] b {font-size:15px}
+  & [data-bottle] span {font-size:12px;color:var(--sub);line-height:1.2;max-width:90px}
+  & [data-bottle]:hover, & [data-bottle]:focus-visible {background:var(--soft)}
+  & [data-bottle]:hover canvas {transform:translateY(-4px)}
+  & [data-bottle][data-state="unavailable"] canvas {opacity:.48}
+  & [data-bottle][data-state="next"] {background:hsl(var(--primary) / .09);box-shadow:inset 0 0 0 1px hsl(var(--primary) / .6)}
+  & #dose {margin-top:18px}
+  & .switch {padding:4px;border-radius:10px;background:var(--soft);gap:3px}
+  & #dose .switch {margin-top:8px}
+  & .switch button {flex:1; font-weight:550; min-height:36px;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+  & .switch [aria-pressed=true] {background:white;box-shadow:0 1px 4px #0002,0 0 0 1px #0001}
+  & #workspace {border-inline:1px solid var(--line); padding:0 4%;text-align:center;min-width:0}
+  & nav {margin:auto;max-width:328px}
+  & #scene {position:relative;margin:clamp(16px,4vh,40px) auto 16px;isolation:isolate;border-radius:16px}
+  & #scene::before {content:"";position:absolute;inset:0;z-index:-1;background-image:radial-gradient(#48738f36 .9px,transparent 1px);background-size:17px 17px;mask-image:radial-gradient(ellipse,#000 22%,transparent 76%)}
+  & #scene.over {background:#49d57612;outline:2px dashed var(--green)}
+  & #glass {width:100%;aspect-ratio:600/440}
+  & #tubes {position:absolute;left:68.25%;top:42%;width:25.5%;height:42%;display:flex}
+  & #tubes button {flex:1;border-radius:24px}
+  & #tubes button:hover {background:#1acd761a}
+  & #controls {justify-content:center;flex-wrap:wrap}
+  & #btb {margin-top:12px}
+  & #tip {font-size:13px;margin-top:10px;color:var(--sub)}
+  & #tip b {color:hsl(var(--foreground))}
+  & #sample-guide {font-size:13px;display:block;margin:8px auto 0}
+  & #sample-guide button {padding:2px 7px;margin-left:4px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+  & #sample-guide button[aria-pressed=true] {background:var(--green);text-decoration:none}
+  & #volume {margin-right:8px;font-size:16px}
+  & #message {margin:14px auto 0;max-width:390px;min-height:44px}
+  & #notebook[aria-busy=true] > div + div {visibility:hidden}
+  & #notebook[aria-busy=true] > .line::after {content:"Dökülüyor…";font-size:13px;color:var(--sub)}
+  & #notebook[aria-busy=true] #sample {display:none}
+  & #notebook > div + div {border-top:1px solid var(--line);padding:19px 0}
+  & #notebook .line span {background:var(--soft);padding:3px 9px;border-radius:6px;font-size:13px}
+  & #contents .row + .row {margin-top:10px}
+  & #contents small {color:var(--sub);display:block;font-size:13px}
+  & #contents .row b {font-size:16px}
+  & #contents .row {padding-left:12px;border-left:3px solid var(--cap)}
+  & #title {font-size:18px}
+  & #explain, & dialog p {color:var(--sub);line-height:1.6;margin:7px 0 13px}
+  & #yield, & #equation {font-size:15px;margin-top:10px;font-weight:550;line-height:1.65;white-space:pre-line}
+  & #toggle {font-size:13px;color:var(--sub);text-decoration:underline;text-underline-offset:3px}
+  & #symbols a {display:grid;min-width:42px;padding:6px}
+  & dialog {margin:auto;width:min(92vw,520px);border-radius:14px;max-height:85dvh;padding:0 22px 22px;box-shadow:0 10px 60px #0002;overflow-wrap:anywhere}
+  & dialog::backdrop {background:#12192055}
+  & dialog h3 {margin-top:18px}
+  & form {position:sticky;top:0;padding-block:14px;background:white}
+  & form button {padding:8px}
+  & [data-recipe] {width:100%;text-align:left;padding:13px 8px;border-top:1px solid var(--line);border-radius:0}
+  & [data-recipe] span {color:var(--sub)}
+  & #particles {min-height:340px;display:grid;align-content:center;gap:18px}
+  & #scheme {display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap;min-height:130px}
+  & #scheme p {width:100%;color:var(--sub);font-size:13px}
+  & .ion {background:radial-gradient(circle at 32% 23%,white,var(--tint) 65%,#233d5155);box-shadow:inset 0 0 0 1px #1232,0 5px 7px #1231;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:650;width:clamp(52px,4.4vw,70px);aspect-ratio:1}
+  & #species {margin:auto;width:min(95%,310px);text-align:left}
+  & #species .row {padding:8px 0;border-bottom:1px solid var(--line);position:relative}
+  & .amount {position:absolute;inset:auto 0 -1px;height:3px;background:var(--soft)}
+  & .amount div {height:100%;background:var(--green)}
+}
+@media(max-width:1100px) {
+  #bench main {grid-template-columns:275px minmax(0,1fr) 260px;padding-inline:14px}
+  #bench #dose button {font-size:12px}
+}
+@media(max-width:950px) {
+  #bench main {grid-template-columns: minmax(252px,1fr) 1.55fr}
+  #bench #notebook {grid-column:2; padding:16px 4%;border-left:1px solid var(--line)}
+  #bench #supplies {grid-row:span 2}
+  #bench header span {display:none}
+}
+@media(max-width:650px) {
+  #bench {
+    & header {padding:10px;gap:5px}
+    & h1 {font-size:16px;line-height:1.12}
+    & header .tool {padding:6px;font-size:12px;gap:4px;min-height:35px}
+    & header [data-open=experiments] svg {display:none}
+    & main {padding:14px;display:flex;flex-direction:column;gap:12px;align-items:stretch}
+    & #tip {display:none}
+    & #workspace {order:-1;border:0;padding:0}
+    & #scene {margin:4px auto;width:min(100%,365px)}
+    & #volume {font-size:14px;margin:0}
+    & #controls button {padding:7px;font-size:13px}
+    & #message {font-size:13px;margin-top:8px;min-height:20px}
+    & #supplies {padding:0;display:flex;flex-direction:column}
+    & #dose {order:-1;margin:0 0 12px}
+    & #dose .switch {margin:0}
+    & #dose button {font-size:14px}
+    & #dose h3 {display:none}
+    & h2 {font-size:18px}
+    & .shelf {gap:0;margin-top:4px}
+    & [data-bottle] canvas {height:58px}
+    & [data-bottle] span {max-width:100%;font-size:11px}
+    & [data-bottle] b {font-size:14px}
+    & #notebook {padding:14px 0;border-left:0;border-top:1px solid var(--line)}
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  #bench [data-bottle] canvas {transition:none}
+}
