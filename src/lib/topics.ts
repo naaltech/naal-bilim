@@ -404,6 +404,7 @@ export const disciplines = [
   { slug: "kimya", name: "Kimya" },
   { slug: "fizik", name: "Fizik" },
   { slug: "matematik", name: "Matematik" },
+  { slug: "cografya", name: "Coğrafya" },
 ] as const
 export type Discipline = (typeof disciplines)[number]["slug"]
 
@@ -430,6 +431,9 @@ const entries = [
   ...tag("kimya", chemistry),
   ...tag("fizik", physics),
   ...tag("matematik", mathematics),
+  ...tag("cografya", [
+    ["izohips", "İzohips ve Yer Şekilleri", "Harita bilgisi", "Eş yükselti eğrilerinden tepe, boyun, sırt ve vadiyi tanı. Profil çıkar, dilsiz haritada kendini dene.", "9. sınıf"],
+  ]),
   ...tag("biyoloji", [...originals, ...biology]),
 ]
 // Numaralar her alanda I'den başlar.

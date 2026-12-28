@@ -274,3 +274,5 @@ export const mathLinks = {
   "kure-paketleme": ["platonik-cisimler", "altin-aci"],
   "altin-aci": ["kuresel-ucgen", "kure-paketleme"],
 }
+
+export const geographyLinks = { izohips: ["koni-kesitleri", "su"] }

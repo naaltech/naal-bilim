@@ -1,0 +1,82 @@
+---
+import "@/lib/geography/style.css"
+import Layout from "@/layouts/Layout.astro"
+import NumberTag from "@/components/NumberTag.astro"
+import ModelLicense from "@/components/ModelLicense.astro"
+import { atlases } from "@/lib/topics"
+import { icons } from "@/lib/atlas/icons"
+import { geographyLinks } from "@/lib/specimen/connections"
+import { exaggeration } from "@/lib/geography/terrain"
+import mark from "@/assets/specimens/marks/izohips.svg?inline"
+import cube from "heroicons/24/outline/cube.svg?raw"
+import map from "heroicons/24/outline/map.svg?raw"
+import profile from "heroicons/24/outline/chart-bar.svg?raw"
+import pin from "heroicons/24/outline/map-pin.svg?raw"
+
+const { name, slug, href, description, grade } = atlases.find(m => m.slug === "izohips")!
+const related = atlases.filter(m => geographyLinks.izohips.includes(m.slug))
+const views = [["3B arazi", cube], ["Harita", map], ["Profil", profile], ["Dilsiz harita", pin]]
+---
+<Layout title={name + " | NAAL Bilim"} {description} path={href}>
+  <main id="relief">
+    <header>
+      <a href="/laboratuvar?alan=cografya#izohips" class="outline-btn" aria-label="Coğrafya modellerine dön">
+        <Fragment set:html={icons.previous} /><span>Laboratuvar</span>
+      </a>
+      <NumberTag index={0}>I</NumberTag>
+      <h1>{name}</h1>
+      <span class="subject">Coğrafya · {grade}</span>
+      <button id="info" aria-label="Kullanım ve kaynaklar" title="Kullanım ve kaynaklar"><Fragment set:html={icons.help} /></button>
+      <button id="full" class="outline-btn" aria-label="Tam ekran"><Fragment set:html={icons.full} /><span>Tam ekran</span></button>
+    </header>
+    <section class="options" aria-label="Harita ayarları">
+      <label>İzohips aralığı
+        <select id="spacing">{[50,100,200].map(step => <option value={step} selected={step === 100}>{step} m</option>)}</select>
+      </label>
+      <button id="labels" aria-pressed="true"><Fragment set:html={icons.labels} />Etiketler<i></i></button>
+      <label id="cross" hidden>A–B<input type="range" min="0" step="1" aria-label="Profili kuzeyden güneye kaydır" /></label>
+    </section>
+    <div id="stage">
+      <canvas tabindex="0" aria-label="Araziyi sürükleyerek veya yön tuşlarıyla döndür. Artı ve eksi ile yakınlığı değiştir."></canvas>
+      <div id="annotations"></div>
+      <div id="compass" aria-label="Kuzey">K<svg width="20" height="32" viewBox="0 0 20 32"><path d="M10 1 1 30 10 23 19 30Z" fill="white" stroke="currentColor"/><path d="M10 1 1 30 10 23Z" fill="currentColor"/></svg></div>
+      <div id="distance" hidden></div>
+      <div id="loading" role="status"><img src={mark} alt="" width="60" height="60"/>Model hazırlanıyor…</div>
+    </div>
+    <figure id="chart" hidden>
+      <svg role="img" aria-label="A’dan B’ye doğru yükselti profili"></svg>
+    </figure>
+    <div class="reading" aria-live="polite">
+      <div><strong id="title"></strong> <span id="note"></span></div>
+      <button id="next" hidden></button>
+    </div>
+    <footer>
+      <nav aria-label="Görünümler">
+        {views.map(([title,icon],i) => <button data-mode={i} aria-pressed={i===0?"true":"false"}><Fragment set:html={icon} />{title}</button>)}
+      </nav>
+      <div class="tools">
+        <button id="minus" aria-label="Uzaklaştır"><Fragment set:html={icons.minus} /></button>
+        <button id="scale" title="Yakınlaştırmayı sıfırla">100%</button>
+        <button id="plus" aria-label="Yakınlaştır"><Fragment set:html={icons.plus} /></button>
+        <button id="reset" aria-label="Görünümü sıfırla" title="Görünümü sıfırla"><Fragment set:html={icons.reset} /></button>
+      </div>
+    </footer>
+    <dialog aria-labelledby="guide">
+      <form method="dialog"><h2 id="guide">{name}</h2><button aria-label="Kapat"><Fragment set:html={icons.close} /></button></form>
+      <p>İzohips, deniz seviyesine göre yükseltisi aynı olan noktaları birleştirir. Komşu eğriler arasındaki yükselti farkı haritanın her yerinde aynıdır.</p>
+      <p>Bu örnek arazi 5 km genişliğinde ve 3,5 km uzunluğundadır. Gerçek bir bölgeyi temsil etmez. 3B görünümde yükseklikler {exaggeration.toLocaleString("tr")} kat abartılmıştır. Renkler yükseltiyi, mavi çizgi akarsuyu gösterir. Kesitlerdeki kaya katmanları şematiktir.</p>
+      <p>Bir yer şeklinin adına dokun. 3B araziyi sürükle veya yön tuşlarıyla döndür. İki parmakla ya da + ve − tuşlarıyla yakınlaş ve uzaklaş. Yakından bakarken haritayı sürükleyebilirsin. 0 tuşu görünümü sıfırlar.</p>
+      <p>Profilde A–B çizgisini kaydır. Grafikte yatay uzaklık kilometre, yükselti metre cinsindendir. İki eksenin ölçekleri farklıdır.</p>
+      <p>Dilsiz haritada sorulan yeri harflerden seç. İlk denemede bulamadığın yerler turun sonunda yeniden sorulur.</p>
+      <h3>Kaynaklar</h3>
+      <p><a href="https://tymm.meb.gov.tr/cografya-dersi/unite/31" target="_blank" rel="noopener">MEB · Coğrafya 9, Mekânsal Bilgi Teknolojileri</a></p>
+      <p><a href="https://ogmmateryal.eba.gov.tr/panel/upload/etkilesimli/kitap/cografya/9/ankara/unite1/bolum1234/files/basic-html/page57.html" target="_blank" rel="noopener">OGM Materyal · Eş yükselti eğrileri ve yer şekilleri</a></p>
+      <p>İlgili modeller{related.map(m => <Fragment> · <a href={m.href}>{m.name}</a></Fragment>)}</p>
+      <ModelLicense {slug} {name} url={new URL(href, Astro.site)} />
+    </dialog>
+  </main>
+</Layout>
+<script>
+  import "@/lib/math/toolbar"
+  import "@/lib/geography/viewer"
+</script>
