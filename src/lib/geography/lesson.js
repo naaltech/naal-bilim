@@ -3,6 +3,10 @@ import { acceleratedRaycast, MeshBVH } from "three-mesh-bvh"
 import { controls } from "./controls"
 import { globe, texture } from "./globe"
 import { landscapes } from "./landscapes"
+import { atmosphere } from "./atmosphere"
+import { earthProcesses } from "./geology"
+import { landforms } from "./landforms"
+const lessons = { ...landscapes, ...atmosphere, ...earthProcesses, ...landforms }
 
 const $ = (s) => document.querySelector(s)
 const slug = $("#relief").dataset.lesson
@@ -37,7 +41,9 @@ let named = true,
 let latitude = 41,
   longitude = 29,
   fraction = 0.76
-let bounds = []
+let bounds = [],
+  value
+const hemisphere = $("#hemisphere")
 function read(title, note) {
   $("#title").textContent = title
   $("#note").textContent = note
@@ -89,7 +95,10 @@ function build() {
       o.material?.dispose()
     })
   }
-  model = seasons || coords ? globe(seasons, mode, latitude, longitude) : landscapes[slug](mode)
+  model =
+    seasons || coords
+      ? globe(seasons, mode, latitude, longitude)
+      : lessons[slug](mode, Number(hemisphere?.value ?? 1))
   // Döndürürken her etiket için yüz binlerce üçgeni tek tek sınama.
   model.solid.traverse((mesh) => {
     if (!mesh.isMesh || mesh.geometry.attributes.position.count < 1000) return
@@ -123,21 +132,29 @@ function build() {
     model.update(1)
     measure()
     model.update(fraction)
+  } else if (model.control) {
+    const { min, max, initial } = model.control
+    value ??= initial
+    for (const v of [min, max, value]) {
+      model.update(v)
+      measure()
+    }
   } else if (!coords) measure()
 }
 function setMode(next) {
   mode = next
   tabs.forEach((b, i) => b.setAttribute("aria-pressed", String(i === mode)))
-  adjust.hidden = !(seasons || coords || fault)
+  build()
+  const control = model.control
+  adjust.hidden = !(seasons || coords || fault || control)
   const lon = coords && mode === 1
   const limit = lon ? 180 : 89
-  const label = fault ? "Kayma" : lon ? "Boylam" : "Enlem"
+  const label = control?.label ?? (fault ? "Kayma" : lon ? "Boylam" : "Enlem")
   $("label span").textContent = label
   range.setAttribute("aria-label", label)
-  range.min = fault ? 0 : -limit
-  range.max = fault ? 100 : limit
-  range.value = fault ? Math.round(fraction * 100) : lon ? longitude : latitude
-  build()
+  range.min = control?.min ?? (fault ? 0 : -limit)
+  range.max = control?.max ?? (fault ? 100 : limit)
+  range.value = control ? value : fault ? Math.round(fraction * 100) : lon ? longitude : latitude
   output()
   resetCamera()
   exercise(false)
@@ -145,13 +162,20 @@ function setMode(next) {
 function output() {
   const angle = +range.value
   const dir = coords && mode === 1 ? (angle > 0 ? "D" : "B") : angle > 0 ? "K" : "G"
-  const text = fault ? "%" + angle : Math.abs(angle) + "°" + (angle ? " " + dir : "")
+  const text = model.control
+    ? model.control.format(angle)
+    : fault
+      ? "%" + angle
+      : Math.abs(angle) + "°" + (angle ? " " + dir : "")
   $("#adjust output").textContent = text
   range.setAttribute("aria-valuetext", text)
 }
 range.oninput = () => {
   output()
-  if (fault) {
+  if (model.control) {
+    value = +range.value
+    model.update(value)
+  } else if (fault) {
     fraction = +range.value / 100
     model.update(fraction)
   } else {
@@ -292,6 +316,7 @@ async function init() {
       latitude = 41
       longitude = 29
       fraction = 0.76
+      value = undefined
       setMode(mode)
     },
     () => magnify(1 / zoom),
@@ -302,6 +327,7 @@ async function init() {
     $("#labels").setAttribute("aria-pressed", String(named))
     explain()
   }
+  if (hemisphere) hemisphere.onchange = () => setMode(mode)
   practice.onclick = () => exercise(!quiz)
   new ResizeObserver(request).observe(stage)
 }

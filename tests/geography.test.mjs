@@ -99,7 +99,7 @@ test("Coğrafya modelleri sınıflara, kaynaklara ve ilişkili modele bağlanır
   const models = atlases.filter((m) => m.discipline === "cografya")
   assert.deepEqual(
     models.map((m) => m.grade),
-    [...Array(4).fill("9. sınıf"), ...Array(3).fill("10. sınıf")],
+    [...Array(7).fill("9. sınıf"), ...Array(9).fill("10. sınıf")],
   )
   for (const { slug } of models) {
     if (slug !== "izohips") assert.ok(guide[slug].sources.length && guide[slug].modes.length >= 2)

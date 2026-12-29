@@ -56,4 +56,76 @@ export const guide = {
       ],
     ],
   },
+  "gunes-golgesi": {
+    modes: ["21 Haziran", "Ekinoks", "21 Aralık"],
+    about:
+      "Düz zemindeki çubuk 1 m yüksekliğindedir. Yerel güneş öğlesinde Güneş’in ufuktan yüksekliği enlem ile Güneş’in dik geldiği enlem arasındaki mutlak farkın 90 dereceden çıkarılmasıyla bulunur. Örnek aralık 25°–50° kuzeydir. Bu aralıkta Güneş öğle vakti güneyde, gölge kuzeydedir. Tarihler temsilîdir. Atmosferin ışığı kırması hesaba katılmadı.",
+    sources: [["NOAA · Güneş açısı hesapları", "https://gml.noaa.gov/grad/solcalc/solareqns.PDF"]],
+  },
+  meltemler: {
+    modes: ["Gündüz", "Gece"],
+    about:
+      "Açık havada, büyük ölçekli rüzgârların zayıf olduğu bir kıyıda kara denizden daha hızlı ısınır ve soğur. Alt ok yüzey rüzgârını, üst ok dönüş akımını gösterir. Mavi ve turuncu renkler hava kütlelerinin göreli serinliğini ve sıcaklığını anlatır.",
+    sources: [
+      ["NOAA · Deniz meltemi", "https://marine.weather.gov/glossary.php?word=Sea+breeze"],
+      ["NOAA · Kara meltemi", "https://marine.weather.gov/glossary.php?word=Land+breeze"],
+    ],
+  },
+  "basinc-ruzgar": {
+    modes: ["Alçak basınç", "Yüksek basınç"],
+    about:
+      "Renkli kıvrımlar orta enlemlerde yüzeye yakın rüzgârları, düşey ok havanın merkezdeki genel hareketini gösterir. Dönüşü üstten bakarak incele. Coriolis etkisi hareketli havayı Kuzey Yarım Küre’de sağına, Güney Yarım Küre’de soluna saptırır. Yüzeyde sürtünme de etkilidir. İnce halkalar eş basınç eğrilerini temsil eder.",
+    sources: [["NOAA · Basınç merkezlerinde hava hareketleri", "https://www.weather.gov/lmk/basic-fronts"]],
+  },
+  levhalar: {
+    modes: ["Yaklaşma", "Uzaklaşma", "Yanal kayma"],
+    about:
+      "Levhalar yer kabuğu ile üst mantonun en üstteki sert bölümünü içerir. İlk iki kesitte mavi tonlar deniz tabanını, koyu şeritler levhaları, sıcak tonlar alttaki büyük ölçüde katı fakat uzun sürelerde akabilen mantoyu gösterir. Suyun üst yüzeyi kaldırılmıştır. Oklar hareket yönünü gösterir, hız ölçeği yoktur.",
+    sources: [["USGS · Levhaların hareketi", "https://pubs.usgs.gov/gip/dynamic/understanding.html"]],
+  },
+  kivrimlar: {
+    modes: ["Kıvrılma", "Aşınma sonrası"],
+    about:
+      "Başlangıçta yatay olan tabakaların sıkışmayla kıvrıldığı ve devrilmediği bir örnek. Tabakalar alttan üste doğru gençleşir. İki görünümde de aynı renkteki katmanı takip et. Aşınma tepeleri alçaltıp derindeki kayaçları yüzeye çıkarabilir.",
+    sources: [["NPS · Tektonik kıvrılma", "https://www.nps.gov/articles/tectonic-folding.htm"]],
+  },
+  "deprem-dalgalari": {
+    modes: ["6 km derinlik", "15 km derinlik"],
+    about:
+      "Düşey kesitte, aynı özelliklere sahip katı bir ortamda noktasal bir kaynaktan çıkan dalga cephelerini görüyorsun. Mavi P dalgası 6 km/sn, turuncu S dalgası 3,5 km/sn hızla yayılıyor. Örnek istasyonun dış merkeze uzaklığı 12 km. Gerçekte hızlar kayaçlara göre değişir. Yansımalar, kırılmalar ve yüzey dalgaları burada gösterilmiyor.",
+    sources: [
+      [
+        "EarthScope · Deprem dalgalarının varış zamanları",
+        "https://ngf.earthscope.org/hq/inclass/video/epicenter_determine_location_of_an_earthquake",
+      ],
+    ],
+  },
+  karst: {
+    modes: ["Yüzey", "Mağara"],
+    about:
+      "Karbondioksit alan su kireç taşını çözebilir. Çatlaklar boyunca genişleyen boşluklar zaman içinde mağaralara dönüşebilir. Mağaraya damlayan su karbondioksit kaybettiğinde kalsiyum karbonat çökelebilir. İkinci görünümde mağaranın ön kısmı kaldırılmıştır.",
+    sources: [
+      ["NPS · Çözünme mağaraları", "https://www.nps.gov/subjects/caves/solution-caves.htm"],
+      ["NPS · Mağara oluşumları", "https://www.nps.gov/jeca/formations-of-jewel-cave.htm"],
+    ],
+  },
+  buzullar: {
+    modes: ["Vadi buzulu", "Çekilme sonrası"],
+    about:
+      "Vadi buzulu, ağırlığı etkisiyle vadi boyunca aşağıya doğru hareket eder. Buzun ve taşıdığı kaya parçalarının aşındırması vadiyi genişletip derinleştirebilir. Buzulun erimeyle kısalması, buzun yokuş yukarı akması anlamına gelmez.",
+    sources: [
+      ["NPS · Buzulların araziyi şekillendirmesi", "https://www.nps.gov/glac/learn/nature/glacial-geology.htm"],
+    ],
+  },
+  kiyilar: {
+    modes: ["Kıyı oku", "Lagün", "Tombolo"],
+    about:
+      "Dalgalar ve kıyı akıntıları kum ve çakılı kıyı boyunca taşıyabilir. Birikimin yeri ve kıyının biçimine göre farklı şekiller ortaya çıkar. Burada üç ayrı kıyı örneği bulunuyor. Açık mavi sığ suyu, sarı tonlar kumsalı gösterir.",
+    sources: [
+      [
+        "OGM Materyal · Dalga ve akıntıların oluşturduğu şekiller",
+        "https://ogmmateryal.eba.gov.tr/panel/upload/pdf/q4vipvpgifl.pdf#page=50",
+      ],
+    ],
+  },
 }

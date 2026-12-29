@@ -32,6 +32,9 @@ const mark = marks[`/src/assets/specimens/marks/${slug}.svg`]
     </header>
     <section class="options" aria-label="Model ayarları">
       <label id="adjust" hidden><span></span><input type="range"/><output></output></label>
+      {slug === "basinc-ruzgar" && <select id="hemisphere" aria-label="Yarım küre">
+        <option value="1">Kuzey Yarım Küre</option><option value="-1">Güney Yarım Küre</option>
+      </select>}
       <button id="labels" aria-pressed="true"><Fragment set:html={icons.labels} />Etiketler<i></i></button>
       <button id="practice" class="outline-btn" aria-pressed="false">Kendini dene</button>
     </section>
@@ -59,7 +62,7 @@ const mark = marks[`/src/assets/specimens/marks/${slug}.svg`]
     <dialog aria-labelledby="guide">
       <form method="dialog"><h2 id="guide">{name}</h2><button aria-label="Kapat"><Fragment set:html={icons.close} /></button></form>
       <p>{about}</p>
-      {unit === 63 || slug === "yamac-yagislari" ? <p>Arazi ve kesitler şematiktir. Yatay ve düşey ölçekler farklıdır.</p> : null}
+      {!["izohips","mevsimler","koordinatlar","gunes-golgesi","deprem-dalgalari"].includes(slug) ? <p>Arazi ve kesitler şematiktir. Yatay ve düşey ölçekler farklıdır.</p> : null}
       <p>Bir etikete dokunarak açıklamasını aç. Sürükleyerek veya yön tuşlarıyla döndür. İki parmakla ya da + ve − ile yakınlığı değiştir. Yakından bakarken Shift ile sürükleyerek kaydır. 0 tuşuyla başlangıca dön.</p>
       <p>Her görünümde “Kendini dene” ile bir soru çözebilirsin.</p>
       <h3>Kaynaklar</h3>
