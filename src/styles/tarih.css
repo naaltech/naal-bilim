@@ -453,6 +453,7 @@ dialog :focus-visible {
   --pos: 0%;
 }
 #time {
+  touch-action: none;
   position: absolute;
   appearance: none;
   width: calc(100% + 20px);

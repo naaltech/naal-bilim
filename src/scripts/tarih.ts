@@ -1,3 +1,4 @@
+import { paintTerrain, type Terrain } from "./tarih-zemin"
 import L from "leaflet"
 import { periods, dates, type Moment } from "@/lib/tarih"
 
@@ -20,6 +21,8 @@ const latlng = (x: number, y: number): L.LatLngTuple => [y * scaleY, x]
 const map = L.map("map", {
   crs: L.CRS.Simple,
   zoomControl: false,
+  scrollWheelZoom: false,
+  bounceAtZoomLimits: false,
   attributionControl: false,
   zoomSnap: 0,
   zoomDelta: 0.5,
@@ -32,13 +35,18 @@ const map = L.map("map", {
 const canvas = document.createElement("canvas")
 el("map").append(canvas)
 const ctx = canvas.getContext("2d", { alpha: false })!
-const relief = new Image()
-relief.src = "/tarih-veri/relief-4096.webp"
-const detail = new Image()
-detail.onload = repaint
-let land: Path2D
+// Her sınırın SVG verisini çizim işçisine yalnızca bir kez gönder.
+const shapes: string[] = []
+const paths: Path2D[] = []
+function pathId(d: string) {
+  return shapes.push(d) - 1
+}
+function shape(id: number) {
+  return (paths[id] ??= new Path2D(shapes[id]))
+}
+let land = -1
 type Row<T> = [string, number, number, number, T]
-type State = { name: string; x: number; y: number; area: number; path: Path2D; color: string }
+type State = { name: string; x: number; y: number; area: number; path: number; color: string }
 let states: State[] = []
 const cache = new Map<number, Promise<State[]>>()
 const palette = [
@@ -86,13 +94,13 @@ async function data(file: string) {
   if (!r.ok) throw Error(file)
   return r.json()
 }
-function state([name, x, y, area, d]: Row<string | number>, paths?: Path2D[]): State {
+function state([name, x, y, area, d]: Row<string | number>, paths?: number[]): State {
   return {
     name,
     x,
     y,
     area,
-    path: typeof d === "string" ? new Path2D(d) : paths![d],
+    path: typeof d === "string" ? pathId(d) : paths![d],
     color:
       paints[name] || palette[Array.from(name).reduce((a, b) => a + b.charCodeAt(0), 0) % palette.length],
   }
@@ -100,7 +108,7 @@ function state([name, x, y, area, d]: Row<string | number>, paths?: Path2D[]): S
 let recent: Promise<Record<number, State[]>> | undefined
 async function recentYears() {
   const pack: { paths: string[]; years: Record<number, Row<number>[]> } = await data("1911-1918")
-  const paths = pack.paths.map((d) => new Path2D(d))
+  const paths = pack.paths.map(pathId)
   const years: Record<number, State[]> = {}
   for (const [year, rows] of Object.entries(pack.years))
     years[Number(year)] = rows.map((row) => state(row, paths))
@@ -127,7 +135,7 @@ function load(year: number) {
   return cache.get(year)!
 }
 const base = data("land").then((path) => {
-  land = new Path2D(path)
+  land = pathId(path)
 })
 const cities: [string, number, number, number][] = [
   ["İstanbul", 28.97, 41.01, 1453],
@@ -197,7 +205,10 @@ let request = 0,
   overview = false
 // Görünen alanın çevresini de çiz. Sürüklerken aynı yüzeyi taşı ve kenara
 // yaklaşıldığında yeni merkez etrafında tekrar çiz.
-let frame: { center: L.LatLng; scale: number; padX: number; padY: number } | undefined
+type Frame = { center: L.LatLng; scale: number; padX: number; padY: number }
+let frame: Frame | undefined
+let waitingForView = false
+let slow = 0
 let redrawTimer = 0
 let shiftX = 0,
   shiftY = 0,
@@ -210,24 +221,37 @@ function repaint() {
   if (!request)
     request = requestAnimationFrame(() => {
       request = 0
-      if (!loading && land) draw()
+      if (!loading && land >= 0) draw()
     })
 }
-function moveFrame() {
-  if (!frame || loading || request) return
+function positionFrame(next: Frame) {
   const { x: w, y: h } = map.getSize()
   const center = map.getCenter(),
     scale = 2 ** map.getZoom()
-  ratio = scale / frame.scale
-  if (ratio !== 1) zooming = true
-  shiftX = ((1 - ratio) * w) / 2 + (frame.center.lng - center.lng) * scale
-  shiftY = ((1 - ratio) * h) / 2 + (center.lat - frame.center.lat) * scale
-  const left = shiftX - frame.padX * ratio,
-    top = shiftY - frame.padY * ratio
-  canvas.style.transform = "translate3d(" + left + "px," + top + "px,0) scale(" + ratio + ")"
-  const marginX = Math.abs(shiftX + ((ratio - 1) * w) / 2) + ((1 - ratio) * w) / 2
-  const marginY = Math.abs(shiftY + ((ratio - 1) * h) / 2) + ((1 - ratio) * h) / 2
-  if (marginX > frame.padX * ratio * 0.85 || marginY > frame.padY * ratio * 0.85 || ratio > 2.1) repaint()
+  const k = scale / next.scale
+  if (k !== 1 && moving) zooming = true
+  const dx = (next.center.lng - center.lng) * scale
+  const dy = (center.lat - next.center.lat) * scale
+  const marginX = Math.abs(dx) + ((1 - k) * w) / 2
+  const marginY = Math.abs(dy) + ((1 - k) * h) / 2
+  const padX = next.padX * k,
+    padY = next.padY * k
+  if (marginX > padX * 0.6 || marginY > padY * 0.6 || k > 2.1) repaint()
+  // Dünya görünümüne geçerken eski haritayı boş kenarlar kalacak kadar küçültme.
+  if (marginX > padX || marginY > padY) {
+    waitingForView = true
+    return false
+  }
+  waitingForView = false
+  ratio = k
+  shiftX = ((1 - k) * w) / 2 + dx
+  shiftY = ((1 - k) * h) / 2 + dy
+  canvas.style.transform =
+    "translate3d(" + (shiftX - padX) + "px," + (shiftY - padY) + "px,0) scale(" + k + ")"
+  return true
+}
+function moveFrame() {
+  if (frame && !loading) positionFrame(frame)
 }
 function settle() {
   moving = false
@@ -241,98 +265,182 @@ function settle() {
     }, 160)
   } else if (shiftX || shiftY) repaint()
 }
-function draw() {
-  const m = selected()
+// Bir sınıfın en fazla 13 küçük önizlemesini tut (toplam yaklaşık 23 MB).
+const previews = new Map<Moment, ImageBitmap>()
+let previewTimer = 0
+let generation = 0
+let worker: Worker | undefined
+let sent = 0
+let present: ((bitmap: ImageBitmap) => void) | undefined
+let queued = false
+const relief = new Image()
+const detail = new Image()
+function fallback() {
+  worker?.terminate()
+  clearPreviews()
+  worker = present = undefined
+  queued = false
+  relief.onload = detail.onload = repaint
+  relief.src = "/tarih-veri/relief-4096.webp"
+  repaint()
+}
+try {
+  if (typeof OffscreenCanvas === "undefined" || typeof Worker === "undefined") fallback()
+  else {
+    worker = new Worker(new URL("./tarih-worker.ts", import.meta.url), { type: "module" })
+    worker.onerror = fallback
+    worker.onmessage = ({ data }: MessageEvent<ImageBitmap | null>) => {
+      if (!data) {
+        clearPreviews()
+        return repaint()
+      }
+      const ready = present
+      present = undefined
+      ready?.(data)
+      if (queued) repaint()
+      else schedulePreview()
+      queued = false
+    }
+  }
+} catch {
+  fallback()
+}
+
+function terrainFor(rows: State[], center: L.LatLng, zoom: number, preview: boolean): Terrain {
   const { x: w, y: h } = map.getSize()
-  if (!w || !h || !states.length) return
-  const padX = scrubbing ? 0 : Math.round(Math.min(214, w * 0.23))
-  const padY = scrubbing ? 0 : Math.round(Math.min(140, h * 0.23))
+  const padX = preview ? 0 : Math.round(Math.min(214, w * 0.23))
+  const padY = preview ? 0 : Math.round(Math.min(140, h * 0.23))
   const width = w + 2 * padX,
     height = h + 2 * padY
   const dpr = Math.min(
     devicePixelRatio,
-    scrubbing || zooming ? 1 : 2,
-    Math.sqrt(4_800_000 / (width * height)),
+    preview || zooming ? 1 : 2,
+    Math.sqrt((preview ? 450_000 : 4_800_000) / (width * height)),
   )
   const pw = Math.round(width * dpr),
     ph = Math.round(height * dpr)
-  if (canvas.width !== pw || canvas.height !== ph) {
-    canvas.width = pw
-    canvas.height = ph
-    canvas.style.width = width + "px"
-    canvas.style.height = height + "px"
-  }
-  canvas.hidden = false
-  const center = map.getCenter(),
-    sx = 2 ** map.getZoom(),
+  const sx = 2 ** zoom,
     sy = sx * scaleY
-  frame = { center, scale: sx, padX, padY }
-  shiftX = shiftY = 0
-  ratio = 1
-  canvas.style.transform = "translate3d(" + -padX + "px," + -padY + "px,0)"
   const ox = w / 2 - center.lng * sx,
     oy = h / 2 + center.lat * sx
+  return {
+    width,
+    height,
+    pw,
+    ph,
+    padX,
+    padY,
+    ox,
+    oy,
+    sx,
+    sy,
+    land,
+    relief: enabled(3),
+    detail: sx > 14 && !preview && !zooming && !moving,
+    states: enabled(0) ? rows.map(({ path, color }) => ({ path, color })) : [],
+  }
+}
+
+function render(terrain: Terrain, complete: (bitmap: ImageBitmap) => void) {
+  present = complete
+  worker!.postMessage({ terrain, shapes: shapes.slice(sent) })
+  sent = shapes.length
+}
+
+// Yazılar ve cepheler daima seçili olaya göre ayrıca çizilir.
+function clearPreviews() {
+  generation++
+  clearTimeout(previewTimer)
+  for (const image of previews.values()) image.close()
+  previews.clear()
+}
+function schedulePreview() {
+  clearTimeout(previewTimer)
+  if (!worker || overview || previews.size === periods[grade].length) return
+  previewTimer = window.setTimeout(preparePreview, 65)
+}
+function canPrepare() {
+  return worker && !overview && !loading && !moving && !zooming && !scrubbing && !present && !request
+}
+async function preparePreview() {
+  if (!canPrepare()) return
+  const list = periods[grade]
+  const m = list
+    .slice(index)
+    .concat(list.slice(0, index))
+    .find((m) => !previews.has(m))
+  if (!m) return
+  const epoch = generation
+  const rows = await load(m.map).catch(() => undefined)
+  if (!rows || generation !== epoch || previews.has(m) || !canPrepare()) return
+  const { center, zoom } = view(m, false)
+  render(terrainFor(rows, center, zoom, true), (bitmap) => {
+    if (epoch !== generation) bitmap.close()
+    else previews.set(m, bitmap)
+  })
+}
+
+function draw(preview = scrubbing) {
+  const m = selected()
+  const { x: w, y: h } = map.getSize()
+  if (!w || !h || !states.length) return
+  const center = map.getCenter(),
+    zoom = map.getZoom()
+  const terrain = terrainFor(states, center, zoom, preview)
+  const { width, height, padX, padY, sx } = terrain
+  // Küçük önizlemenin üstündeki yazıları ekran çözünürlüğünde tut.
+  const surface = preview && worker ? { ...terrain, pw: width, ph: height } : terrain
+  const { pw, ph } = surface
+  const id = token
+  function display(bitmap?: ImageBitmap) {
+    if (id !== token || loading || terrain.relief !== enabled(3) || !!terrain.states.length !== enabled(0))
+      return
+    const next = { center, scale: sx, padX, padY }
+    if (!positionFrame(next)) return
+    frame = next
+    clearTimeout(slow)
+    slow = 0
+    el("status").hidden = true
+    if (canvas.width !== pw || canvas.height !== ph) {
+      canvas.width = pw
+      canvas.height = ph
+    }
+    canvas.style.width = width + "px"
+    canvas.style.height = height + "px"
+    canvas.hidden = false
+    if (bitmap) {
+      ctx.resetTransform()
+      ctx.drawImage(bitmap, 0, 0, pw, ph)
+    } else {
+      shape(land)
+      for (const s of terrain.states) shape(s.path)
+      if (terrain.relief && terrain.detail && !detail.src) detail.src = "/tarih-veri/relief.webp"
+      const raster = terrain.detail && detail.naturalWidth ? detail : relief
+      paintTerrain(ctx, terrain, paths, raster.naturalWidth ? raster : undefined)
+    }
+    drawLabels(m, surface)
+  }
+  if (preview && !overview && previews.has(m)) {
+    const target = view(m, false)
+    if (zoom === target.zoom && center.equals(target.center)) return display(previews.get(m))
+  }
+  if (!worker) return display()
+  // İşçi meşgulken ara konumları biriktirme. Boşaldığında son görünümü al.
+  if (present) {
+    queued = true
+    return
+  }
+  render(terrain, (bitmap) => {
+    display(bitmap)
+    bitmap.close()
+  })
+}
+
+function drawLabels(m: Moment, { width, height, pw, ph, padX, padY, ox, oy, sx, sy }: Terrain) {
+  const w = width - 2 * padX,
+    h = height - 2 * padY
   const xy = (x: number, y: number) => [ox + x * sx, oy - y * sy]
   ctx.setTransform(pw / width, 0, 0, ph / height, (padX * pw) / width, (padY * ph) / height)
-  ctx.fillStyle = enabled(3) ? "#d6ecf0" : "#e9ffff"
-  ctx.fillRect(-padX, -padY, width, height)
-  ctx.save()
-  ctx.translate(ox, oy)
-  ctx.scale(sx, sy)
-  ctx.fillStyle = "#e9ffff"
-  ctx.fillRect(-180, -90, 360, 180)
-  ctx.lineJoin = "round"
-  ctx.lineWidth = 1 / sx
-  ctx.fillStyle = "#f0ede3"
-  ctx.strokeStyle = "#7f9897"
-  ctx.fill(land, "evenodd")
-  ctx.stroke(land)
-  if (enabled(0)) {
-    ctx.lineWidth = 0.8 / sx
-    ctx.strokeStyle = "#5e635f"
-    for (const s of states) {
-      ctx.fillStyle = s.color
-      ctx.fill(s.path, "evenodd")
-      ctx.stroke(s.path)
-    }
-  }
-  if (enabled(3) && relief.naturalWidth) {
-    ctx.globalCompositeOperation = "multiply"
-    ctx.globalAlpha = 0.42
-    const zoomed = sx > 14 && !scrubbing && !zooming && !moving
-    if (zoomed && !detail.src) detail.src = "/tarih-veri/relief.webp"
-    const raster = zoomed && detail.naturalWidth ? detail : relief
-    const x = (-padX - ox) / sx,
-      y = (-padY - oy) / sy
-    const k = raster.naturalWidth / 360
-    ctx.drawImage(
-      raster,
-      (180 + x) * k,
-      (90 + y) * k,
-      (width / sx) * k,
-      (height / sy) * k,
-      x,
-      y,
-      width / sx,
-      height / sy,
-    )
-    ctx.globalCompositeOperation = "source-over"
-    ctx.globalAlpha = 1
-  }
-  ctx.beginPath()
-  const step = sx > 24 ? 5 : sx > 9 ? 10 : 20
-  for (let x = -180; x <= 180; x += step) {
-    ctx.moveTo(x, -90)
-    ctx.lineTo(x, 90)
-  }
-  for (let y = -80; y <= 80; y += step) {
-    ctx.moveTo(-180, y)
-    ctx.lineTo(180, y)
-  }
-  ctx.lineWidth = 0.65 / sx
-  ctx.strokeStyle = "#37556323"
-  ctx.stroke()
-  ctx.restore()
   ctx.textAlign = "center"
   ctx.textBaseline = "middle"
   ctx.lineJoin = "round"
@@ -400,6 +508,7 @@ function draw() {
         const fixed = special[s.name]
         const [lon, lat] = fixed && m.map >= 1911 ? fixed : [s.x, s.y]
         const [x, y] = xy(lon, lat)
+        if (x < 0 || x > w || y < 0 || y > h) continue
         const size = Math.sqrt(s.area) * sx
         if (size < 50 && !(s.name === "Anadolu Selçukluları" && size > 32)) continue
         const font = Math.min(18, Math.max(10.5, 9.4 + size * 0.019))
@@ -432,7 +541,7 @@ function draw() {
       }
     for (const [name, lon, lat, min] of seas) {
       const [x, y] = xy(lon, lat)
-      if (sx < min) continue
+      if (sx < min || x < 0 || x > w || y < 0 || y > h) continue
       ctx.letterSpacing = (min < 7 ? 3 : 1.4) + "px"
       ctx.font = "italic " + (min < 7 ? 19 : 14) + 'px "Source Serif 4 Variable",serif'
       ctx.fillStyle = "#457686"
@@ -443,6 +552,7 @@ function draw() {
       for (const [name, lon, lat, min] of cities) {
         if (min > m.map) continue
         const [x, y] = xy(lon, lat)
+        if (x < 0 || x > w || y < 0 || y > h) continue
         ctx.font = '500 12px "Geist Variable",sans-serif'
         const width = ctx.measureText(name).width
         if (!reserve(x + width / 2 + 2, y, width + 10, 12)) continue
@@ -501,14 +611,17 @@ function focusPoint(id: number) {
 }
 function fit(reset = false) {
   overview = reset
-  const { x: w, y: h } = map.getSize(),
-    m = selected()
-  const full = Math.min(w / 360, h / (176 * scaleY))
-  map.setMinZoom(Math.log2(full))
-  if (reset) {
-    map.setView(latlng(0, 3), Math.log2(full))
-    return
-  }
+  const { center, zoom, min } = view(selected(), reset)
+  if (min !== map.getMinZoom()) map.setMinZoom(min)
+  // Leaflet aynı ölçekte pan yaparken merkezi tam piksele yuvarlar.
+  // Önizleme ve işaretçilerin kesirli koordinatlarını aynen koru.
+  const options = { animate: false, reset: true }
+  map.setView(center, zoom, options)
+}
+function view(m: Moment, reset: boolean) {
+  const { x: w, y: h } = map.getSize()
+  const min = Math.log2(Math.min(w / 360, h / (176 * scaleY)))
+  if (reset) return { center: L.latLng(latlng(0, 3)), zoom: min, min }
   const [_, lon, lat] = m.places[0]
   const wide = !small()
   const factor = wide ? Math.min(w / 112, h / 50 / scaleY) : Math.min(w / 62, h / 47 / scaleY)
@@ -519,12 +632,42 @@ function fit(reset = false) {
   const cy = multi ? (Math.min(...ys) + Math.max(...ys)) / 2 : lat
   const lon0 = m.year === 1914 ? (wide ? (w < 1150 ? 17 : 21) : 26) : cx - (wide ? 8 : multi ? 0 : 3)
   const lat0 = m.year === 1914 ? 41 : cy - 1 + (wide ? 0 : 4)
-  map.setView(latlng(lon0, lat0), Math.log2(factor), { animate: false })
+  return { center: L.latLng(latlng(lon0, lat0)), zoom: Math.max(min, Math.log2(factor)), min }
 }
 map.on("movestart", () => {
   moving = true
   clearTimeout(redrawTimer)
 })
+// Leaflet tekerlek olaylarını 40 ms boyunca toplar. Dokunmatik yüzeyde
+// ara konumları kaybetmeden her ekran karesinde bir kez ölçekle.
+let wheelFrame = 0
+let wheelDelta = 0
+let wheelPoint: L.Point
+function zoomAtPointer() {
+  wheelFrame = 0
+  const old = map.getZoom()
+  const zoom = Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), old + wheelDelta))
+  wheelDelta = 0
+  if (zoom === old) return
+  // CRS.Simple için imlecin altındaki koordinatı kesirli piksellerle koru.
+  const offset = wheelPoint.subtract(map.getSize().divideBy(2))
+  const k = 2 ** -old - 2 ** -zoom
+  const center = map.getCenter()
+  map.setView([center.lat - offset.y * k, center.lng + offset.x * k], zoom, { animate: false })
+}
+el("map").addEventListener(
+  "wheel",
+  (e) => {
+    e.preventDefault()
+    if (loading || !e.deltaY) return
+    const delta =
+      e.ctrlKey && e.deltaMode === 0 ? -e.deltaY / (100 * Math.LN2) : L.DomEvent.getWheelDelta(e) / 85
+    wheelDelta += Math.max(-0.75, Math.min(0.75, delta))
+    wheelPoint = map.mouseEventToContainerPoint(e)
+    if (!wheelFrame) wheelFrame = requestAnimationFrame(zoomAtPointer)
+  },
+  { passive: false },
+)
 map.on("move", moveFrame)
 map.on("moveend", settle)
 map.on("movestart", () => tip?.remove())
@@ -537,7 +680,7 @@ function clearFrontName() {
 }
 map.on("movestart mouseout click", clearFrontName)
 map.on("mousemove", (e) => {
-  if (moving) return
+  if (moving || waitingForView || !frame) return
   const t = hit(e.containerPoint)
   if (!t) {
     if (!frontName.hidden) clearFrontName()
@@ -557,6 +700,7 @@ map.on("mousemove", (e) => {
   frontName.style.top = y + "px"
 })
 map.on("click", (e) => {
+  if (waitingForView || !frame) return
   const t = hit(e.containerPoint)
   if (t) {
     stop()
@@ -571,7 +715,7 @@ map.on("click", (e) => {
   const { lat, lng } = e.latlng
   ctx.save()
   ctx.resetTransform()
-  const s = states.findLast((s) => ctx.isPointInPath(s.path, lng, -lat / scaleY, "evenodd"))
+  const s = states.findLast((s) => ctx.isPointInPath(shape(s.path), lng, -lat / scaleY, "evenodd"))
   ctx.restore()
   if (s) tip = L.tooltip({ direction: "top" }).setLatLng(e.latlng).setContent(s.name).addTo(map)
 })
@@ -604,10 +748,14 @@ function legend() {
   el("town").hidden = !enabled(2) || 2 ** map.getZoom() <= 5
   el("peace").hidden = !enabled(1) || !armistice(selected())
 }
-map.on("zoomend", legend)
+map.on("zoomend", () => {
+  const hide = !enabled(2) || 2 ** map.getZoom() <= 5
+  if (el("town").hidden !== hide) el("town").hidden = hide
+})
 layers.forEach(
   (l) =>
     (l.onchange = () => {
+      if (l === layers[0] || l === layers[3]) clearPreviews()
       clearFrontName()
       tip?.remove()
       legend()
@@ -623,11 +771,15 @@ on("collapse", () => {
 let token = 0
 async function show(next: number, center = true) {
   clearFrontName()
+  cancelAnimationFrame(wheelFrame)
+  wheelFrame = wheelDelta = 0
   const id = ++token
+  const spacing = el("rail").clientWidth / Number(range.max)
   index = next
   const m = selected()
   tip?.remove()
   loading = true
+  frame = undefined
   clearTimeout(redrawTimer)
   zooming = false
   states = []
@@ -639,17 +791,17 @@ async function show(next: number, center = true) {
   el("year").textContent = dates(m.year)
   el("year").classList.toggle("bc", m.year < 0)
   el("archive").hidden = m.year !== 1914
-  el("status").hidden = true
-  const slow = window.setTimeout(() => {
-    if (id !== token) return
-    canvas.hidden = true
-    el("status").textContent = "Harita yükleniyor…"
-    el("status").hidden = false
-  }, 180)
+  if (!slow) {
+    el("status").hidden = true
+    slow = window.setTimeout(() => {
+      canvas.hidden = true
+      el("status").textContent = "Harita yükleniyor…"
+      el("status").hidden = false
+    }, 180)
+  }
   range.value = String(index)
   range.setAttribute("aria-valuetext", dates(m.year) + " " + m.name)
   el("rail").style.setProperty("--pos", (100 * index) / Number(range.max) + "%")
-  const spacing = el("rail").clientWidth / Number(range.max)
   el("ticks")
     .querySelectorAll("button")
     .forEach((btn, i) => {
@@ -664,11 +816,14 @@ async function show(next: number, center = true) {
   try {
     const [rows] = await Promise.all([load(m.map), base])
     if (id !== token) return
-    el("status").hidden = true
     states = rows
     if (center) fit(overview)
     loading = false
-    repaint()
+    if (!worker) repaint()
+    else if (!scrubbing && !overview && previews.has(m)) {
+      draw(true)
+      repaint()
+    } else draw()
     for (const step of [1, -1]) {
       const nearby = periods[grade][index + step]
       if (nearby) load(nearby.map).catch(() => {})
@@ -678,10 +833,10 @@ async function show(next: number, center = true) {
     loading = false
     canvas.hidden = true
     stop()
+    clearTimeout(slow)
+    slow = 0
     el("status").textContent = "Harita yüklenemedi. Sayfayı yenileyin."
     el("status").hidden = false
-  } finally {
-    clearTimeout(slow)
   }
 }
 function marks() {
@@ -695,15 +850,13 @@ function marks() {
     button.textContent = dates(m.year)
     button.title = m.name
     if (i !== Number(range.max) && (i % step || Number(range.max) - i < step)) button.classList.add("minor")
-    button.onclick = () => {
-      stop()
-      show(i)
-    }
+    button.onclick = () => scrubTo(i)
     ticks.append(button)
   })
 }
 function choose(g: number, i: number) {
   stop()
+  if (grade !== g) clearPreviews()
   grade = g
   range.max = String(periods[g].length - 1)
   document
@@ -743,14 +896,8 @@ on("speed", () => {
   el("speed").textContent = String(speed).replace(".", ",") + "×"
   if (playing) schedule()
 })
-on("back", () => {
-  stop()
-  show(index - 1)
-})
-on("next", () => {
-  stop()
-  show(index + 1)
-})
+on("back", () => scrubTo(index - 1))
+on("next", () => scrubTo(index + 1))
 let scrubTimer = 0
 function finishScrub() {
   if (!scrubbing) return
@@ -758,14 +905,16 @@ function finishScrub() {
   scrubbing = false
   repaint()
 }
-range.oninput = () => {
+function scrubTo(next: number) {
   stop()
   scrubbing = true
   clearTimeout(scrubTimer)
   scrubTimer = window.setTimeout(finishScrub, 140)
-  show(range.valueAsNumber)
+  show(next)
 }
-range.onchange = finishScrub
+range.oninput = () => scrubTo(range.valueAsNumber)
+// Klavyede her ok tuşu change üretir. Tam çizimi tuş tekrarı bitince yap.
+range.onpointerup = finishScrub
 function open(section: string) {
   stop()
   options(false)
@@ -792,6 +941,7 @@ on("read", () => {
       layers[1].checked = true
       legend()
       focusPoint(i)
+      repaint()
     }
     list.append(b)
   })
@@ -850,10 +1000,11 @@ document.onkeydown = (e) => {
 new ResizeObserver(() => {
   const size = map.getSize()
   if (size.x === el("map").clientWidth && size.y === el("map").clientHeight) return
+  clearPreviews()
   map.invalidateSize({ pan: false })
   marks()
   show(index)
 }).observe(el("stage"))
-relief.onload = repaint
+document.fonts.addEventListener("loadingdone", repaint)
 document.fonts.ready.then(repaint)
 choose(11, 9)
