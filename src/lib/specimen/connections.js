@@ -275,4 +275,12 @@ export const mathLinks = {
   "altin-aci": ["kuresel-ucgen", "kure-paketleme"],
 }
 
-export const geographyLinks = { izohips: ["koni-kesitleri", "su"] }
+export const geographyLinks = {
+  izohips: ["koordinatlar", "akarsular", "koni-kesitleri", "su"],
+  koordinatlar: ["izohips", "mevsimler"],
+  mevsimler: ["koordinatlar", "yamac-yagislari"],
+  "yamac-yagislari": ["mevsimler", "akarsular"],
+  faylar: ["volkanlar", "izohips"],
+  akarsular: ["izohips", "yamac-yagislari"],
+  volkanlar: ["faylar", "izohips"],
+}

@@ -28,6 +28,9 @@ export function modelCitation(slug: string, name: string, url: URL) {
   if (slug === "goz" || slug === "beyin") {
     lines.push(`FreeSurfer fsaverage verilerinden uyarlanmıştır · ${new URL("/beyin/FreeSurfer.txt", url)}`)
   }
+  if (slug === "koordinatlar" || slug === "mevsimler") {
+    lines.push("Küre dokusu · Natural Earth I, 1:50m (kamu malı) · https://www.naturalearthdata.com/about/terms-of-use/")
+  }
   const pdb = structures.get(slug)
   if (pdb) lines.push(`Yapı verisi · RCSB PDB ${pdb} · https://www.rcsb.org/structure/${pdb}`)
   return lines.join("\n")

@@ -433,6 +433,12 @@ const entries = [
   ...tag("matematik", mathematics),
   ...tag("cografya", [
     ["izohips", "İzohips ve Yer Şekilleri", "Harita bilgisi", "Eş yükselti eğrilerinden tepe, boyun, sırt ve vadiyi tanı. Profil çıkar, dilsiz haritada kendini dene.", "9. sınıf"],
+    ["koordinatlar", "Enlem ve Boylam", "Harita bilgisi", "Kürede paralel ve meridyenleri izle. İstanbul’dan yola çıkarak konumu ve yerel güneş saati farkını bul.", "9. sınıf"],
+    ["mevsimler", "Mevsimler ve Gündüz Süresi", "İklim", "Eksen eğikliğinin etkisini incele. Ekinoks ve gün dönümlerinde enleme göre gündüz süresini karşılaştır.", "9. sınıf"],
+    ["yamac-yagislari", "Yamaç Yağışları", "İklim", "Dağ sırasını aşan nemli havayı izle. Rüzgârı tersine çevir, yağış gölgesini ve fön etkisini incele.", "9. sınıf"],
+    ["faylar", "Fay Türleri", "Tektonizma", "Normal, ters ve doğrultu atımlı faylarda kayaç tabakalarının ve dere yatağının yer değiştirmesini karşılaştır.", "10. sınıf"],
+    ["akarsular", "Akarsu Şekilleri", "Dış kuvvetler", "Çentik vadi, menderes ve delta ovasında akarsuyun aşındırdığı ve malzeme biriktirdiği yerleri keşfet.", "10. sınıf"],
+    ["volkanlar", "Volkanın İç Yapısı", "Tektonizma", "Bir tabakalı volkanı kesitte incele. Magma haznesinden bacaya, kratere ve lav akıntısına uzanan yolu izle.", "10. sınıf"],
   ]),
   ...tag("biyoloji", [...originals, ...biology]),
 ]

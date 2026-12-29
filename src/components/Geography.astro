@@ -1,0 +1,76 @@
+---
+import "@/lib/geography/style.css"
+import Layout from "@/layouts/Layout.astro"
+import NumberTag from "@/components/NumberTag.astro"
+import ModelLicense from "@/components/ModelLicense.astro"
+import { atlases } from "@/lib/topics"
+import { icons } from "@/lib/atlas/icons"
+import { geographyLinks } from "@/lib/specimen/connections"
+import { toRoman } from "@/lib/supabase"
+import { guide } from "@/lib/geography/guide"
+
+interface Props { slug: keyof typeof guide }
+const { slug } = Astro.props
+const { name, href, description, grade, number } = atlases.find(m => m.slug === slug)!
+const related = atlases.filter(m => geographyLinks[slug].includes(m.slug))
+const { modes, about, sources } = guide[slug]
+const unit = slug === "koordinatlar" ? 31 : grade === "9. sınıf" ? 34 : 63
+const marks = import.meta.glob<string>("/src/assets/specimens/marks/*.svg", {query: "?inline", import: "default", eager: true})
+const mark = marks[`/src/assets/specimens/marks/${slug}.svg`]
+---
+<Layout title={name + " | NAAL Bilim"} {description} path={href}>
+  <main id="relief" data-lesson={slug}>
+    <header>
+      <a href={"/laboratuvar?alan=cografya#" + slug} class="outline-btn" aria-label="Coğrafya modellerine dön">
+        <Fragment set:html={icons.previous} /><span>Laboratuvar</span>
+      </a>
+      <NumberTag index={number-1}>{toRoman(number)}</NumberTag>
+      <h1>{name}</h1>
+      <span class="subject">Coğrafya · {grade}</span>
+      <button id="info" aria-label="Kullanım ve kaynaklar" title="Kullanım ve kaynaklar"><Fragment set:html={icons.help} /></button>
+      <button id="full" class="outline-btn" aria-label="Tam ekran"><Fragment set:html={icons.full} /><span>Tam ekran</span></button>
+    </header>
+    <section class="options" aria-label="Model ayarları">
+      <label id="adjust" hidden><span></span><input type="range"/><output></output></label>
+      <button id="labels" aria-pressed="true"><Fragment set:html={icons.labels} />Etiketler<i></i></button>
+      <button id="practice" class="outline-btn" aria-pressed="false">Kendini dene</button>
+    </section>
+    <div id="stage">
+      <canvas tabindex="0" aria-label="Modeli sürükleyerek veya yön tuşlarıyla döndür. Artı ve eksi ile yakınlığı değiştir."></canvas>
+      <svg id="leaders" aria-hidden="true"></svg>
+      <div id="annotations"></div>
+      <div id="loading" role="status"><img src={mark} alt="" width="60" height="60"/>Model hazırlanıyor…</div>
+    </div>
+    <div class="reading" aria-live="polite">
+      <div><strong id="title"></strong> <span id="note"></span></div>
+      <div id="answers" hidden><button></button><button></button></div>
+    </div>
+    <footer>
+      <nav aria-label="Görünümler">
+        {modes.map((title,i) => <button data-mode={i} aria-pressed={i===0?"true":"false"}>{title}</button>)}
+      </nav>
+      <div class="tools">
+        <button id="minus" aria-label="Uzaklaştır"><Fragment set:html={icons.minus} /></button>
+        <button id="scale" title="Yakınlaştırmayı sıfırla">100%</button>
+        <button id="plus" aria-label="Yakınlaştır"><Fragment set:html={icons.plus} /></button>
+        <button id="reset" aria-label="Görünümü sıfırla" title="Görünümü sıfırla"><Fragment set:html={icons.reset} /></button>
+      </div>
+    </footer>
+    <dialog aria-labelledby="guide">
+      <form method="dialog"><h2 id="guide">{name}</h2><button aria-label="Kapat"><Fragment set:html={icons.close} /></button></form>
+      <p>{about}</p>
+      {unit === 63 || slug === "yamac-yagislari" ? <p>Arazi ve kesitler şematiktir. Yatay ve düşey ölçekler farklıdır.</p> : null}
+      <p>Bir etikete dokunarak açıklamasını aç. Sürükleyerek veya yön tuşlarıyla döndür. İki parmakla ya da + ve − ile yakınlığı değiştir. Yakından bakarken Shift ile sürükleyerek kaydır. 0 tuşuyla başlangıca dön.</p>
+      <p>Her görünümde “Kendini dene” ile bir soru çözebilirsin.</p>
+      <h3>Kaynaklar</h3>
+      <p><a href={"https://tymm.meb.gov.tr/cografya-dersi/unite/"+unit} target="_blank" rel="noopener">MEB · Coğrafya {grade}, {unit===31?"Mekânsal Bilgi Teknolojileri":"Doğal Sistemler ve Süreçler"}</a></p>
+      {sources.map(([text,url]) => <p><a href={url} target="_blank" rel="noopener">{text}</a></p>)}
+      <p>İlgili modeller{related.map(m => <Fragment> · <a href={m.href}>{m.name}</a></Fragment>)}</p>
+      <ModelLicense {slug} {name} url={new URL(href, Astro.site)} />
+    </dialog>
+  </main>
+</Layout>
+<script>
+  import "@/lib/math/toolbar"
+  import "@/lib/geography/lesson"
+</script>
