@@ -15479,7 +15479,7 @@ const UI = {
     this.dirty = 1
   },
 }
-function free() {
+function resetBench() {
   Z = 1
   W = W0
   drag = null
@@ -15554,7 +15554,7 @@ function moveV(a, b, ml) {
 }
 // ---- deney başlat ----
 function start(e) {
-  free()
+  resetBench()
   setSp(1)
   previousStep = undefined
   $("#tools").scrollTop = 0
@@ -15865,7 +15865,7 @@ function pKim() {
   const L = q_
     ? [["Arama", Object.keys(CH).filter((k) => (CH[k].n + CH[k].f).toLocaleLowerCase("tr").includes(q_))]]
     : CAT
-  return `${mode == "st" ? "<p>Bu istasyonda kimyasallar hazır. Dolabı kullanmak için boş tezgâh aç.</p>" : ""}<label class="sr" for="ara_d">Kimyasal ara</label><input id="ara_d" type="search" placeholder="Kimyasal ara: bakır, NaOH, asit…" value="${esc(q_)}"><p class="mut">${v ? `Seçili kap: <b>${v.name}</b> (${v.s.n}). Miktarı seçince içine dökülür; şişeyi tezgâha alıp kabın üstüne sürükleyerek de dökebilirsin.` : "Önce “Araçlar” sekmesinden bir kap koy."}</p>${L.map(
+  return `<label class="sr" for="ara_d">Kimyasal ara</label><input id="ara_d" type="search" placeholder="Kimyasal ara: bakır, NaOH, asit…" value="${esc(q_)}"><p class="mut">${v ? `Seçili kap: <b>${v.name}</b> (${v.s.n}). Miktarı seçince içine dökülür; şişeyi tezgâha alıp kabın üstüne sürükleyerek de dökebilirsin.` : "Önce “Araçlar” sekmesinden bir kap koy."}</p>${L.map(
     ([n, I]) =>
       `<h3>${n}</h3><div class="grid">${I.map((id) => {
         const c = CH[id]
@@ -16105,7 +16105,7 @@ const ACT = {
     if (v) setBur(v, e.dataset.i)
   },
   addv: (e) => {
-    if (mode == "st") free()
+    if (mode == "st") return
     addV(e.dataset.i)
   },
   tool: (e) => {
@@ -16113,7 +16113,7 @@ const ACT = {
       k = TL[id][1],
       v = V0(e)
     if (mode == "st" && k != "s") {
-      UI.toast("Araçları kullanmak için boş tezgâh aç.")
+      UI.toast("Bu araç bu düzenekte kullanılamaz.")
       return
     }
     if (k == "s") {
@@ -16529,21 +16529,12 @@ export function resume() {
 export function load(id) {
   switchPanel("guide")
   const experiment = EX.find((e) => e.id === id)
-  if (!experiment && id !== "free") throw new Error("Deney bulunamadı")
+  if (!experiment) throw new Error("Deney bulunamadı")
   resume()
-  previousStep = undefined
   shelfKey = null
-  $("#toast").className = $("#eq").className = ""
-  $("#tools").scrollTop = $("#pan").scrollTop = 0
-  setSp(1)
+  $("#pan").scrollTop = 0
+  start(experiment)
   root.dispatchEvent(new CustomEvent("lesson", { detail: id }))
-  if (experiment) start(experiment)
-  else {
-    free()
-    addV("beher")
-    tab = "olc"
-    draw_()
-  }
 }
 
 function switchPanel(view) {

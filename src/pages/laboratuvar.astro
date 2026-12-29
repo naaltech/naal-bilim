@@ -10,7 +10,7 @@ import Layout from "@/layouts/Layout.astro"
 import { toRoman } from "@/lib/supabase"
 import { bodyParts, ccBy, gpl, lung } from "@/lib/atlas/license"
 import { publishedAtlases, disciplines } from "@/lib/topics"
-import { experimentCards, solutionCards } from "@/lib/bench/guided/directory"
+import { experimentCards } from "@/lib/bench/guided/directory"
 
 const covers = import.meta.glob<string>("/src/assets/specimens/*.webp", {
   query: "?url", import: "default", eager: true,
@@ -19,11 +19,11 @@ const first = disciplines[0].slug
 const models = publishedAtlases.map(model => ({
   ...model, cover: covers[`/src/assets/specimens/${model.slug}.webp`], kind: "model",
 }))
-const activities = [...experimentCards, ...solutionCards].map((item, i) => ({
+const activities = experimentCards.map((item, i) => ({
   ...item, number: i + 1, kind: "deney",
 }))
 const directory = [...activities, ...models]
-const levels = ["9. sınıf", "10. sınıf", "11. sınıf", "12. sınıf", "İleri", "Çözelti masası"]
+const levels = ["9. sınıf", "10. sınıf", "11. sınıf", "12. sınıf", "İleri"]
 // Sürdürülebilirlik bütün sınıflarda geçtiği için kimya kategorilerinin sonunda durur.
 const pairs = [...new Set(directory.map(model => model.discipline + "|" + model.category))].map(key => key.split("|"))
 const categories = disciplines.flatMap(({ slug }) => {
@@ -48,17 +48,14 @@ const fold = (text: string) =>
     </div>
   </div>
   <h1 class="pb-5 pt-4 text-center text-3xl font-bold sm:pb-6 sm:pt-5 md:text-5xl">Sanal Laboratuvar</h1>
-  <div id="kimya-araclari" hidden class="mb-5 flex flex-wrap items-center justify-center gap-3">
-    <div class="grid w-full grid-cols-2 gap-2 sm:w-auto sm:grid-cols-1">
-      <select aria-label="Sınıf" id="sinif" class="h-11 min-w-0 rounded-lg border bg-card px-2 text-sm font-medium shadow-sm">
-        <option value="">Tüm sınıflar</option>
-        {levels.map(level => <option>{level}</option>)}
-      </select>
-      <select aria-label="Konu" id="kimya-konusu" class="h-11 min-w-0 rounded-lg border bg-card px-2 text-sm font-medium shadow-sm sm:hidden">
-        <option value="">Tüm konular</option>
-      </select>
-    </div>
-    <a class="button gap-2 px-4" href="/laboratuvar/kimya"><Icon svg={beaker} class="size-5" />Sanal Kimya Laboratuvarı</a>
+  <div id="kimya-araclari" hidden class="mx-auto mb-5 flex max-w-xl flex-wrap justify-center gap-2">
+    <select aria-label="Sınıf" id="sinif" class="h-11 min-w-0 grow rounded-lg border bg-card px-2 text-sm font-medium shadow-sm sm:grow-0">
+      <option value="">Tüm sınıflar</option>
+      {levels.map(level => <option>{level}</option>)}
+    </select>
+    <select aria-label="Konu" id="kimya-konusu" class="h-11 min-w-0 grow rounded-lg border bg-card px-2 text-sm font-medium shadow-sm sm:grow-0 sm:hidden">
+      <option value="">Tüm konular</option>
+    </select>
   </div>
   <search class="mx-auto mb-5 block max-w-xl">
     <label for="ara" class="sr-only">{disciplines[0].name} modellerinde ara</label>
@@ -141,7 +138,8 @@ const fold = (text: string) =>
     let field = names[params.get("alan")] ? params.get("alan") : first
     const level = document.querySelector("#sinif")
     const topic = document.querySelector("#kimya-konusu")
-    level.value = params.get("sinif") || ""
+    const requestedLevel = params.get("sinif")
+    if ([...level.options].some(option => option.value === requestedLevel)) level.value = requestedLevel
     let category = params.get("konu") || ""
     if (!filters.some(b => b.dataset.of === field && b.dataset.category === category)) category = ""
     input.value = params.get("ara") ?? ""

@@ -3,6 +3,7 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { atlases, publishedAtlases } from "../src/lib/topics.ts"
 import { experiments } from "../src/lib/bench/guided/experiments.js"
+import { experimentCards } from "../src/lib/bench/guided/directory.ts"
 import { BL } from "../src/lib/bench/guided/notes.js"
 
 const lessons = experiments()
@@ -38,9 +39,15 @@ test("Sınıflar, deney kodları, görseller ve sonuç soruları eşleşir", () 
   }
 })
 
-test("Deney ve çözelti kartlarının tümü 616 × 396 piksel", () => {
-  const ids = [...lessons.map((e) => e.id), ...Array.from({ length: 11 }, (_, i) => "cozelti-" + (i + 1))]
-  for (const id of ids) {
+test("Kimya dizininde yalnızca adım adım deneylerin kartları yer alır", () => {
+  assert.deepEqual(
+    experimentCards.map((card) => card.href),
+    lessons.map(({ id }) => "/laboratuvar/kimya?deney=" + id),
+  )
+})
+
+test("Deney kartlarının tümü 616 × 396 piksel", () => {
+  for (const { id } of lessons) {
     const thumb = readFileSync(new URL("../public/kimya/" + id + ".webp", import.meta.url))
     assert.equal(thumb.toString("ascii", 8, 12), "WEBP", id)
     const extended = thumb.toString("ascii", 12, 16) === "VP8X"

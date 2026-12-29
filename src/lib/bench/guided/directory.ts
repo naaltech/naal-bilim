@@ -1,4 +1,3 @@
-import { bottles, reactions } from "../chemistry"
 import { experiments } from "./experiments.js"
 
 // Deneyin müfredat teması ve laboratuvardaki konu filtresi ayrı tutulur.
@@ -31,19 +30,5 @@ export const experimentCards = experiments().map(({ id, ad, am, g, th, dk }) => 
     grade: g === 13 ? "İleri" : g + ". sınıf",
     href: "/laboratuvar/kimya?deney=" + id,
     cover: "/kimya/" + id + ".webp",
-  }
-})
-const quick = [...reactions, { title: "Kontrol deneyi", a: "NaCl" as const, b: "KI" as const }]
-export const solutionCards = quick.map(({ title, a, b }, i) => {
-  const id = i === reactions.length ? -1 : i
-  return {
-    slug: "cozelti-" + (i + 1),
-    discipline: "kimya",
-    category: "Çözeltiler",
-    name: title,
-    description: [bottles[a].formula, bottles[b].formula, bottles[a].name, bottles[b].name, "deney"].join(" "),
-    grade: "Çözelti masası",
-    href: "/laboratuvar/kimya?cozelti=" + id,
-    cover: "/kimya/cozelti-" + (i + 1) + ".webp",
   }
 })

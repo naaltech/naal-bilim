@@ -10,7 +10,7 @@ export const GET: APIRoute = async () => {
     { loc: `${site}/laboratuvar`, changefreq: "monthly", priority: "0.8" },
     { loc: `${site}/tarih`, changefreq: "monthly", priority: "0.8" },
     ...publishedAtlases.map(({ href }) => ({ loc: site + href, changefreq: "monthly", priority: "0.7" })),
-    { loc: `${site}/laboratuvar/kimya`, changefreq: "monthly", priority: "0.8" },
+    { loc: `${site}/laboratuvar?alan=kimya`, changefreq: "monthly", priority: "0.8" },
     { loc: `${site}/periyodik-tablo`, changefreq: "monthly", priority: "0.8" },
     { loc: `${site}/dergi`, changefreq: "monthly", priority: "0.8" },
     { loc: `${site}/basvuru`, changefreq: "monthly", priority: "0.8" },
