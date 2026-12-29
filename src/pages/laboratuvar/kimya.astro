@@ -10,20 +10,27 @@ import trash from "heroicons/24/outline/trash.svg?raw"
 import flask from "heroicons/24/outline/beaker.svg?raw"
 import zoom from "heroicons/24/outline/magnifying-glass-plus.svg?raw"
 import "@/lib/bench/style.css"
+import "@/lib/bench/guided/style.css"
+import { experiments } from "@/lib/bench/guided/experiments.js"
+import search from "heroicons/24/outline/magnifying-glass.svg?raw"
+import check from "heroicons/24/outline/check-circle.svg?raw"
+
+const catalog = experiments()
+const grades = ["Tümü", "9. sınıf", "10. sınıf", "11. sınıf", "12. sınıf", "İleri", "Çözeltiler"]
 
 const name = "Sanal Kimya Laboratuvarı"
 const path = "/laboratuvar/kimya"
 ---
-<Layout title={name + " | NAAL Bilim"} {path} description="Çözeltileri karıştır, oluşan çökeleği, renk değişimini ve gaz çıkışını gözle. İyonları ve denklemleri karşılaştır.">
+<Layout title={name + " | NAAL Bilim"} {path} description="9–12. sınıf ve ileri düzey kimya deneylerini adım adım uygula. Çözeltileri karıştır, ölçüm yap ve sonuçları karşılaştır.">
   <div id="bench">
     <header>
-      <a class="tool back" href="/laboratuvar?alan=kimya" aria-label="Kimya modellerine dön"><Icon svg={icons.previous} class="size-4"/><span>Laboratuvar</span></a>
+      <a class="tool back" href="/laboratuvar?alan=kimya" aria-label="Kimya deneylerine dön"><Icon svg={icons.previous} class="size-4"/><span>Laboratuvar</span></a>
       <h1>{name}</h1>
-      <button class="tool" data-open="experiments"><Icon svg={book} class="size-5"/>Deneyler</button>
+      <button class="tool bg-primary" data-open="experiments"><Icon svg={book} class="size-5"/>Deneyler</button>
       <a class="tool" href="/periyodik-tablo" target="_blank" rel="noopener" aria-label="Periyodik tablo"><Icon svg={table} class="size-5"/><span>Periyodik tablo</span></a>
       <button class="tool" data-open="help" aria-label="Kullanım ve kaynaklar" title="Kullanım ve kaynaklar"><Icon svg={icons.help} class="size-5"/></button>
     </header>
-    <main>
+    <main id="solutions">
       <section id="supplies">
         <div class="line"><h2>Çözeltiler</h2><span>{concentration.toFixed(2).replace(".",",")} mol/L</span></div>
         <div class="shelf">
@@ -87,20 +94,96 @@ const path = "/laboratuvar/kimya"
         </div>
       </section>
     </main>
-    <dialog id="experiments">
-      <form method="dialog"><h2>Deneyler</h2><button aria-label="Kapat"><Icon svg={icons.close} class="size-5"/></button></form>
+    <main id="guided" hidden>
+      <div id="mobile-panels" class="switch" role="group" aria-label="Çalışma alanı">
+        <button data-view="guide" aria-pressed="true">Deney defteri</button>
+        <button data-view="tools" id="mobile-tools">Malzemeler</button>
+      </div>
+      <section class="apparatus" aria-label="Malzemeler ve düzenek">
+        <h2 id="station-name"></h2>
+        <div class="switch" id="shelf-tabs" role="group" aria-label="Malzemeler">
+          <button data-shelf="kim">Kimyasallar</button><button data-shelf="ara">Araçlar</button>
+        </div>
+        <div id="tools"></div>
+      </section>
+      <section class="demonstration" aria-label="Deney masası">
+        <div class="line">
+          <button class="tool" id="return"><Icon svg={icons.previous} class="size-4"/>Çözelti masası</button>
+          <button class="tool" id="snd">Ses kapalı</button>
+          <div id="sp" class="switch" role="group" aria-label="Zaman hızı">
+            {[1,5,20].map(x=><button data-x={x}>{x}×</button>)}
+          </div>
+        </div>
+        <div id="stage">
+          <canvas id="cv" role="img" aria-label="Deney düzeneği. Kapları ve şişeleri sürükleyebilirsin."></canvas>
+          <div id="toast" role="status"></div><div id="eq" aria-live="polite"></div>
+        </div>
+        <div id="bar"></div>
+        <p class="caution">Yalnızca sanal deney içindir. Adımları gerçek malzemelerle uygulama.</p>
+      </section>
+      <section class="guide" aria-label="Deney defteri">
+        <div class="switch" role="group" aria-label="Deney defteri">
+          <button id="guide-tab" data-panel="den">Deney</button>
+          <button data-panel="olc">Ölçüm</button>
+          <button data-panel="not">Defter</button>
+        </div>
+        <div id="pan"></div>
+      </section>
+    </main>
+    <dialog id="experiments" aria-labelledby="catalog-title">
+      <div class="filters">
+        <form method="dialog"><h2 id="catalog-title">Deneyler</h2>
+          <button type="button" class="tool" data-experiment="free"><Icon svg={flask} class="size-4"/>Serbest deney</button>
+          <button aria-label="Kapat"><Icon svg={icons.close} class="size-5"/></button>
+        </form>
+        <label class="finder"><Icon svg={search} class="size-5"/>
+          <input type="search" id="find-experiment" placeholder="Deney, konu veya formül ara" aria-label="Deney ara" />
+        </label>
+        <div class="grade-list" role="group" aria-label="Deney grubu">
+          {grades.map((label,i)=><button data-grade={i===0 ? "all" : i===6 ? "quick" : i+8} aria-pressed={i===0}>{label}</button>)}
+        </div>
+        <div class="line"><span id="match-count" role="status"></span><span id="progress"></span></div>
+      </div>
+      <div class="catalog">
+        {catalog.map(({id,g,ad,am,th,dk}) => (
+          <button data-experiment={id} data-level={g} data-equation={dk}>
+            <img loading="lazy" width="616" height="396" src={`/kimya/${id}.webp`} alt="" />
+            <span>
+              <small>{g===13 ? "İleri" : g+". sınıf"} · {th}</small>
+              <b>{ad}</b>
+              <span>{am}</span>
+              <strong hidden><Icon svg={check} class="size-4"/>Tamamlandı</strong>
+            </span>
+          </button>
+        ))}
+      </div>
+      <section id="quick-list">
+      <h3>Çözelti masası</h3>
       <p>Seçtiğin deneyin ilk çözeltisi etkin behere konur. Bu beherdeki mevcut karışım silinir. Diğer deneyler korunur.</p>
       {reactions.map((r,i) => <button data-recipe={i}>
         <b>{r.title}</b><span>{bottles[r.a].formula} + {bottles[r.b].formula}</span>
       </button>)}
       <button data-recipe="-1"><b>Kontrol deneyi</b><span>NaCl + KI</span></button>
+      </section>
+      <p id="no-match" hidden>Deney bulunamadı. Başka bir sözcük veya sınıf seç.</p>
+      <p id="load-error" role="alert" hidden>Deney yüklenemedi. Bağlantını kontrol edip yeniden dene.</p>
     </dialog>
     <dialog id="help">
       <form method="dialog"><h2>Kullanım ve kaynaklar</h2><button aria-label="Kapat"><Icon svg={icons.close} class="size-5"/></button></form>
+      <h3>Adım adım deneyler</h3>
+      <p>Deneyler menüsünden bir sınıf ve deney seç. Ön bilgiyi oku, ardından Adımlar’a geç. Düzenek ayarlarını değiştir veya seçili kaba malzeme ekle. “Benim için yap” o adımı gösterir. Sonuçtaki soruyu yanıtlayarak kendini sınayabilirsin.</p>
+      <p>Serbest deneyde kapları ve malzemeleri kendin seçebilirsin. Çözelti masasına döndüğünde A, B ve C korunur. Yeni bir deney seçtiğinde önceki düzenek kapanır. Tamamlanan deneyler bu tarayıcıda işaretlenir.</p>
+      <p>Deneyler ve düzenekler Erhan Lafcı’nın Sanal Kimya Laboratuvarı çalışmasından uyarlanmıştır. Ölçümler model verileridir. Bağıl iletkenlik birimsizdir ve çözeltileri karşılaştırmak için kullanılır. Bu simülasyonlar gerçek deney talimatı değildir.</p>
+      <h3>Çözelti masası</h3>
       <p>Bir hacim seç. Şişeye dokun veya şişeyi behere sürükle. En çok iki farklı çözelti kullanabilirsin. Tüplükte A, B veya C’ye dokunarak üç ayrı deney arasında geçiş yap. Tüpler deneylerin küçük birer önizlemesidir.</p>
       <p>Tanecikler sekmesinde tepkimeye giren iyonların en küçük tam sayı oranı ve çözeltide kalan miktarlar gösterilir. H⁺ suda hidratlanmış protonu temsil eder. Çözücü su ve belirteç tanecikleri gösterilmez.</p>
       <p>Model 25 °C’de hacimlerin toplandığını, elektrolitlerin tamamen ayrıştığını ve tepkimelerin tamamlandığını varsayar. Çözünürlük dengesi, hidroliz, kompleksleşme ve gazın suda kalan kısmı hesaba katılmaz. pH yalnız HCl ve NaOH için hesaplanır. Renkler, süreler ve çökelti kalınlığı şematiktir. Bu bir sanal deneydir.</p>
       <h3>Kaynaklar</h3>
+      <ul class="list-disc pl-5 underline">
+        <li><a href="https://openstax.org/books/chemistry/pages/9-2-relating-pressure-volume-amount-and-temperature-the-ideal-gas-law">OpenStax · İdeal gaz yasası</a></li>
+        <li><a href="https://edu.rsc.org/exhibition-chemistry/chemiluminescence-the-oxidation-of-luminol/2020040.article">Royal Society of Chemistry · Luminol</a></li>
+      </ul>
+      <h3>Çözelti masasının kaynakları</h3>
       <ul class="list-disc pl-5 underline">
         <li><a href="https://chemguide.co.uk/14to16/analysis/cations.html">Chemguide · Metal iyonları ve hidroksitler</a></li>
         <li><a href="https://chemguide.co.uk/inorganic/group7/testing.html">Chemguide · Halojenürlerin çöktürülmesi</a></li>
@@ -108,10 +191,13 @@ const path = "/laboratuvar/kimya"
         <li><a href="https://intro.chem.okstate.edu/TCU/Acid%20and%20base%20titration.pdf">Oklahoma Eyalet Üniversitesi · Asit ve baz titrasyonu</a></li>
         <li><a href="https://sites.allegheny.edu/chemistry/files/2023/01/L6S2023EquilibriumProcedure.pdf#page=2">Allegheny College · Bromtimol mavisi</a></li>
       </ul>
-      <h3>Lisans ve Atıf</h3>
+      <h3>Çözelti masası · Lisans ve atıf</h3>
       <p>{modelCitation("kimya",name,Astro.url)}</p>
       <a class="underline" href={ccBy}>Görsel ve metinler · CC BY 4.0</a> · <a class="underline" href={gpl}>Kod · GPLv3</a>
     </dialog>
   </div>
-  <script>import "@/lib/bench/main"</script>
+  <script>
+    import "@/lib/bench/main"
+    import "@/lib/bench/guided/catalog"
+  </script>
 </Layout>

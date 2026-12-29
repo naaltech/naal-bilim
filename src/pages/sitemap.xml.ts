@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro"
 import { ISSUES, entryHref, getIssueEntries } from "@/lib/dergi"
-import { atlases } from "@/lib/topics"
+import { publishedAtlases } from "@/lib/topics"
 
 const site = "https://bilim.naal.org.tr"
 
@@ -9,7 +9,7 @@ export const GET: APIRoute = async () => {
     { loc: site, changefreq: "weekly", priority: "1" },
     { loc: `${site}/laboratuvar`, changefreq: "monthly", priority: "0.8" },
     { loc: `${site}/tarih`, changefreq: "monthly", priority: "0.8" },
-    ...atlases.map(({ href }) => ({ loc: site + href, changefreq: "monthly", priority: "0.7" })),
+    ...publishedAtlases.map(({ href }) => ({ loc: site + href, changefreq: "monthly", priority: "0.7" })),
     { loc: `${site}/laboratuvar/kimya`, changefreq: "monthly", priority: "0.8" },
     { loc: `${site}/periyodik-tablo`, changefreq: "monthly", priority: "0.8" },
     { loc: `${site}/dergi`, changefreq: "monthly", priority: "0.8" },

@@ -456,3 +456,6 @@ export const atlases = entries.map((entry) => ({
   ...entry,
   number: entries.filter((e) => e.discipline === entry.discipline).indexOf(entry) + 1,
 }))
+
+// Eski kimya modellerinin kayıtları, daha önce paylaşılmış adresleri yönlendirmek için korunur.
+export const publishedAtlases = atlases.filter(model => model.discipline !== "kimya")

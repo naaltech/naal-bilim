@@ -1,11 +1,16 @@
 ---
 import Atlas from "@/layouts/Atlas.astro"
-import { topics } from "@/lib/topics"
+import { topics, publishedAtlases } from "@/lib/topics"
 import "@/lib/specimen/style.css"
 
 export function getStaticPaths() {
-  return topics.map(([slug, , , description]) => ({ params: { slug }, props: { description } }))
+  const published = new Set(publishedAtlases.map(model => model.slug))
+  return topics.map(([slug, , , description]) => ({
+    params: { slug },
+    props: { description, archived: !published.has(slug) },
+  }))
 }
+if (Astro.props.archived) return Astro.redirect("/laboratuvar?alan=kimya", 301)
 const { description } = Astro.props
 const marks = import.meta.glob<string>("/src/assets/specimens/marks/*.svg", {
   query: "?inline", import: "default", eager: true,
