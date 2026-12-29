@@ -31,76 +31,94 @@ const map = L.map("map", {
 })
 const canvas = document.createElement("canvas")
 el("map").append(canvas)
-const ctx = canvas.getContext("2d")!
+const ctx = canvas.getContext("2d", { alpha: false })!
 const relief = new Image()
-relief.src = "/tarih-veri/relief.webp"
+relief.src = "/tarih-veri/relief-4096.webp"
+const detail = new Image()
+detail.onload = repaint
 let land: Path2D
-type Row = [string, number, number, number, string]
+type Row<T> = [string, number, number, number, T]
 type State = { name: string; x: number; y: number; area: number; path: Path2D; color: string }
 let states: State[] = []
 const cache = new Map<number, Promise<State[]>>()
 const palette = [
-  "#d1c59d",
-  "#d4a98f",
-  "#d7bc8a",
-  "#adc5af",
-  "#d4b6ac",
-  "#abbfca",
-  "#dec89d",
-  "#c1b7cf",
-  "#bfd0aa",
-  "#dfb691",
+  "#dedaa7",
+  "#efbba1",
+  "#f4d797",
+  "#addec5",
+  "#f5c3c4",
+  "#abd3e5",
+  "#ead5ad",
+  "#cfbfed",
+  "#c9e2a9",
+  "#fbc792",
 ]
 const paints: Record<string, string> = {
-  "Rus İmparatorluğu": "#b3cba9",
-  Rusya: "#b3cba9",
-  "Osmanlı Devleti": "#edbd7d",
-  İran: "#ccb3cd",
-  Almanya: "#95b3ba",
-  "Avusturya-Macaristan": "#dfad97",
-  "Birleşik Krallık": "#e3aca6",
-  Fransa: "#a5bcd9",
-  İspanya: "#ebd099",
-  İtalya: "#b3cb98",
-  Mısır: "#c9bb99",
-  Cezayir: "#d6b69b",
-  Libya: "#bfd0ab",
-  Fas: "#d3aeae",
-  İsveç: "#e6cc96",
-  Norveç: "#d2afab",
-  "Britanya Hindistanı": "#dcae9b",
-  Çin: "#e5cc94",
-  "Bizans İmparatorluğu": "#c4a9c7",
-  "Anadolu Selçukluları": "#e3b478",
-  "Büyük Selçuklular": "#a0c4ab",
-  "Doğu Roma": "#c4a9c7",
-  Safeviler: "#aec6b0",
-  Memlûkler: "#a2c2ae",
-  "Pers İmparatorluğu": "#dcb682",
-  Afganistan: "#baced3",
+  "Rus İmparatorluğu": "#b0ddbe",
+  Rusya: "#b0ddbe",
+  "Osmanlı Devleti": "#ffda7d",
+  İran: "#d7beeb",
+  Almanya: "#94ccd5",
+  "Avusturya-Macaristan": "#f7b49a",
+  "Birleşik Krallık": "#f6acbd",
+  Fransa: "#a4c9f2",
+  İspanya: "#f4d393",
+  İtalya: "#b3db9d",
+  Mısır: "#e5c6a4",
+  Cezayir: "#eec2a4",
+  Libya: "#bdd8a3",
+  Fas: "#edb2b8",
+  İsveç: "#ffe19f",
+  Norveç: "#ebb5b0",
+  "Britanya Hindistanı": "#f3b79f",
+  Çin: "#ffe09a",
+  "Bizans İmparatorluğu": "#cbb1de",
+  "Anadolu Selçukluları": "#f7c675",
+  "Büyük Selçuklular": "#a1dbbb",
+  "Doğu Roma": "#cbb1de",
+  Safeviler: "#9fceb8",
+  Memlûkler: "#90cdb7",
+  "Pers İmparatorluğu": "#f2c386",
+  Afganistan: "#b7d6e3",
 }
 async function data(file: string) {
   const r = await fetch("/tarih-veri/" + file + ".json")
   if (!r.ok) throw Error(file)
   return r.json()
 }
+function state([name, x, y, area, d]: Row<string | number>, paths?: Path2D[]): State {
+  return {
+    name,
+    x,
+    y,
+    area,
+    path: typeof d === "string" ? new Path2D(d) : paths![d],
+    color:
+      paints[name] || palette[Array.from(name).reduce((a, b) => a + b.charCodeAt(0), 0) % palette.length],
+  }
+}
+let recent: Promise<Record<number, State[]>> | undefined
+async function recentYears() {
+  const pack: { paths: string[]; years: Record<number, Row<number>[]> } = await data("1911-1918")
+  const paths = pack.paths.map((d) => new Path2D(d))
+  const years: Record<number, State[]> = {}
+  for (const [year, rows] of Object.entries(pack.years))
+    years[Number(year)] = rows.map((row) => state(row, paths))
+  return years
+}
 function load(year: number) {
+  if (year >= 1911) {
+    recent ??= recentYears().catch((e) => {
+      recent = undefined
+      throw e
+    })
+    return recent.then((years) => years[year])
+  }
   if (!cache.has(year))
     cache.set(
       year,
       data(String(year))
-        .then((rows: Row[]) =>
-          rows.map(([name, x, y, area, d]) => ({
-            name,
-            x,
-            y,
-            area,
-            path: new Path2D(d),
-            color:
-              paints[name] ||
-              palette[Array.from(name).reduce((a, b) => a + b.charCodeAt(0), 0) % palette.length],
-          })),
-        )
+        .then((rows: Row<string>[]) => rows.map((row) => state(row)))
         .catch((e) => {
           cache.delete(year)
           throw e
@@ -177,48 +195,101 @@ let targets: { x: number; y: number; id: number; count: number }[] = []
 let tip: L.Tooltip | undefined
 let request = 0,
   overview = false
+// Görünen alanın çevresini de çiz. Sürüklerken aynı yüzeyi taşı ve kenara
+// yaklaşıldığında yeni merkez etrafında tekrar çiz.
+let frame: { center: L.LatLng; scale: number; padX: number; padY: number } | undefined
+let redrawTimer = 0
+let shiftX = 0,
+  shiftY = 0,
+  ratio = 1
+let zooming = false
+let moving = false
+let loading = true
+let scrubbing = false
 function repaint() {
   if (!request)
     request = requestAnimationFrame(() => {
       request = 0
-      draw()
+      if (!loading && land) draw()
     })
 }
+function moveFrame() {
+  if (!frame || loading || request) return
+  const { x: w, y: h } = map.getSize()
+  const center = map.getCenter(),
+    scale = 2 ** map.getZoom()
+  ratio = scale / frame.scale
+  if (ratio !== 1) zooming = true
+  shiftX = ((1 - ratio) * w) / 2 + (frame.center.lng - center.lng) * scale
+  shiftY = ((1 - ratio) * h) / 2 + (center.lat - frame.center.lat) * scale
+  const left = shiftX - frame.padX * ratio,
+    top = shiftY - frame.padY * ratio
+  canvas.style.transform = "translate3d(" + left + "px," + top + "px,0) scale(" + ratio + ")"
+  const marginX = Math.abs(shiftX + ((ratio - 1) * w) / 2) + ((1 - ratio) * w) / 2
+  const marginY = Math.abs(shiftY + ((ratio - 1) * h) / 2) + ((1 - ratio) * h) / 2
+  if (marginX > frame.padX * ratio * 0.85 || marginY > frame.padY * ratio * 0.85 || ratio > 2.1) repaint()
+}
+function settle() {
+  moving = false
+  if (loading) return
+  clearTimeout(redrawTimer)
+  if (zooming) {
+    // Tekerlek ve iki parmakla yakınlaştırma bitince tam çözünürlüğe dön.
+    redrawTimer = window.setTimeout(() => {
+      zooming = false
+      repaint()
+    }, 160)
+  } else if (shiftX || shiftY) repaint()
+}
 function draw() {
-  if (!land || !map.getCenter()) return
-  const m = selected(),
-    w = el("map").clientWidth,
-    h = el("map").clientHeight,
-    dpr = Math.min(devicePixelRatio, 2)
-  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-    canvas.width = w * dpr
-    canvas.height = h * dpr
-    canvas.style.width = w + "px"
-    canvas.style.height = h + "px"
+  const m = selected()
+  const { x: w, y: h } = map.getSize()
+  if (!w || !h || !states.length) return
+  const padX = scrubbing ? 0 : Math.round(Math.min(214, w * 0.23))
+  const padY = scrubbing ? 0 : Math.round(Math.min(140, h * 0.23))
+  const width = w + 2 * padX,
+    height = h + 2 * padY
+  const dpr = Math.min(
+    devicePixelRatio,
+    scrubbing || zooming ? 1 : 2,
+    Math.sqrt(4_800_000 / (width * height)),
+  )
+  const pw = Math.round(width * dpr),
+    ph = Math.round(height * dpr)
+  if (canvas.width !== pw || canvas.height !== ph) {
+    canvas.width = pw
+    canvas.height = ph
+    canvas.style.width = width + "px"
+    canvas.style.height = height + "px"
   }
+  canvas.hidden = false
   const center = map.getCenter(),
     sx = 2 ** map.getZoom(),
     sy = sx * scaleY
+  frame = { center, scale: sx, padX, padY }
+  shiftX = shiftY = 0
+  ratio = 1
+  canvas.style.transform = "translate3d(" + -padX + "px," + -padY + "px,0)"
   const ox = w / 2 - center.lng * sx,
     oy = h / 2 + center.lat * sx
   const xy = (x: number, y: number) => [ox + x * sx, oy - y * sy]
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-  ctx.fillStyle = enabled(3) ? "#bcd6dc" : "#d3eff6"
-  ctx.fillRect(0, 0, w, h)
+  ctx.setTransform(pw / width, 0, 0, ph / height, (padX * pw) / width, (padY * ph) / height)
+  ctx.fillStyle = enabled(3) ? "#d6ecf0" : "#e9ffff"
+  ctx.fillRect(-padX, -padY, width, height)
   ctx.save()
   ctx.translate(ox, oy)
   ctx.scale(sx, sy)
-  ctx.fillStyle = "#d3eff6"
+  ctx.fillStyle = "#e9ffff"
   ctx.fillRect(-180, -90, 360, 180)
   ctx.lineJoin = "round"
   ctx.lineWidth = 1 / sx
-  ctx.fillStyle = "#e9e2cf"
-  ctx.strokeStyle = "#799796"
+  ctx.fillStyle = "#f0ede3"
+  ctx.strokeStyle = "#7f9897"
   ctx.fill(land, "evenodd")
   ctx.stroke(land)
   if (enabled(0)) {
     ctx.lineWidth = 0.8 / sx
-    ctx.strokeStyle = "#716352"
+    ctx.strokeStyle = "#5e635f"
     for (const s of states) {
       ctx.fillStyle = s.color
       ctx.fill(s.path, "evenodd")
@@ -227,8 +298,24 @@ function draw() {
   }
   if (enabled(3) && relief.naturalWidth) {
     ctx.globalCompositeOperation = "multiply"
-    ctx.globalAlpha = 0.55
-    ctx.drawImage(relief, -180, -90, 360, 180)
+    ctx.globalAlpha = 0.42
+    const zoomed = sx > 14 && !scrubbing && !zooming && !moving
+    if (zoomed && !detail.src) detail.src = "/tarih-veri/relief.webp"
+    const raster = zoomed && detail.naturalWidth ? detail : relief
+    const x = (-padX - ox) / sx,
+      y = (-padY - oy) / sy
+    const k = raster.naturalWidth / 360
+    ctx.drawImage(
+      raster,
+      (180 + x) * k,
+      (90 + y) * k,
+      (width / sx) * k,
+      (height / sy) * k,
+      x,
+      y,
+      width / sx,
+      height / sy,
+    )
     ctx.globalCompositeOperation = "source-over"
     ctx.globalAlpha = 1
   }
@@ -243,7 +330,7 @@ function draw() {
     ctx.lineTo(180, y)
   }
   ctx.lineWidth = 0.65 / sx
-  ctx.strokeStyle = "#33565032"
+  ctx.strokeStyle = "#37556323"
   ctx.stroke()
   ctx.restore()
   ctx.textAlign = "center"
@@ -330,13 +417,13 @@ function draw() {
             .sort((a, b) => Math.abs(text.length / 2 - a) - Math.abs(text.length / 2 - b))[0]
           lines = [text.slice(0, split + (text[split] === "-" ? 1 : 0)), text.slice(split + 1)]
         }
-        ctx.font = "600 " + font + 'px "Source Serif 4 Variable",serif'
-        ctx.letterSpacing = Math.min(4, size / 88) + "px"
+        ctx.font = "670 " + font + 'px "Geist Variable",sans-serif'
+        ctx.letterSpacing = Math.min(3, size / 114) + "px"
         const width = Math.max(...lines.map((line) => ctx.measureText(line).width))
         if (width > size * 1.65 || !reserve(x, y, width, lines.length * font * 1.18)) continue
-        ctx.strokeStyle = "#fff9ed98"
+        ctx.strokeStyle = "#ffffffa8"
         ctx.lineWidth = 2.3
-        ctx.fillStyle = "#342e27"
+        ctx.fillStyle = "#212421"
         lines.forEach((line, i) => {
           const yy = y + (i - (lines.length - 1) / 2) * font * 1.16
           ctx.strokeText(line, x, yy)
@@ -347,8 +434,8 @@ function draw() {
       const [x, y] = xy(lon, lat)
       if (sx < min) continue
       ctx.letterSpacing = (min < 7 ? 3 : 1.4) + "px"
-      ctx.font = "italic " + (min < 7 ? 19 : 14) + "px Georgia,serif"
-      ctx.fillStyle = "#36667a"
+      ctx.font = "italic " + (min < 7 ? 19 : 14) + 'px "Source Serif 4 Variable",serif'
+      ctx.fillStyle = "#457686"
       if (reserve(x, y, ctx.measureText(name).width, 16)) ctx.fillText(name, x, y)
     }
     ctx.letterSpacing = "0px"
@@ -360,7 +447,7 @@ function draw() {
         const width = ctx.measureText(name).width
         if (!reserve(x + width / 2 + 2, y, width + 10, 12)) continue
         ctx.fillStyle = "#272e30"
-        ctx.strokeStyle = "#fffdf2"
+        ctx.strokeStyle = "#ffffff"
         ctx.lineWidth = 1.5
         ctx.beginPath()
         ctx.arc(x, y, 3.1, 0, Math.PI * 2)
@@ -381,7 +468,7 @@ function draw() {
     ctx.shadowColor = "#522c2370"
     ctx.shadowBlur = 5
     ctx.shadowOffsetY = 2
-    ctx.fillStyle = treaty ? "#086758" : "#bc392b"
+    ctx.fillStyle = treaty ? "#096933" : "#bc392b"
     ctx.fill()
     ctx.shadowColor = "transparent"
     ctx.strokeStyle = "white"
@@ -434,13 +521,40 @@ function fit(reset = false) {
   const lat0 = m.year === 1914 ? 41 : cy - 1 + (wide ? 0 : 4)
   map.setView(latlng(lon0, lat0), Math.log2(factor), { animate: false })
 }
-map.on("move zoom resize", repaint)
+map.on("movestart", () => {
+  moving = true
+  clearTimeout(redrawTimer)
+})
+map.on("move", moveFrame)
+map.on("moveend", settle)
 map.on("movestart", () => tip?.remove())
-const hit = (pt: L.Point) => targets.find((t) => Math.hypot(t.x - pt.x, t.y - pt.y) < 17)
+const hit = (pt: L.Point) =>
+  targets.find((t) => Math.hypot(t.x * ratio + shiftX - pt.x, t.y * ratio + shiftY - pt.y) < 17 * ratio)
+const frontName = el("front-name")
+function clearFrontName() {
+  frontName.hidden = true
+  el("map").style.cursor = ""
+}
+map.on("movestart mouseout click", clearFrontName)
 map.on("mousemove", (e) => {
+  if (moving) return
   const t = hit(e.containerPoint)
-  el("map").style.cursor = t ? "pointer" : ""
-  el("map").title = t ? (t.count > 1 ? t.count + " konuma yakınlaş" : selected().places[t.id][0]) : ""
+  if (!t) {
+    if (!frontName.hidden) clearFrontName()
+    return
+  }
+  if (!frontName.hidden && frontName.dataset.id === String(t.id)) return
+  frontName.dataset.id = String(t.id)
+  tip?.remove()
+  el("map").style.cursor = "pointer"
+  frontName.textContent = t.count > 1 ? t.count + " konuma yakınlaş" : selected().places[t.id][0]
+  frontName.hidden = false
+  const half = frontName.offsetWidth / 2 + 6
+  const x = Math.max(half, Math.min(t.x * ratio + shiftX, map.getSize().x - half))
+  const ty = t.y * ratio + shiftY
+  const y = ty > frontName.offsetHeight + 26 ? ty - 21 : ty + 21 + frontName.offsetHeight
+  frontName.style.left = x + "px"
+  frontName.style.top = y + "px"
 })
 map.on("click", (e) => {
   const t = hit(e.containerPoint)
@@ -494,6 +608,7 @@ map.on("zoomend", legend)
 layers.forEach(
   (l) =>
     (l.onchange = () => {
+      clearFrontName()
       tip?.remove()
       legend()
       repaint()
@@ -507,10 +622,14 @@ on("collapse", () => {
 })
 let token = 0
 async function show(next: number, center = true) {
+  clearFrontName()
   const id = ++token
   index = next
   const m = selected()
   tip?.remove()
+  loading = true
+  clearTimeout(redrawTimer)
+  zooming = false
   states = []
   targets = []
   el("event").textContent = m.name
@@ -521,26 +640,34 @@ async function show(next: number, center = true) {
   el("year").classList.toggle("bc", m.year < 0)
   el("archive").hidden = m.year !== 1914
   el("status").hidden = true
+  const slow = window.setTimeout(() => {
+    if (id !== token) return
+    canvas.hidden = true
+    el("status").textContent = "Harita yükleniyor…"
+    el("status").hidden = false
+  }, 180)
   range.value = String(index)
   range.setAttribute("aria-valuetext", dates(m.year) + " " + m.name)
   el("rail").style.setProperty("--pos", (100 * index) / Number(range.max) + "%")
+  const spacing = el("rail").clientWidth / Number(range.max)
   el("ticks")
     .querySelectorAll("button")
     .forEach((btn, i) => {
       btn.classList.toggle("current", i === index)
       btn.classList.toggle("past", i <= index)
-      const distance = (Math.abs(index - i) * el("rail").clientWidth) / Number(range.max)
+      const distance = Math.abs(index - i) * spacing
       btn.classList.toggle("near", distance > 0 && distance < (grade === 9 ? 53 : 36))
     })
   ;(el("back") as HTMLButtonElement).disabled = !index
   ;(el("next") as HTMLButtonElement).disabled = index === Number(range.max)
   legend()
-  if (center) fit(overview)
-  repaint()
   try {
     const [rows] = await Promise.all([load(m.map), base])
     if (id !== token) return
+    el("status").hidden = true
     states = rows
+    if (center) fit(overview)
+    loading = false
     repaint()
     for (const step of [1, -1]) {
       const nearby = periods[grade][index + step]
@@ -548,9 +675,13 @@ async function show(next: number, center = true) {
     }
   } catch {
     if (id !== token) return
+    loading = false
+    canvas.hidden = true
     stop()
     el("status").textContent = "Harita yüklenemedi. Sayfayı yenileyin."
     el("status").hidden = false
+  } finally {
+    clearTimeout(slow)
   }
 }
 function marks() {
@@ -620,10 +751,21 @@ on("next", () => {
   stop()
   show(index + 1)
 })
+let scrubTimer = 0
+function finishScrub() {
+  if (!scrubbing) return
+  clearTimeout(scrubTimer)
+  scrubbing = false
+  repaint()
+}
 range.oninput = () => {
   stop()
+  scrubbing = true
+  clearTimeout(scrubTimer)
+  scrubTimer = window.setTimeout(finishScrub, 140)
   show(range.valueAsNumber)
 }
+range.onchange = finishScrub
 function open(section: string) {
   stop()
   options(false)
@@ -706,7 +848,9 @@ document.onkeydown = (e) => {
   if (e.key === "Escape") options(false)
 }
 new ResizeObserver(() => {
-  map.invalidateSize()
+  const size = map.getSize()
+  if (size.x === el("map").clientWidth && size.y === el("map").clientHeight) return
+  map.invalidateSize({ pan: false })
   marks()
   show(index)
 }).observe(el("stage"))
