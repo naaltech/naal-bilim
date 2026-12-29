@@ -8,6 +8,7 @@ export const GET: APIRoute = async () => {
   const urls: { loc: string; changefreq: string; priority: string }[] = [
     { loc: site, changefreq: "weekly", priority: "1" },
     { loc: `${site}/laboratuvar`, changefreq: "monthly", priority: "0.8" },
+    { loc: `${site}/tarih`, changefreq: "monthly", priority: "0.8" },
     ...atlases.map(({ href }) => ({ loc: site + href, changefreq: "monthly", priority: "0.7" })),
     { loc: `${site}/laboratuvar/kimya`, changefreq: "monthly", priority: "0.8" },
     { loc: `${site}/periyodik-tablo`, changefreq: "monthly", priority: "0.8" },
