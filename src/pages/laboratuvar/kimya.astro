@@ -4,6 +4,7 @@ import Icon from "@/components/Icon.astro"
 import { icons } from "@/lib/atlas/icons"
 import { ccBy, gpl, modelCitation } from "@/lib/atlas/license"
 import book from "heroicons/24/outline/book-open.svg?raw"
+import cube from "heroicons/24/outline/cube.svg?raw"
 import table from "heroicons/24/outline/table-cells.svg?raw"
 import "@/lib/bench/style.css"
 import "@/lib/bench/guided/style.css"
@@ -23,6 +24,7 @@ const path = "/laboratuvar/kimya"
       <a class="tool back" href="/laboratuvar?alan=kimya" aria-label="Kimya deneylerine dön"><Icon svg={icons.previous} class="size-4"/><span>Laboratuvar</span></a>
       <h1>{name}</h1>
       <button class="tool bg-primary" data-open="experiments"><Icon svg={book} class="size-5"/>Deneyler</button>
+      <a class="tool" href="/laboratuvar/organik" aria-label="Organik Kimya 3B"><Icon svg={cube} class="size-5"/><span>Organik 3B</span></a>
       <a class="tool" href="/periyodik-tablo" target="_blank" rel="noopener" aria-label="Periyodik tablo"><Icon svg={table} class="size-5"/><span>Periyodik tablo</span></a>
       <button class="tool" data-open="help" aria-label="Kullanım ve kaynaklar" title="Kullanım ve kaynaklar"><Icon svg={icons.help} class="size-5"/></button>
     </header>

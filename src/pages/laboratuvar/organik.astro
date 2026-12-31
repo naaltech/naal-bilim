@@ -1,0 +1,69 @@
+---
+import Layout from "@/layouts/Layout.astro"
+import Icon from "@/components/Icon.astro"
+import { icons } from "@/lib/atlas/icons"
+import { ccBy, gpl, modelCitation } from "@/lib/atlas/license"
+import { experiments } from "@/lib/bench/guided/experiments.js"
+import { lessons } from "@/lib/organic/content"
+import { sections } from "@/lib/organic/panel"
+import beaker from "heroicons/24/outline/beaker.svg?raw"
+import plus from "heroicons/24/outline/plus.svg?raw"
+import minus from "heroicons/24/outline/minus.svg?raw"
+import reset from "heroicons/24/outline/arrow-path.svg?raw"
+import "@/lib/bench/style.css"
+import "@/lib/organic/style.css"
+
+const name = "Organik Kimya 3B"
+const path = "/laboratuvar/organik"
+const wanted = new Set(lessons.flatMap(({ ids }) => ids))
+const items = Object.fromEntries(
+  experiments().filter(({ id }) => wanted.has(id)).map(({ id, ad, am }) => [id, { id, name: ad, text: am }]),
+)
+---
+<Layout title={name + " | NAAL Bilim"} {path} description="224 organik molekülü üç boyutlu incele. İzomerleri karşılaştır, hibritleşmeyi ve VSEPR geometrilerini gör, tepkimeleri adım adım izle, kendi molekülünü kur.">
+  <div id="bench">
+    <header>
+      <a class="tool back" href="/laboratuvar?alan=kimya" aria-label="Kimya deneylerine dön"><Icon svg={icons.previous} class="size-4"/><span>Laboratuvar</span></a>
+      <h1>{name}</h1>
+      <a class="tool" href="/laboratuvar/kimya?deney=eteney" aria-label="Deney masası"><Icon svg={beaker} class="size-5"/><span>Deney masası</span></a>
+      <button class="tool" id="organic-help-open" aria-label="Kullanım ve kaynaklar" title="Kullanım ve kaynaklar"><Icon svg={icons.help} class="size-5"/></button>
+    </header>
+    <main id="organic" hidden>
+      <nav class="switch sections" aria-label="Organik kimya bölümleri">
+        {sections.map(([id, label]) => <button data-section={id}>{label}</button>)}
+      </nav>
+      <section class="viewer" aria-label="3B görünüm">
+        <div id="organic-stage">
+          <canvas id="organic-view" aria-hidden="true"></canvas>
+          <canvas id="organic-labels" tabindex="0" role="img" aria-label="Üç boyutlu molekül. Döndürmek için sürükle ya da ok tuşlarını kullan. Artı ve eksi tuşlarıyla yakınlaştır. Ölçmek için atomlara dokun."></canvas>
+          <div class="title"><h2 id="organic-title"></h2><p id="organic-detail"></p></div>
+          <div class="zoom">
+            <button data-act="zoom" data-value="1" aria-label="Yakınlaştır"><Icon svg={plus} class="size-5"/></button>
+            <button data-act="zoom" data-value="-1" aria-label="Uzaklaştır"><Icon svg={minus} class="size-5"/></button>
+            <button data-act="reset" data-value="" aria-label="Görünümü sıfırla"><Icon svg={reset} class="size-5"/></button>
+          </div>
+          <div id="cloud-key" hidden><span>δ⁻ elektronca zengin</span><i></i><span>δ⁺</span></div>
+          <p id="organic-caption" role="status"></p>
+          <p class="failed" role="alert">3B görünüm bu tarayıcıda açılamadı. Metinleri ve yapı formüllerini kullanmaya devam edebilirsin.</p>
+        </div>
+        <div id="organic-tools" aria-label="Görünüm ayarları" role="group"></div>
+      </section>
+      <section id="organic-panel" aria-label="Bölüm içeriği" tabindex="-1"></section>
+    </main>
+    <dialog id="organic-help" aria-labelledby="organic-help-title">
+      <form method="dialog"><h2 id="organic-help-title">Kullanım ve kaynaklar</h2><button aria-label="Kapat"><Icon svg={icons.close} class="size-5"/></button></form>
+      <p>Üstteki sekmelerden bir bölüm seç. Modeli sürükleyerek döndür, tekerlekle ya da iki parmakla yakınlaştır. Bir atoma dokununca bilgisi, iki atoma dokununca uzaklık, üç atoma dokununca açı görünür. Tekli bir bağa dokunarak onu döndürebilirsin.</p>
+      <p>Bölümler, metinler ve molekül verileri Erhan Lafcı’nın Sanal Kimya Laboratuvarı çalışmasından uyarlanmıştır. Bağ uzunlukları ve açılar model verileridir. Tepkime canlandırmaları başlangıcı ve sonucu gösterir, ayrıntılı mekanizma değildir. Elektron bulutunun renkleri yaklaşık kısmi yüklere göre hesaplanır.</p>
+      <h3>Lisans ve atıf</h3>
+      <p>{modelCitation("organik", name, Astro.url)}</p>
+      <a class="underline" href={ccBy}>Görsel ve metinler · CC BY 4.0</a> · <a class="underline" href={gpl}>Kod · GPLv3</a>
+    </dialog>
+    <script is:inline type="application/json" id="organic-lessons" set:html={JSON.stringify(items).replace(/</g, "\\u003c")} />
+  </div>
+  <script>
+    import "@/lib/organic/app.js"
+    const help = document.querySelector<HTMLDialogElement>("#organic-help")!
+    document.querySelector<HTMLButtonElement>("#organic-help-open")!.onclick = () => help.showModal()
+    help.onclick = (event) => { if (event.target === help) help.close() }
+  </script>
+</Layout>

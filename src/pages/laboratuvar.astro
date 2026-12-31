@@ -1,6 +1,7 @@
 ---
 import beaker from "heroicons/24/outline/beaker.svg?raw"
 import arrowsOut from "heroicons/24/outline/arrows-pointing-out.svg?raw"
+import cube from "heroicons/24/outline/cube.svg?raw"
 import magnifier from "heroicons/24/outline/magnifying-glass.svg?raw"
 import Icon from "@/components/Icon.astro"
 import Header from "@/components/Header.astro"
@@ -11,6 +12,7 @@ import { toRoman } from "@/lib/supabase"
 import { bodyParts, ccBy, gpl, lung } from "@/lib/atlas/license"
 import { publishedAtlases, disciplines } from "@/lib/topics"
 import { experimentCards } from "@/lib/bench/guided/directory"
+import { organicCards } from "@/lib/organic/cards"
 
 const covers = import.meta.glob<string>("/src/assets/specimens/*.webp", {
   query: "?url", import: "default", eager: true,
@@ -22,7 +24,10 @@ const models = publishedAtlases.map(model => ({
 const activities = experimentCards.map((item, i) => ({
   ...item, number: i + 1, kind: "deney",
 }))
-const directory = [...activities, ...models]
+const organic = organicCards.map((item, i) => ({
+  ...item, number: activities.length + i + 1, kind: "organik",
+}))
+const directory = [...activities, ...organic, ...models]
 // Sınıf seçimi olan alanlar ve o alanda modeli ya da deneyi bulunan sınıflar.
 const levels = Object.fromEntries(["biyoloji", "kimya"].map(slug => [slug,
   ["9. sınıf", "10. sınıf", "11. sınıf", "12. sınıf", "İleri"].filter(level =>
@@ -90,6 +95,7 @@ const fold = (text: string) =>
             <NumberTag index={model.number - 1}>{toRoman(model.number)}</NumberTag>
             {model.grade && <span class="text-xs font-medium text-muted-foreground">{model.grade}</span>}
             {model.kind==="deney" && <span class="flex items-center gap-1 text-xs font-medium"><Icon svg={beaker} class="size-3.5"/>Deney</span>}
+            {model.kind==="organik" && <span class="flex items-center gap-1 text-xs font-medium"><Icon svg={cube} class="size-3.5"/>3B</span>}
             <Icon svg={arrowsOut} class="ml-auto h-4 w-4 text-muted-foreground" />
           </div>
           <img src={model.cover} alt="" width="616" height="396"
@@ -186,7 +192,7 @@ const fold = (text: string) =>
           else if (!matchesLevel(card)) otherLevels++
         }
       }
-      input.placeholder = field === "kimya" ? "Kimya deneylerinde ara" : names[field] + " modellerinde ara"
+      input.placeholder = field === "kimya" ? "Kimya laboratuvarında ara" : names[field] + " modellerinde ara"
       input.labels[0].textContent = input.placeholder
       empty.hidden = shown > 0
       const suggest = (text, action) => {
