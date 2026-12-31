@@ -23,7 +23,11 @@ const activities = experimentCards.map((item, i) => ({
   ...item, number: i + 1, kind: "deney",
 }))
 const directory = [...activities, ...models]
-const levels = ["9. sınıf", "10. sınıf", "11. sınıf", "12. sınıf", "İleri"]
+// Sınıf seçimi olan alanlar ve o alanda modeli ya da deneyi bulunan sınıflar.
+const levels = Object.fromEntries(["biyoloji", "kimya"].map(slug => [slug,
+  ["9. sınıf", "10. sınıf", "11. sınıf", "12. sınıf", "İleri"].filter(level =>
+    directory.some(item => item.discipline === slug && item.grade === level)),
+]))
 // Sürdürülebilirlik bütün sınıflarda geçtiği için kimya kategorilerinin sonunda durur.
 const pairs = [...new Set(directory.map(model => model.discipline + "|" + model.category))].map(key => key.split("|"))
 const categories = disciplines.flatMap(({ slug }) => {
@@ -48,12 +52,12 @@ const fold = (text: string) =>
     </div>
   </div>
   <h1 class="pb-5 pt-4 text-center text-3xl font-bold sm:pb-6 sm:pt-5 md:text-5xl">Sanal Laboratuvar</h1>
-  <div id="kimya-araclari" hidden class="mx-auto mb-5 flex max-w-xl flex-wrap justify-center gap-2">
+  <div id="araclar" class="mx-auto mb-5 flex max-w-xl flex-wrap justify-center gap-2">
     <select aria-label="Sınıf" id="sinif" class="h-11 min-w-0 grow rounded-lg border bg-card px-2 text-sm font-medium shadow-sm sm:grow-0">
       <option value="">Tüm sınıflar</option>
-      {levels.map(level => <option>{level}</option>)}
+      {levels[first].map(level => <option>{level}</option>)}
     </select>
-    <select aria-label="Konu" id="kimya-konusu" class="h-11 min-w-0 grow rounded-lg border bg-card px-2 text-sm font-medium shadow-sm sm:grow-0 sm:hidden">
+    <select aria-label="Konu" id="konu" class="h-11 min-w-0 grow rounded-lg border bg-card px-2 text-sm font-medium shadow-sm sm:grow-0 sm:hidden">
       <option value="">Tüm konular</option>
     </select>
   </div>
@@ -122,7 +126,7 @@ const fold = (text: string) =>
       <li>Beyin ve göz modellerinde kullanılan <a class="underline" href="https://www.templateflow.org/templates/fsaverage/">fsaverage</a> verileri uyarlandı. Bu veriler için <a class="underline" href="/beyin/FreeSurfer.txt">FreeSurfer lisansı</a> geçerlidir.</li>
     </ul>
   </details>
-  <script is:inline define:vars={{ names: Object.fromEntries(disciplines.map(d => [d.slug, d.name])), first }}>
+  <script is:inline define:vars={{ names: Object.fromEntries(disciplines.map(d => [d.slug, d.name])), first, levels }}>
     // Sayfa çizilmeden önce çalışır; adres çubuğundaki alan doğrudan açılır.
     const fold = (text) =>
       text.toLocaleLowerCase("tr-TR").replace(/ı/g, "i").normalize("NFKD").replace(/[̀-ͯ]/g, "")
@@ -137,37 +141,36 @@ const fold = (text: string) =>
     const params = new URLSearchParams(location.search)
     let field = names[params.get("alan")] ? params.get("alan") : first
     const level = document.querySelector("#sinif")
-    const topic = document.querySelector("#kimya-konusu")
-    const requestedLevel = params.get("sinif")
-    if ([...level.options].some(option => option.value === requestedLevel)) level.value = requestedLevel
+    const topic = document.querySelector("#konu")
+    // İlk seçenek ("Tüm sınıflar", "Tüm konular") yerinde kalır.
+    const fill = (select, values) => {
+      select.options.length = 1
+      for (const value of values) select.add(new Option(value, value))
+    }
+    fill(level, levels[field] ?? [])
+    if (levels[field]?.includes(params.get("sinif"))) level.value = params.get("sinif")
     let category = params.get("konu") || ""
     if (!filters.some(b => b.dataset.of === field && b.dataset.category === category)) category = ""
     input.value = params.get("ara") ?? ""
     function save() {
       const query = new URLSearchParams({ alan: field })
       if (input.value.trim()) query.set("ara", input.value.trim())
-      if (field === "kimya") {
+      if (levels[field]) {
         if (level.value) query.set("sinif",level.value)
         if (category) query.set("konu", category)
       }
       history.replaceState(null, "", "?" + query + location.hash)
     }
     function render() {
-      document.querySelector("#kimya-araclari").hidden = field !== "kimya"
-      const matchesLevel = card => field !== "kimya" || !level.value || card.dataset.level === level.value
+      document.querySelector("#araclar").hidden = !levels[field]
+      const matchesLevel = card => !level.value || card.dataset.level === level.value
       const topics = new Set(cards.filter(card => card.dataset.alan === field && matchesLevel(card)).map(card => card.dataset.topic))
       if (!topics.has(category)) category = ""
-      if (field === "kimya") {
-        topic.options.length = 1
-        for (const button of filters) {
-          const name = button.dataset.category
-          if (button.dataset.of === field && topics.has(name)) topic.add(new Option(name, name))
-        }
-        topic.value = category
-      }
+      fill(topic, filters.filter(button => button.dataset.of === field && topics.has(button.dataset.category)).map(button => button.dataset.category))
+      topic.value = category
       const words = fold(input.value).split(/\s+/).filter(Boolean)
       const elsewhere = {}
-      let shown = 0
+      let shown = 0, otherLevels = 0
       for (const button of fields) button.setAttribute("aria-pressed", String(button.dataset.discipline === field))
       for (const button of filters) {
         button.hidden = !!button.dataset.of && (button.dataset.of !== field || !topics.has(button.dataset.category))
@@ -178,26 +181,34 @@ const fold = (text: string) =>
         const visible = card.dataset.alan === field && matchesLevel(card) && match && (!category || card.dataset.topic === category)
         card.hidden = !visible
         if (visible) shown++
-        else if (match && words.length && card.dataset.alan !== field)
-          elsewhere[card.dataset.alan] = (elsewhere[card.dataset.alan] ?? 0) + 1
+        else if (match && words.length) {
+          if (card.dataset.alan !== field) elsewhere[card.dataset.alan] = (elsewhere[card.dataset.alan] ?? 0) + 1
+          else if (!matchesLevel(card)) otherLevels++
+        }
       }
       input.placeholder = field === "kimya" ? "Kimya deneylerinde ara" : names[field] + " modellerinde ara"
       input.labels[0].textContent = input.placeholder
       empty.hidden = shown > 0
+      const suggest = (text, action) => {
+        const button = document.createElement("button")
+        button.className = "rounded-md border px-3 py-1.5 font-medium text-foreground hover:bg-muted"
+        button.textContent = text
+        button.onclick = action
+        return button
+      }
       hint.replaceChildren(
-        ...Object.entries(elsewhere).map(([slug, count]) => {
-          const button = document.createElement("button")
-          button.className = "rounded-md border px-3 py-1.5 font-medium text-foreground hover:bg-muted"
-          button.textContent = names[slug] + " alanında " + count + " sonuç →"
-          button.onclick = () => choose(slug)
-          return button
-        }),
+        ...(otherLevels ? [suggest("Diğer sınıflarda " + otherLevels + " sonuç →", () => {
+          level.value = ""
+          chooseCategory("")
+        })] : []),
+        ...Object.entries(elsewhere).map(([slug, count]) =>
+          suggest(names[slug] + " alanında " + count + " sonuç →", () => choose(slug))),
       )
       status.textContent = names[field] + ": " + shown + " sonuç"
     }
     function choose(slug) {
       field = slug
-      level.value = ""
+      fill(level, levels[field] ?? [])
       category = ""
       history.replaceState(null, "", location.pathname + location.search)
       save()
@@ -238,7 +249,7 @@ const fold = (text: string) =>
   }
   #modeller .card h2 { overflow-wrap: anywhere }
   @media (width < 40rem) {
-    #kimya-araclari:not([hidden]) ~ section #konular { display: none }
+    #araclar:not([hidden]) ~ section #konular { display: none }
   }
   #modeller [hidden] { display: none }
   #ara::-webkit-search-cancel-button { cursor: pointer }

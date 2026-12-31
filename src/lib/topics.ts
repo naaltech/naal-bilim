@@ -1,5 +1,5 @@
 // Ad, bağlantı ve bölüm sırası hem laboratuvar hem de tam sayfa modeller için ortak.
-// Kimya kayıtlarının beşinci alanı, konunun işlendiği Maarif Modeli sınıfıdır.
+// Kimya ve coğrafya kayıtlarının beşinci alanı konunun işlendiği sınıftır. Biyolojide sınıflar biologyGrades listesindedir.
 const biology = [
   [
     "deri",
@@ -417,6 +417,28 @@ const originals = [
 ] as const
 
 type Row = readonly [string, string, string, string, string?]
+
+// Biyoloji modelleri konunun işlendiği sınıfa göre, sınıf içinde de ders sırasıyla dizilir.
+const biologyGrades = [
+  [
+    "9. sınıf",
+    "virus virus-dongusu bilesenler su tepkimeler lipit protein enzim enzim-hizi ayirac hucre ribozom retikulum golgi lizozom bitki-hucresi zar prokaryot protistler cicek mantar omurgasiz omurgali",
+  ],
+  ["10. sınıf", "atp bitki sentez fotosentez-hizi sindirim solunum ekosistem donguler cevre"],
+  [
+    "11. sınıf",
+    "noron goz kulak burun dil deri hayvanlar beyin omurilik cevresel otonom kemik-dokusu kemik iskelet kikirdak eklem kas kol kasilma bagisiklik endokrin kalp kan lenf akciger bobrek",
+  ],
+  ["12. sınıf", "bolunme dna"],
+] as const
+const biologyModels = [...originals, ...biology]
+const gradedBiology = biologyGrades.flatMap(([grade, slugs]) =>
+  slugs.split(" ").map((slug): Row => {
+    const model = biologyModels.find(([id]) => id === slug)
+    if (!model) throw new Error("Biyoloji modeli bulunamadı: " + slug)
+    return [...model, grade]
+  }),
+)
 const tag = (discipline: Discipline, rows: readonly Row[]) =>
   rows.map(([slug, name, category, description, grade]) => ({
     slug,
@@ -449,7 +471,7 @@ const entries = [
     ["buzullar", "Buzullar ve Vadiler", "Dış kuvvetler", "Buzul dilini ve morenleri incele. Buzul çekildiğinde ortaya çıkan tekne vadinin U biçimini keşfet.", "10. sınıf"],
     ["kiyilar", "Kıyı Şekilleri", "Dış kuvvetler", "Kıyı boyunca taşınan kum ve çakılın kıyı oku, lagün ve tombolo oluşumundaki rolünü incele.", "10. sınıf"],
   ]),
-  ...tag("biyoloji", [...originals, ...biology]),
+  ...tag("biyoloji", gradedBiology),
 ]
 // Numaralar her alanda I'den başlar.
 export const atlases = entries.map((entry) => ({
