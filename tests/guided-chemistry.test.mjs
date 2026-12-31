@@ -18,9 +18,9 @@ test("Kimya dizininde eski modeller yer almaz, diğer alanların modelleri korun
 test("Sınıflar, deney kodları, görseller ve sonuç soruları eşleşir", () => {
   assert.deepEqual(
     [9, 10, 11, 12, 13].map((g) => lessons.filter((e) => e.g === g).length),
-    [33, 41, 38, 43, 17],
+    [33, 41, 38, 59, 17],
   )
-  assert.equal(new Set(lessons.map((e) => e.id)).size, 172)
+  assert.equal(new Set(lessons.map((e) => e.id)).size, 188)
   for (const e of lessons) {
     assert.ok(BL[e.id]?.[0] && e.ad && e.am && e.so && e.steps.length > 0, e.id)
     assert.ok(e.q.s && e.q.ac && e.q.o[e.q.d], e.id)

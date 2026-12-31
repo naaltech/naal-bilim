@@ -13,7 +13,10 @@ const groups = [
   ["Enerji ve hız", "ekz yan hess tiy sic yuzy kat saat iyos bri mavi buka bomb enz lum yks"],
   ["Kimyasal denge", "cay scn co krom no2 lah kuv tit tit2 mide kcc kab hab hdr tamp amf iltt mohr poli kmp van"],
   ["Elektrokimya", "zncu cuag akt gal ner hof eri elk kap kor mno iyod aukap cunit kral yakh lii"],
-  ["Organik kimya", "org doy alky yak oks feh tol est sab kar maya kaz bip iyof dnp fen asp nay biyd biur"],
+  [
+    "Organik kimya",
+    "org doy alky yak oks feh tol est sab kar maya kaz bip iyof dnp fen asp nay biyd biur eteney asety benzbr trib lucas naet schiff asitt salm eshid azo indigo haloh sli ninh inv",
+  ],
   ["Analiz ve cihazlar", "flo uvvis gc ftir nmr ms aas edta xrd rota sox kolon jel cv tga erime polari sem"],
   ["Sürdürülebilirlik", "nano okya bio mpl dss aunp arit asya"],
 ]

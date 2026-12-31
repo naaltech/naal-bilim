@@ -171,7 +171,23 @@ cv|Elektrot gerilimi ileri geri taranırken akım ölçülür. Madde indirgenirk
 tga|Örnek düzenli ısıtılırken kütlesi sürekli tartılır. Her kayıp basamağı, ayrılan maddenin mol kütlesiyle açıklanır.|Uçak parçalarında kullanılan plastiklerin ısıya dayanımı böyle sınanır.
 erime|Saf kristal katı çok dar bir aralıkta erir. Katışkı düzeni bozar, erime daha düşük sıcaklıkta başlar ve uzar.|İlaç fabrikaları her parti hammaddenin erime noktasını denetler.
 polari|Polarize ışık tek düzlemde titreşir. Kiral moleküller bu düzlemi sağa ya da sola çevirir; açı derişimle orantılıdır.|Şeker fabrikaları pancarın şeker oranını polarimetreyle ölçer.
-sem|Elektron demeti yüzeyi tarar ve kopan elektronlardan görüntü oluşur. Elektronun dalga boyu ışıktan çok kısa olduğundan çok daha küçük ayrıntılar seçilir.|Bilgisayar çiplerindeki devreler elektron mikroskobuyla denetlenir.`
+sem|Elektron demeti yüzeyi tarar ve kopan elektronlardan görüntü oluşur. Elektronun dalga boyu ışıktan çok kısa olduğundan çok daha küçük ayrıntılar seçilir.|Bilgisayar çiplerindeki devreler elektron mikroskobuyla denetlenir.
+eteney|Alkenlerdeki π bağı, σ bağından daha zayıf ve daha açıktadır. Brom ve permanganat bu bağa saldırır, renkleri bu yüzden kaybolur.|Ham muzların bulunduğu depoya az miktarda eten verilir, meyveler birlikte olgunlaşır.
+asety|Kalsiyum karbür iyonik bir katıdır; C₂²⁻ iyonu sudan iki proton alıp HC≡CH oluşturur. Uçtaki hidrojen zayıf asidiktir.|Oksijen-asetilen alevi 3000 °C’u aşar ve çelik kesmekte kullanılır.
+benzbr|Benzen halkasında altı π elektronu altı karbona eşit yayılmıştır. Bu yayılma molekülü yaklaşık 150 kJ/mol kararlı kılar.|Benzen kanserojen olduğu için okulda yerine daha az zararlı aromatik maddeler gösterilir.
+trib|Oksijenin ortaklanmamış elektron çifti halkaya katılır; özellikle orto ve para konumlarında elektron yoğunluğu artar.|Fenol türevleri dezenfektanların ve boğaz spreylerinin etken maddesidir.
+lucas|–OH ayrıldığında geçici bir karbokatyon oluşur. Karbona bağlı alkil grubu arttıkça karbokatyon kararlı hâle gelir ve tepkime hızlanır.|Eczacılıkta alkol türünü hızlı tanımada klasik testtir.
+naet|Alkoller sudan biraz daha zayıf asittir. Büyük alkil grupları O–H bağının ayrılmasını zorlaştırır.|Laboratuvarda artan sodyum, suyla değil alkolle yok edilir.
+schiff|Kükürt dioksitle rengi giderilmiş fuksin, aldehitle birleşince renkli yapısını yeniden kazanır.|Hastanelerde doku örneklerindeki şekerler bu tepkimeyle boyanır.
+asitt|Bir asit, kendisinden zayıf asidin tuzuyla tepkir. Karboksilik asitler karbonik asitten kuvvetli, fenol ve alkoller zayıftır.|Kekin kabarması da asit ve kabartma tozunun verdiği CO₂ ile olur.
+salm|–COOH ile metanolün –OH grubu birleşir, su ayrılır. Derişik H₂SO₄ hem katalizördür hem suyu tutar.|Keklik üzümü bitkisinin doğal kokusu bu esterdir.
+eshid|Esterleşme tersinirdir, bazla hidroliz ise tek yönlüdür; çünkü oluşan karboksilat iyonu alkolle geri tepkimez.|El yapımı sabun aynı tepkimeyle elde edilir.
+azo|Anilin, soğukta nitröz asitle diazonyum tuzuna dönüşür. Bu iyon elektronca zengin aromatik halkalara bağlanır.|Tekstil boyalarının yarısından çoğu azo boyasıdır.
+indigo|Aldol tepkimesiyle başlayan birkaç basamak sonunda iki molekül birleşir ve uzun eşlenik bir yapı kurulur.|Eskiden indigo çivit otundan elde edilirdi; bugün neredeyse tamamı sentezlenir.
+haloh|Halojen büyüdükçe karbonla örtüşmesi azalır, bağ uzar ve zayıflar. Su, zayıf bağı daha kolay koparır.|Soğutucu gazlardaki C–Cl bağının morötesi ışıkla kopması ozon tabakasını inceltmiştir.
+sli|Uzun polimer zincirleri serbestken sıvı gibi akar. Aralarına köprüler kurulunca zincirler birbirini taşır ve jel oluşur.|Boraks gözü ve deriyi tahriş edebilir; oyundan sonra eller yıkanır.
+ninh|Ninhidrin, amino asidin –NH₂ grubundaki azotu alarak mor bir boya oluşturur.|Olay yeri inceleme ekipleri kâğıttaki parmak izlerini bu yöntemle bulur.
+inv|Glikozit bağı asitle ya da enzimle suyla kopar. Oluşan karışıma invert şeker denir.|Arılar nektardaki sakkarozu enzimle parçalar; balın kolay şekerlenmemesi bundandır.`
   .split("\n")
   .forEach((l) => {
     const [a, b, c] = l.split("|")
@@ -298,7 +314,26 @@ i_ff|Asitte renksiz, pH 8,2’nin üstünde pembedir.
 i_mo|pH 3,1’in altında kırmızı, 4,4’ün üstünde sarıdır.
 i_btb|Asitte sarı, nötrde yeşil, bazda mavidir.
 i_uni|Birkaç indikatörün karışımıdır, her pH’ta ayrı renk verir.
-i_lah|Antosiyanin içeren doğal indikatördür.`
+i_lah|Antosiyanin içeren doğal indikatördür.
+C2H4g|Meyveleri olgunlaştıran gazdır; polietilenin ham maddesidir.
+C2H2g|Oksijenle yakıldığında alevi 3000 °C’u aşar, kaynakçılıkta kullanılır.
+CaC2|Eskiden madenci lambalarında suyla asetilen üretmek için kullanılırdı.
+Tln|Aromatik bir çözücüdür; halkası bromlu suyla tepkimez.
+TBu|Tersiyer alkoldür; 25 °C dolayında donup eriyebilir.
+BuCl|C–Cl bağı bu üç halojenür içinde en kuvvetlisidir.
+BuBr|C–Br bağı orta kuvvettedir.
+BuI|C–I bağı en uzun ve en zayıf bağdır.
+Lucas|Alkollerin primer, sekonder ve tersiyer olduğunu ayırt eder.
+Schf|Aldehitlerle magenta renk veren renksiz bir reaktiftir.
+Anil|Azo boyaların ham maddesidir. Eldivenle ve çeker ocakta çalışılır.
+NaNO2|Asitle nitröz asit oluşturur; diazolama için gerekir.
+Nafc|Diazonyum tuzuyla kenetlenerek boya verir.
+NBAc|Baeyer–Drewsen indigo sentezinin başlangıç maddesidir.
+PVA|Suda çözünen bir polimerdir; sıvı yapıştırıcılarda bulunur.
+Borx|Borat iyonları polimer zincirleri arasında köprü kurar.
+Nihd|Parmak izindeki amino asitleri mor renkle görünür yapar.
+Glic|En küçük amino asidin çözeltisidir.
+NH3Ag|Tollens reaktifidir. Bekletilmez, artığı hemen asitle bozulur.`
   .split("\n")
   .forEach((l) => {
     const [a, b] = l.split("|")

@@ -840,6 +840,9 @@ const GCOL = {
   Cl2: [190, 215, 70],
   SO2: [235, 235, 215],
   NH3: [240, 245, 250],
+  N2: [235, 242, 252],
+  C2H2: [232, 240, 246],
+  C2H4: [232, 240, 246],
   I2: [140, 50, 180],
   H2Ob: [250, 250, 255],
 }
@@ -862,6 +865,7 @@ class Vessel {
     this.seen = {}
     this.head = {}
     this.gas = {}
+    this.gasIn = {}
     this.pr = {}
     this.cloud = 0
     this.pH = null
@@ -898,26 +902,55 @@ class Vessel {
             NT: 17,
             Suc: 342,
             Glu: 180,
+            Ety: 28,
+            Etyn: 26,
+            ZnCl: 136,
+            NaOEt: 68,
+            NaOPr: 82,
+            An: 94,
+            NO2i: 46,
+            Dzo: 105,
+            Naf: 143,
+            NBA: 151,
+            Pva: 44,
+            Nin: 178,
+            Gli: 75,
           }[k] ||
           60)
     }
     return m
   }
+  // Suyla karışan organik sıvıların hacmi, mL
+  alcohol() {
+    let V = 0
+    for (const k in this.sp) if (SP[k].d && !SP[k].o) V += (this.sp[k] * SP[k].M) / SP[k].d
+    return V
+  }
+  // Türün bulunduğu faz: 1 üstte, 0 karışık, -1 dipte
+  layer(k, alcohol = this.alcohol()) {
+    const p = SP[k]
+    return p.mix && alcohol > 0.5 && this.w <= 2 * alcohol ? 0 : p.o || 0
+  }
   org() {
+    // [suda yüzen faz, suyla karışan sıvılar, dibe inen faz] mL
     let u = 0,
-      l = 0
+      l = 0,
+      b = 0
+    const alcohol = this.alcohol()
     for (const k in this.sp) {
       const p = SP[k]
-      if (p.d && this.sp[k] > 0) {
-        const V = (this.sp[k] * p.M) / p.d
-        p.o ? (u += V) : (l += V)
-      }
+      if (!p.d || !(this.sp[k] > 0)) continue
+      const V = (this.sp[k] * p.M) / p.d,
+        o = this.layer(k, alcohol)
+      if (o > 0) u += V
+      else if (o < 0) b += V
+      else l += V
     }
-    return [u, l]
+    return [u, l, b]
   }
   vol() {
     const o = this.org()
-    return this.w + o[0] + o[1]
+    return this.w + o[0] + o[1] + o[2]
   }
   upd() {
     if (this.w > 0.3) {
@@ -954,7 +987,7 @@ class Vessel {
   }
   cap() {
     const o = this.org()
-    return this.w * 4.18e-3 + (o[0] + o[1]) * 1.9e-3 + 0.02
+    return this.w * 4.18e-3 + (o[0] + o[1] + o[2]) * 1.9e-3 + 0.02
   }
   note(id, eq, o) {
     if (!this.seen[id]) {
@@ -1239,9 +1272,17 @@ class Vessel {
       B = [230, 700, 150].map((x) => x * Math.min(cc, 0.02))
       i2 *= 1 - f
     }
+    // Brom da organik fazda sudakinden çok daha iyi çözünür.
+    let br = sp.Br2 || 0
+    if (o > 1 && br > 0) {
+      const f = (o * 30) / (o * 30 + w),
+        cc = Math.min((br * f) / (o / 1000), 0.012)
+      B = SP.Br2.k.map((x, i) => x * cc + (B ? B[i] : 0))
+      br *= 1 - f
+    }
     for (const k in sp) {
       const p = SP[k]
-      if (p.k && k != "I2") ad(p.k, sp[k] / V)
+      if (p.k && k != "I2") ad(p.k, (k == "Br2" ? br : sp[k]) / V)
     }
     if (sp.Cr6 > 0 && this.pH != null) {
       const f = frac("Cr6", 10 ** -this.pH, 1)
@@ -1292,7 +1333,7 @@ class Vessel {
       const cc = (sp.Oil || 0) > 1e-5 ? SP.Oil.c : [235, 240, 245]
       up = [...cc.map((x, i) => x * b[i]), B ? 0.35 + 0.6 * (1 - Math.min(...b)) : sp.Oil > 1e-5 ? 0.8 : 0.32]
     }
-    return { c: [...col, al], up }
+    return { c: [...col, al], up, low: this.org()[2] > 0.4 ? [226, 214, 176, 0.62] : null }
   }
 }
 
@@ -2019,6 +2060,15 @@ RX.push(
 // her adımdan sonra çalışan ek etkiler
 Vessel.prototype.sonra = function (dt) {
   const s = this.sp
+  for (const k in this.gasIn) {
+    const [g, most] = GAS[k],
+      x = Math.max(0, Math.min(this.gasIn[k], (most * this.w) / 1000 - (s[k] || 0)) * (1 - Math.exp(-4 * dt)))
+    s[k] = (s[k] || 0) + x
+    const out = (this.gasIn[k] - x) * (1 - Math.exp(-0.06 * dt))
+    this.emit(g, out)
+    this.gasIn[k] -= x + out
+    if (this.gasIn[k] < 1e-6) delete this.gasIn[k]
+  }
   if (this.uv > 0) this.uv -= dt
   const L = s.Lum || 0,
     h = this._L === undefined ? 0 : Math.max(0, this._L - L) / dt
@@ -2041,6 +2091,12 @@ Vessel.prototype.sonra = function (dt) {
   if (a) this.glowC = g
   if (s.Soap > 2e-5 && this.stir > 0.6 && (s.Ca || 0) + (s.Mg || 0) < 2e-5 && this.w > 5)
     this.foam = Math.min(0.9, (this.foam || 0) + dt * 0.9)
+  // İnce organik çökelekler ve damlacıklar karışımı bulanık tutar.
+  if ((s.Azo || 0) + (s.Ind || 0) + (s.LRCl || 0) + (s.Slm || 0) > 1e-5) this.cloud = Math.max(this.cloud, 0.95)
+  else if ((s.TBF || 0) + (s.Ag2C2 || 0) > 1e-5) this.cloud = Math.max(this.cloud, 0.7)
+  if ((this.log.BuCl || this.log.BuBr || this.log.BuI) && (s.AgCl || 0) + (s.AgBr || 0) + (s.AgI || 0) > 2e-6)
+    this.cloud = Math.max(this.cloud, 0.9)
+  if (s.Slm > 1e-4) this.foam = 0
   if (s.Kil > 0 && this.w > 1) {
     if ((s.AlOH || 0) + (s.FeOH3 || 0) > 2e-5) {
       this.cloud = Math.max(0, this.cloud - dt * 0.09 * (1 - Math.min(1, this.stir)))
@@ -2389,7 +2445,12 @@ function addChem(v, id, q) {
   const o = dose(id, q),
     c = CH[id]
   if (c.t == "g" && c.p.sp && v.w < 1) {
-    o.head = [c.p.sp == "CT" ? "CO2" : "NH3", o.sp[c.p.sp]]
+    o.head = [{ CT: "CO2", NT: "NH3", Ety: "C2H4", Etyn: "C2H2" }[c.p.sp], o.sp[c.p.sp]]
+    o.sp = {}
+  }
+  // Gaz önce kabarcık olur; doygunluğa kadar çözünür, kalanı kaçar.
+  if (c.t == "g" && GAS[c.p.sp] && v.w >= 1) {
+    v.gasIn[c.p.sp] = (v.gasIn[c.p.sp] || 0) + o.sp[c.p.sp]
     o.sp = {}
   }
   v.log[id] = (v.log[id] || 0) + q
@@ -3407,6 +3468,7 @@ function take(v, ml, bottom) {
   }
   ml = Math.min(ml, tot)
   const o = v.org()[0],
+    alcohol = v.alcohol(),
     aq = tot - o,
     out = { w: 0, sp: {}, ind: {}, T: v.T, pow: { ...v.pow } }
   let m1, m2
@@ -3426,14 +3488,16 @@ function take(v, ml, bottom) {
   v.w -= out.w
   for (const k in v.sp) {
     const p = SP[k]
-    let f = p.o
-      ? fo
-      : p.s
-        ? p.m && v.pow[k] !== 5
-          ? 0
-          : fa * (bottom ? 1 : 0.25 + 0.75 * Math.max(v.cloud, tot < 25 ? 1 : 0))
-        : fa
-    if (k == "I2" && o > 1) f = (fo * o * 90 + fa * aq) / (o * 90 + aq)
+    let f =
+      v.layer(k, alcohol) > 0
+        ? fo
+        : p.s
+          ? p.m && v.pow[k] !== 5
+            ? 0
+            : fa * (bottom ? 1 : 0.25 + 0.75 * Math.max(v.cloud, tot < 25 ? 1 : 0))
+          : fa
+    const K = { I2: 90, Br2: 30 }[k]
+    if (K && o > 1) f = (fo * o * K + fa * aq) / (o * K + aq)
     if (f > 0) {
       out.sp[k] = v.sp[k] * f
       v.sp[k] *= 1 - f
@@ -4161,6 +4225,8 @@ function micro(v) {
               ClO: ["HClO", "ClO⁻"],
               Cit: ["H₃Sit", "H₂Sit⁻", "HSit²⁻", "Sit³⁻"],
               Asc: ["HAsk", "Ask⁻"],
+              Naf: ["2-naftol", "2-naftolat⁻"],
+              Bor: ["B(OH)₃", "B(OH)₄⁻"],
             }[k][i]
             L.push([N, f * n, w[0] - i])
           }
@@ -5330,6 +5396,17 @@ function drawV(v) {
         X.ellipse(x, yw, s.r(lw) - 2, s.r(lw) * e, 0, 0, 3.14)
         X.stroke()
       }
+      if (C.low) {
+        const ld = Math.max(0.085, s.lev(v.org()[2])),
+          yd = y - ld * s.h
+        X.fillStyle = cylG(x, Rm, C.low.slice(0, 3), C.low[3])
+        X.fillRect(x - Rm - 4, yd, 2 * Rm + 8, y + Rb * e + 6 - yd)
+        X.strokeStyle = "rgba(104,86,40,.6)"
+        X.lineWidth = 1.2
+        X.beginPath()
+        X.ellipse(x, yd, s.r(ld) - 2, s.r(ld) * e, 0, 0, 7)
+        X.stroke()
+      }
       // tabandaki ışık kırılması
       X.save()
       X.globalCompositeOperation = "lighter"
@@ -6392,29 +6469,37 @@ function drawH(h) {
       X.restore()
     }
   } else if (h.id == "subanyo" || h.id == "buzbanyo") {
-    const cold = h.id == "buzbanyo"
-    plate(x - 96, y - 8, 192, 12, 4, "#aab7be", "#5f6f78")
+    // Tüpün banyosu dardır, yan yana duran banyolar birbirine girmez.
+    const cold = h.id == "buzbanyo",
+      tube = vs().some((v) => v.on == h && v.shape == "tup"),
+      b = tube ? 45 : 88
+    plate(x - b - 6, y - 8, 2 * b + 12, 12, 4, "#aab7be", "#5f6f78")
     X.fillStyle = "rgba(150,205,228,.16)"
-    X.fillRect(x - 88, y - 74, 176, 68)
+    X.fillRect(x - b, y - 74, 2 * b, 68)
+    // Suyun rengi tüpün arkasında kalır, içindeki çökelek seçilir.
+    if (tube) {
+      X.fillStyle = cylG(x, b, cold ? [170, 220, 242] : [96, 180, 226], 0.4)
+      X.fillRect(x - b + 1, y - 64, 2 * b - 2, 58)
+    }
     if (!cold)
       for (let i = 0; i < 8; i++) {
         const q = (t * 0.5 + i * 0.37) % 1,
           r = 2 + (i % 3)
         X.globalAlpha = 0.8
-        X.drawImage(BUB, x - 70 + i * 20 - r, y - 10 - q * 52 - r, 2 * r, 2 * r)
+        X.drawImage(BUB, x + ((i * 20 - 70) * b) / 88 - r, y - 10 - q * 52 - r, 2 * r, 2 * r)
       }
     X.globalAlpha = 1
     h.front = () => {
       const c = cold ? [170, 220, 242] : [96, 180, 226]
-      X.fillStyle = cylG(x, 88, c, cold ? 0.34 : 0.42)
-      X.fillRect(x - 87, y - 64, 174, 58)
+      X.fillStyle = cylG(x, b, c, tube ? 0.05 : cold ? 0.34 : 0.42)
+      X.fillRect(x - b + 1, y - 64, 2 * b - 2, 58)
       X.fillStyle = "rgba(235,249,255,.45)"
       X.beginPath()
-      X.ellipse(x, y - 64, 87, 7, 0, 0, 7)
+      X.ellipse(x, y - 64, b - 1, 7, 0, 0, 7)
       X.fill()
       if (cold)
         for (let i = 0; i < 13; i++) {
-          const xx = x - 78 + i * 13,
+          const xx = x + ((i * 13 - 78) * (b - 12)) / 78,
             yy = y - 58 + Math.sin(i * 3 + t) * 2 + (i % 3) * 13
           X.save()
           X.translate(xx, yy)
@@ -6430,9 +6515,9 @@ function drawH(h) {
           X.strokeRect(-8.5, -7.5, 17, 15)
           X.restore()
         }
-      const s = { h: 78, el: 0.08, r: () => 89 }
-      glassD(s, x, y - 4, 0.08, 89, 89, 89)
-      lcd(x + 58, y + 4, 54, 15, cold ? "1 °C" : "85 °C")
+      const s = { h: 78, el: 0.08, r: () => b + 1 }
+      glassD(s, x, y - 4, 0.08, b + 1, b + 1, b + 1)
+      lcd(tube ? x : x + 58, y + 4, 54, 15, cold ? "1 °C" : "85 °C")
     }
   } else if (h.id == "terazi") {
     plate(x - 86, y - 34, 172, 36, 8, "#fbfcfd", "#d5dde1", "#a3b0b7")
@@ -15431,6 +15516,289 @@ ST.sem = {
 
 ST.guv.draw = duz(ST.guv.draw.bind(ST.guv))
 
+// Organik kimya: 12. sınıf deneylerinin türleri, tepkimeleri ve kimyasalları.
+// mix: alkolün bol olduğu karışımda çözünür. o: -1 sudan yoğun ayrı faz.
+Object.assign(SP, {
+  Ety: { f: "C₂H₄(suda)" },
+  Etyn: { f: "C₂H₂(suda)" },
+  CaC2: { f: "CaC₂(k)", M: 64, s: [112, 108, 102] },
+  Ag2C2: { f: "Ag₂C₂↓", M: 240, s: [238, 236, 226], w: 14 },
+  Tln: { f: "C₆H₅CH₃", M: 92, d: 0.87, b: 111, o: 1, H: 3910 },
+  TBF: { f: "2,4,6-tribromofenol↓", M: 331, s: [250, 248, 240], w: 14 },
+  TBu: { f: "(CH₃)₃COH", M: 74, d: 0.78, b: 82, H: 2644 },
+  LRCl: { f: "R–Cl (damlacık)", M: 92, s: [238, 241, 244], w: 3 },
+  ZnCl: { f: "ZnCl₂" },
+  NaOEt: { f: "C₂H₅ONa" },
+  NaOPr: { f: "C₃H₇ONa" },
+  Sch: { f: "Schiff reaktifi (renksiz)" },
+  SchA: { f: "Schiff-aldehit boyası", k: [35, 900, 260] },
+  MSal: { f: "metil salisilat", mix: 1, M: 152, d: 1.17, b: 222, o: -1, H: 3700, c: [235, 240, 245] },
+  An: { f: "C₆H₅NH₃⁺", z: 1 },
+  NO2i: { f: "NO₂⁻", z: -1 },
+  Dzo: { f: "C₆H₅N₂⁺", z: 1, k: [0.1, 0.6, 9] },
+  Naf: { f: "2-naftol / 2-naftolat" },
+  Azo: { f: "azo boyası↓", M: 248, s: [226, 62, 18], w: 10 },
+  NBA: { f: "2-nitrobenzaldehit" },
+  Ind: { f: "indigo↓", M: 262, s: [28, 30, 104], w: 14 },
+  BuCl: { f: "C₄H₉Cl", mix: 1, M: 92.5, d: 0.89, b: 78, o: 1, H: 2700 },
+  BuBr: { f: "C₄H₉Br", mix: 1, M: 137, d: 1.27, b: 101, o: -1, H: 2700 },
+  BuI: { f: "C₄H₉I", mix: 1, M: 184, d: 1.6, b: 130, o: -1, H: 2700 },
+  Pva: { f: "polivinil alkol" },
+  Bor: { f: "borik asit / borat" },
+  Slm: { f: "çapraz bağlı jel", z: -0.1, M: 60, s: [96, 204, 150], w: 3 },
+  Nin: { f: "ninhidrin" },
+  NinP: { f: "Ruhemann moru", k: [420, 900, 130] },
+  Gli: { f: "glisin" },
+})
+Object.assign(WA, { Naf: [0, 3.2e-10], Bor: [0, 5.8e-10] })
+// Suda az çözünen gazların 1 atm’deki doygunluğu, mol/L
+const GAS = { Ety: ["C2H4", 4.9e-3], Etyn: ["C2H2", 4.2e-2] }
+RX.push(
+  {
+    id: "BrEty",
+    eq: "CH₂=CH₂ + Br₂ → CH₂Br–CH₂Br",
+    o: "Bromlu suyun turuncu rengi kayboldu: eten bromu kattı.",
+    h: -120,
+    d: { Br2: -1, Ety: -1 },
+    r: (v) => 3 * Math.min(v.sp.Br2, v.sp.Ety),
+  },
+  {
+    id: "BrEtyn",
+    eq: "HC≡CH + 2Br₂ → CHBr₂–CHBr₂",
+    o: "Bromlu suyun rengi kayboldu: etin iki molekül brom kattı.",
+    h: -240,
+    d: { Br2: -2, Etyn: -1 },
+    r: (v) => Math.min(v.sp.Br2 / 2, v.sp.Etyn),
+  },
+  {
+    id: "MnEty",
+    eq: "3CH₂=CH₂ + 2MnO₄⁻ + 4H₂O → 3HOCH₂–CH₂OH + 2MnO₂(k) + 2OH⁻",
+    o: "Mor renk kayboldu, kahverengi MnO₂ oluştu (Baeyer testi).",
+    h: -100,
+    d: { MnO4: -1, Ety: -1.5, MnO2: 1 },
+    r: (v) => 3 * Math.min(v.sp.MnO4, v.sp.Ety / 1.5),
+  },
+  {
+    id: "Krp",
+    eq: "CaC₂(k) + 2H₂O(s) → Ca(OH)₂ + C₂H₂(g)",
+    o: "Karpit suyla köpürdü: asetilen gazı çıktı, su kireçli ve bazik oldu.",
+    h: -127,
+    foam: 0.5,
+    d: { CaC2: -1, CaOH: 1 },
+    g: { C2H2: 1 },
+    r: (v) => (v.w > 2 ? v.sp.CaC2 * 0.09 * (1 + v.stir) : 0),
+  },
+  {
+    id: "AgEtyn",
+    eq: "HC≡CH + 2[Ag(NH₃)₂]⁺ → Ag₂C₂(k) + 2NH₄⁺ + 2NH₃",
+    o: "Açık renkli gümüş asetilenür çöktü: molekülde uç alkin hidrojeni var.",
+    h: -40,
+    d: { AgN: -2, Etyn: -1, Ag2C2: 1, NT: 4 },
+    r: (v) => 0.6 * Math.min(v.sp.AgN / 2, v.sp.Etyn),
+  },
+  {
+    id: "TriB",
+    eq: "C₆H₅OH + 3Br₂ → C₆H₂Br₃OH(k) + 3HBr",
+    o: "Renk hemen kayboldu ve beyaz 2,4,6-tribromofenol çöktü: –OH halkayı etkinleştirir.",
+    h: -200,
+    d: { Br2: -3, Fen: -1, TBF: 1, Br: 3 },
+    r: (v) => 0.9 * Math.min(v.sp.Br2 / 3, v.sp.Fen),
+  },
+  {
+    id: "Luc3",
+    eq: "(CH₃)₃COH + HCl → (CH₃)₃CCl + H₂O (ZnCl₂)",
+    o: "Karışım hemen bulandı: tersiyer alkol anında alkil klorüre dönüştü.",
+    h: -20,
+    d: { TBu: -1, Cl: -1, LRCl: 1 },
+    r: (v, c) => (c("H") > 3 && v.sp.ZnCl > 0 ? v.sp.TBu * 0.35 : 0),
+  },
+  {
+    id: "Luc2",
+    eq: "(CH₃)₂CHOH + HCl → (CH₃)₂CHCl + H₂O (ZnCl₂)",
+    o: "Karışım birkaç dakikada bulandı: sekonder alkol.",
+    h: -20,
+    d: { PrOH: -1, Cl: -1, LRCl: 1 },
+    r: (v, c) => (c("H") > 3 && v.sp.ZnCl > 0 ? v.sp.PrOH * 0.0016 : 0),
+  },
+  {
+    id: "NaEt",
+    eq: "2C₂H₅OH + 2Na(k) → 2C₂H₅ONa + H₂(g)",
+    o: "Sodyum etanolde sakin sakin kabarcık çıkardı: –OH hidrojeni yer değiştirdi.",
+    h: -90,
+    dry: -60,
+    d: { Nas: -1, EtOH: -1, NaOEt: 1 },
+    g: { H2: 0.5 },
+    r: (v) => 2.2e-4 * lim(v.sp.Nas, 0.001),
+  },
+  {
+    id: "NaPr",
+    eq: "2C₃H₇OH + 2Na(k) → 2C₃H₇ONa + H₂(g)",
+    o: "Sodyum 2-propanolde etanoldekinden yavaş tepkidi.",
+    h: -90,
+    dry: -60,
+    d: { Nas: -1, PrOH: -1, NaOPr: 1 },
+    g: { H2: 0.5 },
+    r: (v) => 9e-5 * lim(v.sp.Nas, 0.001),
+  },
+  {
+    id: "SchR",
+    eq: "R–CHO + Schiff reaktifi → magenta boya",
+    o: "Renksiz reaktif magentaya döndü: aldehit var.",
+    h: 0,
+    d: { Sch: -1, Ald: -1, SchA: 1 },
+    r: (v) => 0.25 * Math.min(v.sp.Sch, v.sp.Ald),
+  },
+  {
+    id: "MSalS",
+    eq: "C₇H₆O₃ + CH₃OH ⇌ C₈H₈O₃ + H₂O (H₂SO₄)",
+    o: "Metil salisilat oluştu: kas ağrısı kremi kokusu duyuldu.",
+    h: -10,
+    d: { Sals: -1, MeOH: -1, MSal: 1 },
+    r: (v, c) =>
+      c("SO4") > 0.5 && v.T > 45 && !(v.sp.AnA > 0) ? 0.05 * Math.min(v.sp.Sals, v.sp.MeOH) * q10(v.T - 55) : 0,
+  },
+  {
+    id: "EsH",
+    eq: "CH₃COOC₂H₅ + OH⁻ → CH₃COO⁻ + C₂H₅OH",
+    o: "Üstteki ester fazı azaldı: ester, bazla tuz ve alkole ayrıldı (sabunlaşma).",
+    h: -50,
+    d: { EtAc: -1, Ac: 1, EtOH: 1 },
+    r: (v, c) =>
+      c("OH") > 1e-5 && v.T > 30
+        ? 0.02 * Math.min(v.sp.EtAc, 0.02) * Math.min(1, c("OH") * 8 + 0.04) * q10(v.T - 45) * (1 + 2 * v.stir)
+        : 0,
+  },
+  {
+    id: "Diaz",
+    eq: "C₆H₅NH₂ + NO₂⁻ + 2H⁺ → C₆H₅N₂⁺ + 2H₂O (0–5 °C)",
+    o: "Soğukta açık sarı diazonyum tuzu oluştu.",
+    h: -60,
+    d: { An: -1, NO2i: -1, Dzo: 1 },
+    r: (v, c) => (c("H") > 0.02 ? 0.5 * Math.min(v.sp.An, v.sp.NO2i) : 0),
+  },
+  {
+    id: "DzB",
+    eq: "C₆H₅N₂⁺ + H₂O → C₆H₅OH + N₂(g) + H⁺",
+    o: "Diazonyum tuzu ısınınca bozundu: N₂ kabarcıkları çıktı, geriye fenol kaldı. Bu yüzden buz banyosu gerekir.",
+    h: -100,
+    d: { Dzo: -1, Fen: 1 },
+    g: { N2: 1 },
+    r: (v) => (v.T > 14 ? (v.sp.Dzo * 0.02 * (v.T - 13)) / 8 : 0),
+  },
+  {
+    id: "AzoK",
+    eq: "C₆H₅N₂⁺ + 2-naftol → turuncu-kırmızı azo boyası(k) + H⁺",
+    o: "Parlak turuncu-kırmızı azo boyası anında çöktü (kenetlenme).",
+    h: -60,
+    d: { Dzo: -1, Naf: -1, Azo: 1 },
+    // Kenetlenen tür naftolattır; asitte derişimi yok denecek kadar azdır.
+    r: (v, c) => 0.8 * Math.min(v.sp.Dzo, v.sp.Naf / (1 + c("H") / 3.2e-10)),
+  },
+  {
+    id: "IndS",
+    eq: "2 nitrobenzaldehit + 2 aseton + 2OH⁻ → indigo(k) + 2CH₃COO⁻ + 4H₂O",
+    o: "Sarı karışım önce koyulaştı, sonra lacivert indigo çöktü: kot pantolonun boyası.",
+    h: -120,
+    d: { NBA: -2, Ace: -2, Ind: 1, Ac: 2 },
+    r: (v, c) => (c("OH") > 0.02 ? 0.035 * Math.min(v.sp.NBA, v.sp.Ace) * q10(v.T - 22) : 0),
+  },
+  ...[
+    ["Cl", 6e-5, "yavaş"],
+    ["Br", 1.3e-3, "orta hızda"],
+    ["I", 1.6e-2, "hızla"],
+  ].map(([x, k, s]) => ({
+    id: "HH" + x,
+    eq: `C₄H₉–${x} + H₂O → C₄H₉OH + H⁺ + ${x}⁻`,
+    o: `C–${x} bağı ${s} koptu, açığa çıkan ${x}⁻ iyonu Ag⁺ ile çöktü.`,
+    h: 0,
+    d: { ["Bu" + x]: -1, [x]: 1 },
+    r: (v) => v.sp["Bu" + x] * k * q10(v.T - 50),
+  })),
+  {
+    id: "Slim",
+    eq: "polivinil alkol + borat ⇌ çapraz bağlı jel",
+    o: "Akışkan sıvı lastik gibi bir jele dönüştü: borat iyonları polimer zincirlerini birbirine bağladı.",
+    h: 0,
+    d: { Pva: -1, Bor: -0.2, Slm: 1 },
+    // Tersinir: boratın bir bölümü jelin dışında dengede kalır.
+    r: (v) => 0.2 * Math.max(0, Math.min(v.sp.Pva, (v.sp.Bor - 0.1 * (v.sp.Slm || 0)) * 5)) * (0.3 + v.stir),
+  },
+  {
+    id: "NinR",
+    eq: "amino asit + 2 ninhidrin → Ruhemann moru + CO₂ + RCHO",
+    o: "Isıtılınca mor renk oluştu: serbest –NH₂ grubu taşıyan amino asit var.",
+    h: 0,
+    d: { Nin: -2, Gli: -1, NinP: 1 },
+    r: (v) => (v.T > 55 ? 0.05 * Math.min(v.sp.Nin / 2, v.sp.Gli) * q10(v.T - 60) : 0),
+  },
+  {
+    id: "Inv",
+    eq: "C₁₂H₂₂O₁₁ + H₂O → glikoz + fruktoz (H⁺)",
+    o: "Asit, sakkarozdaki glikozit bağını kopardı; indirgen şekerler oluştu.",
+    h: -15,
+    d: { Suc: -1, Glu: 2 },
+    r: (v, c) => (c("H") > 0.05 && v.T > 50 ? v.sp.Suc * 0.006 * Math.min(1, c("H") * 2) * q10(v.T - 60) : 0),
+  },
+)
+{
+  const A = (id, n, f, t, p, u, h) => (CH[id] = { id, n, f, t, p, u, h: h || "" }),
+    x = (id, n, f, sp, h, u, w = 1) => A(id, n, f, "x", { w, sp }, u || [2, 5, 10], h),
+    o = (id, n, f, h, u) => A(id, n, f, "o", id, u || [1, 5, 20], h)
+  A("C2H4g", "Eten gazı", "C₂H₄", "g", { sp: "Ety" }, [50, 200], "alevlenir")
+  A("C2H2g", "Etin (asetilen) gazı", "C₂H₂", "g", { sp: "Etyn" }, [50, 200], "alevlenir")
+  A("CaC2", "Karpit (kalsiyum karbür)", "CaC₂", "s", { k: "CaC2", pw: 1 }, [0.5, 1, 3], "suyla tepkir")
+  o("Tln", "Toluen", "C₆H₅CH₃", "alevlenir")
+  o("TBu", "2-Metil-2-propanol", "(CH₃)₃COH", "alevlenir")
+  o("BuCl", "1-Klorobütan", "C₄H₉Cl", "alevlenir", [0.5, 1, 2])
+  o("BuBr", "1-Bromobütan", "C₄H₉Br", "alevlenir", [0.5, 1, 2])
+  o("BuI", "1-İyodobütan", "C₄H₉I", "alevlenir", [0.5, 1, 2])
+  x("Lucas", "Lucas reaktifi", "ZnCl₂ / der. HCl", { Cl: 0.011, ZnCl: 0.005 }, "aşındırıcı")
+  x("Schf", "Schiff reaktifi", "fuksin / SO₂", { Sch: 4e-6 }, "zararlı")
+  x("Anil", "Anilin (HCl içinde)", "C₆H₅NH₃Cl", { An: 2e-4, Cl: 7e-4 }, "zehirli", [5, 10, 20])
+  x("NaNO2", "Sodyum nitrit çözeltisi", "NaNO₂", { Na: 8e-4, NO2i: 8e-4 }, "zehirli")
+  x("Nafc", "2-Naftol çözeltisi (bazik)", "C₁₀H₇ONa", { Na: 1.1e-3, Naf: 4e-4 }, "zararlı")
+  x(
+    "NBAc",
+    "2-Nitrobenzaldehit (asetonda)",
+    "C₇H₅NO₃",
+    { NBA: 1.2e-4, Ace: 4e-3 },
+    "zararlı, alevlenir",
+    [2, 5, 10],
+    0.3,
+  )
+  x("PVA", "Polivinil alkol çözeltisi (%4)", "–[CH₂–CHOH]ₙ–", { Pva: 9e-4 }, "", [10, 20, 50])
+  x("Borx", "Boraks çözeltisi (%4)", "Na₂B₄O₇", { Bor: 4e-4, Na: 2e-4 }, "zararlı", [2, 5, 10])
+  x("Nihd", "Ninhidrin çözeltisi", "C₉H₆O₄", { Nin: 6e-6 }, "zararlı", [1, 2, 5])
+  x("Glic", "Glisin çözeltisi", "NH₂CH₂COOH", { Gli: 1e-5 }, "", [2, 5, 10])
+  x(
+    "NH3Ag",
+    "Amonyaklı gümüş nitrat",
+    "[Ag(NH₃)₂]NO₃",
+    { AgN: 6e-5, NO3: 6e-5, NT: 2e-4 },
+    "leke yapar",
+    [2, 5, 10],
+  )
+  const cat = (n, L) => CAT.find((c) => c[0] == n)[1].push(...L)
+  cat("Organik", [
+    "Tln",
+    "TBu",
+    "BuCl",
+    "BuBr",
+    "BuI",
+    "Anil",
+    "NaNO2",
+    "Nafc",
+    "NBAc",
+    "PVA",
+    "Borx",
+    "Glic",
+    "CaC2",
+    "C2H4g",
+    "C2H2g",
+  ])
+  cat("Analiz ve test reaktifleri", ["Lucas", "Schf", "Nihd", "NH3Ag"])
+}
+
 const EX = experiments({ ST, DY, IRD, MSD, NMD, UVS, rnd, uvE })
 const hzOf = (id) =>
   (CH[id].h || "")
@@ -16000,9 +16368,19 @@ function info() {
                 .filter(([g, n]) => g != "H2Ob" && n > 1e-5)
                 .map(([g, n]) => [
                   "Çıkan " +
-                    { H2: "H₂", O2: "O₂", CO2: "CO₂", NO2: "NO₂", Cl2: "Cl₂", SO2: "SO₂", NH3: "NH₃", I2: "I₂" }[
-                      g
-                    ],
+                    ({
+                      H2: "H₂",
+                      O2: "O₂",
+                      CO2: "CO₂",
+                      NO2: "NO₂",
+                      Cl2: "Cl₂",
+                      SO2: "SO₂",
+                      NH3: "NH₃",
+                      I2: "I₂",
+                      N2: "N₂",
+                      C2H2: "C₂H₂",
+                      C2H4: "C₂H₄",
+                    }[g] || g),
                   N1(n * 24500 * 0.99, 0) + " mL",
                 ]),
             ]
@@ -16012,7 +16390,7 @@ function info() {
   }
   const s = $("#spc")
   if (s && sel) {
-    const V = sel.w / 1000
+    const V = (sel.w > 0.5 ? sel.w : sel.vol()) / 1000
     s.innerHTML = Object.entries(sel.sp)
       .filter(([k, n]) => n > 1e-6)
       .sort((a, b) => b[1] - a[1])
