@@ -33,7 +33,8 @@ export const network = {
   },
   tick(s, dt) {
     const { current, i1, i2 } = resistors(s.choice, s.volts, s.r1, s.r2)
-    ;[current, i1, i2].forEach((i, n) => (s.flow[n] += Math.min(260, i * 22) * dt))
+    // Hız her akımda orantılı kalır; en büyük akım 24 A'dir.
+    ;[current, i1, i2].forEach((i, n) => (s.flow[n] += i * 13 * dt))
   },
   draw(s, { path, dot, label }) {
     const r = resistors(s.choice, s.volts, s.r1, s.r2)
@@ -100,6 +101,8 @@ const coil = 400,
   travel = 200, // 10 cm
   centimeter = 20
 export const induction = {
+  // Mıknatısı elle hareket ettirmek bir görevdir, sürüklerken de denetlenir.
+  handheld: true,
   tasks: [
     (s) => s.held && Math.abs(s.emf) > 0.05,
     (s) => s.choice === 1 && Math.abs(s.emf) > 0.05,
@@ -107,7 +110,7 @@ export const induction = {
   ],
   init(s) {
     s.x = s.from = coil - travel
-    s.emf = s.peak = s.clock = s.quiet = 0
+    s.emf = s.peak = s.clock = s.quiet = s.rate = 0
     s.phase = Math.PI
     s.trace = []
   },
@@ -125,7 +128,7 @@ export const induction = {
   },
   pointer(s, x, y, drag, type) {
     if (type === "down") drag.shift = Math.abs(x - s.x) < 90 ? s.x - x : 0
-    s.x = clamp(x + drag.shift, 90, 630)
+    s.x = clamp(x + drag.shift, coil - travel, coil + travel)
     s.playing = false
     s.live = s.held = true
     s.quiet = 0
@@ -138,6 +141,7 @@ export const induction = {
     }
     // Sürükleme olayları kare kare gelmediği için elle hareketin hızı yumuşatılır.
     const speed = (s.x - s.from) / centimeter / 100 / dt
+    s.rate = speed
     const emf = (s.choice ? -1 : 1) * induced(s.turns, (s.x - coil) / centimeter / 100, clamp(speed, -2, 2))
     s.emf = s.playing ? emf : s.emf + (emf - s.emf) * 0.35
     s.from = s.x
@@ -173,11 +177,14 @@ export const induction = {
     path([[loops[0], y + 62], [loops[0], 232], [meter[0] - 24, 232], [meter[0] - 24, 276]], "#b0623a", 3)
     path([[loops.at(-1), y + 62], [loops.at(-1), 246], [meter[0] + 24, 246], [meter[0] + 24, 276]], "#b0623a", 3)
     dot(...meter, 66, "white", ink, 4)
-    const scale = Math.max(1, Math.ceil(s.peak))
+    // Ölçek, ekranda kalan eski izi de kapsar.
+    const top = Math.max(s.peak, ...s.trace.map(([, v]) => Math.abs(v)))
+    const scale = [1, 2, 5, 10, 20].find((v) => v >= top) ?? 50
     for (let i = -4; i <= 4; i++) {
       const t = (i / 4) * 1.05
       path([[meter[0] + 50 * Math.sin(t), meter[1] - 50 * Math.cos(t)], [meter[0] + 58 * Math.sin(t), meter[1] - 58 * Math.cos(t)]], gray, 2)
     }
+    for (const sign of [-1, 1]) label(fmt(sign * scale, 0), meter[0] + sign * 42, meter[1] - 8, gray, 14)
     const t = clamp(s.emf / scale, -1, 1) * 1.05
     arrow([meter[0], meter[1] + 20], [meter[0] + 48 * Math.sin(t), meter[1] - 48 * Math.cos(t)], red, 3, 10)
     label("V", meter[0], meter[1] + 42, ink, 20)
@@ -187,9 +194,9 @@ export const induction = {
     if (s.trace.length > 1) path(s.trace.map((p) => at(...p)), red, 3)
     const far = (s.x - coil) / centimeter
     return {
-      note: Math.abs(s.emf) < 0.02
-        ? "Mıknatıs dururken bobinden geçen manyetik akı değişmez, gerilim oluşmaz."
-        : "Mıknatıs hareket edince bobinden geçen akı değişir. Değişim ne kadar hızlıysa gerilim o kadar büyük olur.",
+      note: s.playing || Math.abs(s.rate) > 0.005
+        ? "Mıknatıs yaklaşırken bobinden geçen akı artar, uzaklaşırken azalır. Gerilim bu yüzden yön değiştirir. Mıknatıs tam ortadayken akı en büyüktür, gerilim bir an sıfır olur."
+        : "Mıknatıs dururken bobinden geçen manyetik akı değişmez, gerilim oluşmaz.",
       reading: "Mıknatısın merkezi bobinin " + (Math.abs(far) < 0.05 ? "tam ortasında." : fmt(Math.abs(far)) + " cm " + (far < 0 ? "solunda." : "sağında.")),
       formula: "ε = −N·ΔΦ/Δt = " + fmt(s.emf, 2) + " V",
       stats: [

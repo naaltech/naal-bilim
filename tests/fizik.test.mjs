@@ -132,7 +132,7 @@ test("Görevler başlangıçta tamamlanmış sayılmaz, hepsi yapılabilir", () 
       [{ turns: 500, speed: 100 }, run(3)],
     ],
     kirilma: [{ choice: 3, angle: 60 }, { choice: 2, angle: 48 }, { n2: 1 }],
-    "mercek-ve-aynalar": [{ distance: 28 }, { distance: 8 }, { choice: 1 }],
+    "mercek-ve-aynalar": [{ distance: 28 }, { distance: 8 }, { choice: 1, distance: 20 }],
     "tork-ve-denge": [{ farLeft: 2, farRight: 1 }, { left: 40, right: 20, farLeft: 0.5 }, { left: 20, farLeft: 1, right: 40, farRight: 0.5 }],
     momentum: [
       [{ m1: 3, m2: 3 }, run(6)],
@@ -140,7 +140,7 @@ test("Görevler başlangıçta tamamlanmış sayılmaz, hepsi yapılabilir", () 
       [{ choice: 2, m1: 2, v1: 2, m2: 4, v2: -1 }, run(6)],
     ],
     dalgalar: [{ choice: 2 }, { wave: 20, gap: 120 }, { wave: 40, gap: 80 }],
-    fotoelektrik: [[{ wave: 680, power: 100 }, run(1)], { choice: 2, wave: 250 }, { choice: 1, wave: 535 }],
+    fotoelektrik: [[{ wave: 680, power: 100 }, run(1)], [{ choice: 2, wave: 250 }, run(1)], [{ choice: 1, wave: 535 }, run(1)]],
   }
   assert.deepEqual(new Set(Object.keys(solutions)), new Set(physics.map(([slug]) => slug)))
   for (const [slug, answers] of Object.entries(solutions)) {
@@ -255,4 +255,64 @@ test("Fotoelektrik olayda eşik dalga boyunun üstünde elektron kopmaz", () => 
   close(laws.photoelectric(500, 2.1).kinetic, 0.37968, 1e-9)
   assert.ok(!laws.photoelectric(700, 2.1).ejects)
   close(laws.photoelectric(laws.photoelectric(500, 4.3).threshold, 4.3).kinetic, 0)
+})
+
+test("Görevler istenen koşul sağlanmadan tamamlanmaz", () => {
+  const done = (slug, i, values, seconds) => {
+    const { sim, state } = open(slug, values)
+    if (seconds) play(sim, state, seconds)
+    return sim.tasks[i](state)
+  }
+  for (const a of [2.5, 3, 4]) assert.ok(!done("hareket-grafikleri", 2, { v0: 0, a }, 9), "a = " + a)
+  assert.ok(!done("mercek-ve-aynalar", 2, { choice: 1 }))
+  assert.ok(!done("mercek-ve-aynalar", 2, { choice: 1, distance: 50 }))
+  assert.ok(!done("fotoelektrik", 1, { choice: 2, wave: 250 }))
+  assert.ok(!done("fotoelektrik", 2, { choice: 1, wave: 535 }))
+})
+
+test("Açıklamalar o andaki hareketle çelişmez", () => {
+  const draw = ({ sim, state }) => sim.draw(state, tools)
+  // Yavaş salınımın hiçbir anında mıknatısın durduğu yazılmaz.
+  const coil = open("induksiyon", { turns: 50, speed: 10 })
+  assert.match(draw(coil).note, /dururken/)
+  coil.state.playing = true
+  coil.sim.start(coil.state)
+  for (let i = 0; i < 700; i++) {
+    coil.sim.tick(coil.state, 0.02)
+    assert.doesNotMatch(draw(coil).note, /dururken/)
+  }
+  const freezing = open("hal-degisimi", { choice: 1 })
+  while (freezing.state.time < 30 && !/donuyor/.test(draw(freezing).reading)) freezing.state.time += 0.05
+  assert.match(draw(freezing).note, /hacmi artar/)
+  const cut = open("cembersel-hareket", { choice: 1 })
+  assert.deepEqual(draw(cut).stats.map(([value]) => value), ["—", "—", "0 N"])
+  assert.match(draw(open("egik-duzlem", { angle: 0 })).note, /sıfırdır/)
+  assert.match(draw(open("momentum", { v1: 1, v2: 3 })).note, /yaklaşmıyor/)
+  assert.match(draw(open("momentum", { choice: 2, m1: 2, v1: 2, m2: 4, v2: -1 })).note, /durur/)
+  assert.equal(open("hareket-grafikleri", { v0: 0, a: -2 }).state.choice, -1)
+})
+
+test("Salındırma, mıknatısı yerinden sıçratmaz", () => {
+  const { sim, state } = open("induksiyon", { turns: 500, speed: 10 })
+  const drag = {}
+  sim.pointer(state, state.x, 138, drag, "down")
+  sim.pointer(state, 0, 138, drag, "move")
+  const from = state.x
+  state.playing = true
+  sim.start(state)
+  sim.tick(state, 0.016)
+  assert.ok(Math.abs(state.x - from) < 1)
+})
+
+test("Bütün hızlarda çarpışma ekranda olur ve bir süre izlenir", () => {
+  for (let v1 = 0; v1 <= 6; v1 += 0.5)
+    for (let v2 = -6; v2 < v1; v2 += 0.5) {
+      const { sim, state } = open("momentum", { v1, v2 })
+      const boxes = []
+      play(sim, state, 200)
+      assert.equal(state.playing, false)
+      sim.draw(state, { ...tools, rect: (x, y, w, h) => y === 108 && h === 46 && boxes.push([x, x + w]) })
+      for (const [a, b] of boxes) assert.ok(a > -15 && b < 735, [v1, v2, a, b].join(" "))
+      assert.equal(boxes.length, 2)
+    }
 })

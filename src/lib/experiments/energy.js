@@ -96,7 +96,7 @@ export const ramp = {
       rect(x, 128, 48, 264, null, "#eef3f4")
       rect(x, 392 - height, 48, height, null, color)
       label(fmt(value, 0), x + 24, 110, color, 18)
-      label(name, x + 24, 412, color, 15)
+      label(name, x + 24, i === 1 ? 432 : 412, color, 15)
     })
     return {
       note: s.choice
@@ -168,7 +168,7 @@ export const heating = {
     s.time = clamp((x - 372) / 318, 0, 1) * minutes(s)
     s.playing = false
   },
-  draw(s, { path, dot, label, rect, chart }) {
+  draw(s, { path, dot, label, arrow, rect, chart }) {
     const { stage, part, temperature } = heated(heatOf(s)),
       phase = phases[stage]
     rect(36, 60, 228, 280, null, "#f4f9fb")
@@ -186,7 +186,11 @@ export const heating = {
     for (let i = 0; i < 5; i++) {
       const x = 70 + i * 40,
         flame = s.playing ? 5 * Math.sin(s.clock * 9 + i * 2) : 0
-      path([[x - 9, 384], [x - 5, 366 - flame], [x, 354 - flame], [x + 5, 366 - flame], [x + 9, 384]], tone, 2, s.choice ? "#def2fa" : "#f7e1da")
+      if (s.choice) {
+        arrow([x, 350], [x, 388 + flame / 2], tone, 3, 11)
+        continue
+      }
+      path([[x - 9, 384], [x - 5, 366 - flame], [x, 354 - flame], [x + 5, 366 - flame], [x + 9, 384]], tone, 2, "#f7e1da")
     }
     label(s.choice ? "ısı veriyor" : "ısı alıyor", 150, 410, tone, 19)
     const end = minutes(s),
@@ -202,7 +206,11 @@ export const heating = {
     const joules = (phase.heat * part * s.mass) / 1000
     return {
       note: phase.l
-        ? "Hâl değişirken sıcaklık sabit kalır. " + (s.choice ? "Tanecikler birbirine yaklaşırken dışarı ısı verir." : "Alınan ısı, tanecikleri bir arada tutan çekimi yenmeye harcanır.")
+        ? "Hâl değişirken sıcaklık sabit kalır. " + (s.choice
+            ? stage === 1
+              ? "Tanecikler düzenli yapıya bağlanırken dışarı ısı verir. Su donarken hacmi artar."
+              : "Tanecikler birbirine yaklaşırken dışarı ısı verir."
+            : "Alınan ısı, tanecikleri bir arada tutan çekimi yenmeye harcanır.")
         : "Madde tek hâldeyken " + (s.choice ? "ısı verdikçe soğur." : "ısı aldıkça ısınır.") + " Öz ısısı büyük olan hâlde sıcaklık daha yavaş değişir.",
       reading: (s.choice ? ["Buz soğuyor", "Su donuyor", "Su soğuyor", "Buhar yoğuşuyor", "Su buharı soğuyor"][stage] : phase.name) + ". Gösterim 40 kat hızlıdır.",
       formula: phase.l
@@ -254,7 +262,8 @@ export const pendulum = {
       label(fmt(s.mass) + " kg", ball[0] + size + 10, ball[1], teal, 20, "left")
       label(fmt(s.length, 2) + " m", 160 + (length / 2) * Math.sin(t) + 40, 42 + length / 2, gray, 19)
     } else {
-      const y = 214 + move(s.time) * 6
+      // Grafikteki gibi denge konumunun üstü artıdır.
+      const y = 214 - move(s.time) * 6
       const coils = 16,
         from = 62,
         to = y - size - 8

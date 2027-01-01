@@ -228,10 +228,21 @@ export const lens = {
   tasks: [
     (s) => s.choice % 2 === 0 && s.distance === 2 * s.focus,
     (s) => s.choice % 2 === 0 && s.distance < s.focus,
-    (s) => s.choice % 2 === 1 && s.distance < 60,
+    (s) => s.choice % 2 === 1 && s.distance < s.far,
   ],
+  // far, seçimden sonra cismin bulunduğu en uzak yerdir; yaklaştırma görevi bununla denetlenir.
+  init(s) {
+    s.far = s.distance
+  },
+  select(s) {
+    s.far = s.distance
+  },
+  change(s) {
+    s.far = Math.max(s.far, s.distance)
+  },
   pointer(s, x) {
     s.distance = clamp(Math.round((360 - x) / 5.4), 5, 60)
+    this.change(s)
   },
   draw(s, { ctx, path, label, dot, arrow }) {
     const { f, d, m } = optics(s.distance, s.focus, s.choice)

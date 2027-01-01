@@ -23,7 +23,7 @@ const files = {
 const [file, part] = experiments[slug]
 const sim = (await files[file]())[part]
 const fractal = slug === "mandelbrot"
-let state, frame, last, drag, unit
+let state, frame, last, drag, unit, sliding
 const tools = pen(ctx)
 function request() {
   if (!frame) frame = requestAnimationFrame(render)
@@ -40,6 +40,7 @@ function later(delay) {
 }
 function reset() {
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches
+  sliding = false
   state = { choice: 0, playing: false, live: false, time: 0, calm, request: later }
   for (const input of inputs) state[input.id] = +input.defaultValue
   sim.init?.(state)
@@ -59,6 +60,8 @@ function render(now) {
   if (state.playing || state.live) request()
   else last = 0
   unit = Math.min(canvas.width / 720, canvas.height / 448)
+  // Telefonda çizim küçülür; yazılar en az 9 piksel kalır.
+  tools.smallest = Math.min(19, (9 * canvas.width) / canvas.clientWidth / unit)
   ctx.setTransform(unit, 0, 0, unit, canvas.width / 2 - 360 * unit, canvas.height / 2 - 224 * unit)
   ctx.clearRect(-720, -448, 2160, 1344)
   ctx.lineCap = ctx.lineJoin = "round"
@@ -68,8 +71,10 @@ function render(now) {
   write($("#note"), note)
   write($("#reading"), reading)
   write($("#formula"), formula)
+  // Ayar sürüklenirken geçilen değerler sayılmaz, bırakılan değer sayılır.
+  const busy = sliding || (drag && !sim.handheld)
   tasks.forEach((item, i) => {
-    if (item.dataset.done || !sim.tasks[i](state)) return
+    if (busy || item.dataset.done || !sim.tasks[i](state)) return
     item.dataset.done = "true"
     item.querySelector(".state").textContent = "Tamamlandı: "
   })
@@ -120,12 +125,18 @@ choices.forEach(
       request()
     }),
 )
-for (const input of inputs)
+for (const input of inputs) {
   input.oninput = () => {
+    sliding = true
     state[input.id] = +input.value
     sim.change?.(state, input.id)
     request()
   }
+  input.onchange = () => {
+    sliding = false
+    request()
+  }
+}
 if (motion)
   motion.onclick = () => {
     state.playing = !state.playing
@@ -168,10 +179,8 @@ if (sim.pointer) {
   canvas.onpointerup = (e) => move(e, "up")
   canvas.onlostpointercapture = () => {
     drag = null
-    if (state.panning) {
-      state.panning = false
-      request()
-    }
+    state.panning = false
+    request()
   }
 } else {
   canvas.style.touchAction = "pan-y"

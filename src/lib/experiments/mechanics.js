@@ -7,17 +7,20 @@ const signed = (v, d) => (v < 0 ? "(" + fmt(v, d) + ")" : fmt(v, d))
 
 // ---------- Vektörler ----------
 const unit = 38,
-  root = [236, 322]
+  root = [236, 322],
+  lane = 44 // aynı doğrultudaki oklar üst üste binmesin diye bu kadar arayla çizilir
+const flat = (s) => s.angle % 180 === 0
 export const vectors = {
   tasks: [
     (s) => near(s.b, 4) && near(s.a, 3) && s.angle === 90,
     (s) => s.angle === 180 && near(s.a, s.b),
     (s) => s.angle === 0 && near(resultant(s.a, s.b, 0), 10),
   ],
-  pointer(s, x, y) {
+  pointer(s, x, y, drag, type) {
+    if (type === "down") drag.lift = flat(s) && Math.abs(root[1] - lane - y) < lane / 2 ? lane : 0
     // Uç uca ekleme çiziminde B, A'nın ucundan başlar.
     const dx = (x - root[0]) / unit - (s.choice ? 0 : s.a),
-      dy = (root[1] - y) / unit
+      dy = (root[1] - drag.lift - y) / unit
     s.b = clamp(Math.round(Math.hypot(dx, dy) * 2) / 2, 1, 6)
     s.angle = clamp(Math.round(Math.atan2(Math.max(0, dy), dx) / rad / 5) * 5, 0, 180)
   },
@@ -32,7 +35,19 @@ export const vectors = {
       b = at(bx, by),
       c = at(s.a + bx, by),
       o = at(0, 0)
-    if (s.choice) {
+    const up = ([x, y], n) => [x, y - n * lane]
+    if (flat(s)) {
+      const [from, to] = s.choice ? [o, b] : [a, c]
+      path([from, up(from, 1)], gray, 1.5, null, true)
+      arrow(up(from, 1), up(to, 1), blue, 5, 18)
+      label("B", (from[0] + to[0]) / 2, from[1] - lane - 19, blue, 23)
+      if (r > 0.05) {
+        path([o, up(o, 2)], gray, 1.5, null, true)
+        path([up(to, 1), up(c, 2)], gray, 1.5, null, true)
+        arrow(up(o, 2), up(c, 2), red, 6, Math.min(20, r * 20))
+        label("R", (o[0] + c[0]) / 2, o[1] - 2 * lane - 20, red, 23)
+      }
+    } else if (s.choice) {
       path([a, c], gray, 2, null, true)
       path([b, c], gray, 2, null, true)
       arrow(o, b, blue, 5, 18)
@@ -41,10 +56,10 @@ export const vectors = {
       arrow(a, c, blue, 5, 18)
     }
     arrow(o, a, teal, 5, 18)
-    if (r > 0.05) arrow(o, c, red, 6, Math.min(20, r * 20))
+    if (!flat(s)) arrow(o, c, red, 6, Math.min(20, r * 20))
     dot(...o, 6, ink)
     const from = s.choice ? o : a
-    path(
+    if (!flat(s)) path(
       Array.from({ length: 31 }, (_, i) => [
         from[0] + 34 * Math.cos((s.angle * rad * i) / 30),
         from[1] - 34 * Math.sin((s.angle * rad * i) / 30),
@@ -55,14 +70,17 @@ export const vectors = {
     label("A", (o[0] + a[0]) / 2, o[1] + 24, teal, 23)
     const middle = s.choice ? [(o[0] + b[0]) / 2, (o[1] + b[1]) / 2] : [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2]
     const side = s.choice ? -1 : 1
-    label("B", middle[0] + side * 24 * Math.sin(s.angle * rad), middle[1] + (s.angle % 180 ? side * 24 * Math.cos(s.angle * rad) : 24), blue, 23)
-    if (r > 0.05)
+    if (!flat(s)) {
+      label("B", middle[0] + side * 24 * Math.sin(s.angle * rad), middle[1] + side * 24 * Math.cos(s.angle * rad), blue, 23)
       label("R", (o[0] + c[0]) / 2 - side * 24 * Math.sin(turn * rad), (o[1] + c[1]) / 2 - (turn > 1 && turn < 179 ? side * 24 * Math.cos(turn * rad) : 26), red, 23)
+    }
     return {
       note: s.choice
         ? "İki vektörü aynı noktadan başlat ve paralelkenarı tamamla. Köşegen bileşkeyi verir."
         : "B’nin başlangıcını A’nın ucuna taşı. İlk başlangıçtan son uca çizilen ok bileşkedir.",
-      reading: r > 0.05 ? "R, A ile " + fmt(turn) + "° açı yapar." : "İki kuvvet birbirini dengeler.",
+      reading:
+        (r > 0.05 ? "R, A ile " + fmt(Math.abs(turn)) + "° açı yapar." : "İki kuvvet birbirini dengeler.") +
+        (flat(s) ? " Oklar aynı doğrultudadır, üst üste binmesin diye kaydırılarak çizildi." : ""),
       formula: "R = √(A² + B² + 2AB·cos θ) = " + fmt(r, 2) + " N",
       stats: [
         [fmt(s.a) + " N", "A"],
@@ -87,10 +105,11 @@ export const graphs = {
   tasks: [
     (s) => s.a === 0 && near(s.v0, 10) && near(s.time, span),
     (s) => s.v0 > 0 && s.a < 0 && s.time > -s.v0 / s.a + 0.2,
-    (s) => s.v0 === 0 && near(motion(0, s.a, s.time).x, 64, 0.5),
+    (s) => s.v0 === 0 && near(s.time, span) && near(motion(0, s.a, span).x, 64),
   ],
   change(s) {
-    s.choice = accelerations.indexOf(s.a)
+    // Duran araç eksi ivmeyle yavaşlamaz, geriye doğru hızlanır.
+    s.choice = s.a < 0 && !s.v0 ? -1 : accelerations.indexOf(s.a)
     s.playing = false
     s.time = 0
   },
@@ -135,7 +154,7 @@ export const graphs = {
     for (const dx of [-15, 15]) dot(car + dx, 94, 8, ink)
     if (Math.abs(now.v) > 0.05) {
       const length = Math.sign(now.v) * (26 + Math.abs(now.v) * 2)
-      arrow([car, 30], [car + length, 30], red, 4, 13)
+      arrow([car, 30], [clamp(car + length, 14, 706), 30], red, 4, 13)
     }
     const all = [
       ["Konum (m)", xs, (t) => motion(s.v0, s.a, t).x, teal],
@@ -224,8 +243,10 @@ export const slope = {
     const moved = Math.min(slide, (a * s.time ** 2) / 2)
     const along = (4.55 - moved) * scale
     path([[along - 34, 0], [along + 34, 0], [along + 34, 46], [along - 34, 46]].map(up).concat([up([along - 34, 0])]), teal, 3, "#d9efed")
+    // Cisim en alttayken de ağırlık oku çizimin içinde kalır.
+    const full = Math.min(118, 424 - up([(4.55 - slide) * scale, 23])[1])
     const center = up([along, 23]),
-      size = 118 / weight
+      size = full / weight
     const to = (x, out) => {
       const [px, py] = up([along + x, 23 + out])
       return [px, py]
@@ -233,7 +254,7 @@ export const slope = {
     // Ağırlığın düzleme paralel ve dik bileşenleri kesikli çizilir.
     const parallel = to(-pull * size, 0),
       straight = to(0, -normal * size)
-    const g1 = [center[0], center[1] + 118]
+    const g1 = [center[0], center[1] + full]
     if (s.angle) {
       path([center, parallel], gray, 2, null, true)
       path([center, straight], gray, 2, null, true)
@@ -264,7 +285,9 @@ export const slope = {
     return {
       note: moves
         ? "Ağırlığın düzleme paralel bileşeni sürtünmeden büyük. Cisim hızlanarak kayar."
-        : "Sürtünme, ağırlığın paralel bileşenini dengeliyor. Cisim durur.",
+        : s.angle
+          ? "Sürtünme, ağırlığın paralel bileşenini dengeliyor. Cisim durur."
+          : "Yüzey yatayken ağırlığın yüzeye paralel bileşeni yoktur, sürtünme kuvveti de sıfırdır. Cisim durur.",
       reading: moves
         ? "t = " + fmt(s.time, 2) + " s · v = " + fmt(a * s.time) + " m/s · yol = " + fmt(moved, 2) + " m"
         : "Cisim kaymıyor. Açıyı artır ya da sürtünmeyi azalt.",
@@ -327,7 +350,7 @@ export const orbiting = {
     const edge = [cx + r * c, cy - r * d]
     const go = (length) => [edge[0] - length * d, edge[1] - length * c]
     const body = s.choice ? go(s.flown * meter) : edge
-    const size = 11 + s.mass * 0.9
+    const size = 9 + s.mass * 0.5
     if (s.choice) {
       path([edge, body], teal, 3, null, true)
       path([[cx, cy], [cx + r * 0.45 * c, cy - r * 0.45 * d]], ink, 3)
@@ -341,9 +364,9 @@ export const orbiting = {
     label("v", tip[0] - 16 * d, tip[1] - 16 * c, teal, 22)
     if (!s.choice) {
       // Kuvvet oku yarıçapı aşmaz; büyüklüğü sayıyla okunur.
-      const f = Math.min(r - 14, 30 + 14 * Math.sqrt(force))
+      const f = Math.min(r - 9, size + 18 + 14 * Math.sqrt(force))
       const end = [body[0] - f * c, body[1] + f * d]
-      arrow(body, end, red, 5, Math.min(15, f / 2))
+      arrow([body[0] - size * c, body[1] + size * d], end, red, 5, Math.min(15, (f - size) * 0.7))
       label("F", (body[0] + end[0]) / 2 + 18 * d, (body[1] + end[1]) / 2 + 18 * c, red, 22)
     }
     dot(...body, size, teal)
@@ -351,13 +374,13 @@ export const orbiting = {
       note: s.choice
         ? "İp kopunca merkezcil kuvvet kalmaz. Cisim çembere teğet doğrultuda sabit hızla gider."
         : "Sürat sabittir ama hızın yönü sürekli değişir. Bu değişimi merkeze yönelen ip gerilmesi sağlar.",
-      reading: "Merkezcil ivme " + fmt(a, 2) + " m/s²",
+      reading: s.choice ? "Cisme net kuvvet etki etmez, ivmesi sıfırdır." : "Merkezcil ivme " + fmt(a, 2) + " m/s²",
       formula: s.choice
         ? "F = 0 → hız vektörü değişmez"
         : "F = mv²/r = " + fmt(s.mass) + "·" + fmt(s.speed) + "²/" + fmt(s.radius) + " = " + fmt(force) + " N",
       stats: [
-        [fmt(period, 2) + " s", "periyot"],
-        [fmt(1 / period, 2) + " Hz", "frekans"],
+        [s.choice ? "—" : fmt(period, 2) + " s", "periyot"],
+        [s.choice ? "—" : fmt(1 / period, 2) + " Hz", "frekans"],
         [s.choice ? "0 N" : fmt(force) + " N", "merkezcil kuvvet"],
       ],
     }
@@ -398,7 +421,7 @@ export const balance = {
   },
   pointer(s, x, y, drag, type) {
     if (type === "down") drag.side = x < 360 ? "farLeft" : "farRight"
-    s[drag.side] = clamp(Math.round((Math.abs(x - 360) * (x < 360 === (drag.side === "farLeft") ? 1 : 0)) / reach / 0.1) / 10, 0.2, 2)
+    s[drag.side] = clamp(Math.round((Math.abs(x - 360) * (x < 360 === (drag.side === "farLeft") ? 1 : 0)) / reach / 0.1) / 10, 0.3, 2)
     this.change(s)
   },
   draw(s, { path, dot, label, arrow, rect }) {
@@ -418,7 +441,7 @@ export const balance = {
       [1, s.right, s.farRight, red],
     ]
     for (const [sign, mass, far, color] of sides) {
-      const size = 30 + mass * 0.62,
+      const size = 30 + mass * 0.42,
         x = sign * far * reach
       path(
         [[x - size / 2, 11], [x + size / 2, 11], [x + size / 2, 11 + size], [x - size / 2, 11 + size], [x - size / 2, 11]].map((p) => at(...p)),
@@ -432,7 +455,9 @@ export const balance = {
       // Kuvvet kolu kalasın altında ölçülür.
       path([[360, 404], [360 + x, 404]], color, 2)
       for (const end of [360, 360 + x]) path([[end, 397], [end, 411]], color, 2)
-      label(fmt(far) + " m", 360 + x / 2, 427, color, 19)
+      // Kısa kolun yazısı dışa alınır, iki taraf birbirine değmez.
+      if (far < 0.6) label(fmt(far) + " m", 360 + x + sign * 10, 404, color, 19, sign < 0 ? "right" : "left")
+      else label(fmt(far) + " m", 360 + x / 2, 427, color, 19)
     }
     const l = torque(s.left, s.farLeft),
       r = torque(s.right, s.farRight),
@@ -463,12 +488,21 @@ const bounce = [1, 0.5, 0],
   starts = [3.2, 10.6],
   metric = 42
 const width = (mass) => 46 + mass * 5
+// Öndeki araç uzaklaşırsa görüntü onu izler; çarpışma hep ekranda olur.
+const camera = (s, t) => Math.max(0, starts[1] + s.v2 * t - 11.5)
 function crash(s) {
   const gap = starts[1] - starts[0] - (width(s.m1) + width(s.m2)) / 2 / metric
   const closing = s.v1 - s.v2
   const after = collide(s.m1, s.v1, s.m2, s.v2, bounce[s.choice])
   const time = closing > 0 ? gap / closing : Infinity
-  return { time, after, end: Number.isFinite(time) ? time + 2.5 : 3 }
+  if (!Number.isFinite(time)) return { time, after, end: Math.min(3, 4 / (s.v2 - s.v1)) }
+  // Araçlardan biri kenara gelince hareket biter.
+  const leave = [0, 1].map((i) => {
+    const half = 1.9, // aracın ve hız yazısının sığdığı pay (m)
+      x = starts[i] + [s.v1, s.v2][i] * time - camera(s, time)
+    return after[i] > 0 ? (680 / metric - half - x) / after[i] : after[i] < 0 ? (half - x) / after[i] : Infinity
+  })
+  return { time, after, end: time + Math.max(0.2, Math.min(2.5, ...leave)) }
 }
 export const collision = {
   tasks: [
@@ -497,8 +531,10 @@ export const collision = {
     const v = hit ? after : [s.v1, s.v2]
     const before = Math.min(s.time, time),
       rest = s.time - before
-    const xs = [0, 1].map((i) => starts[i] + [s.v1, s.v2][i] * before + after[i] * rest)
+    const view = camera(s, before)
+    const xs = [0, 1].map((i) => starts[i] + [s.v1, s.v2][i] * before + (hit ? after[i] * rest : 0) - view)
     path([[20, 170], [700, 170]], ink, 3)
+    for (let m = Math.ceil(view); m <= view + 680 / metric; m++) path([[20 + (m - view) * metric, 171], [20 + (m - view) * metric, 178]], gray, 2)
     const masses = [s.m1, s.m2],
       colors = [teal, red]
     ctx.save()
@@ -550,10 +586,14 @@ export const collision = {
     path([[490, 378], [682, 378]], ink, 2)
     const total = p[0] + p[1]
     return {
-      note: [
+      note: !Number.isFinite(time)
+        ? "Araçlar birbirine yaklaşmıyor. Momentumları ve kinetik enerjileri değişmez."
+        : [
         "Esnek çarpışmada hem momentum hem kinetik enerji korunur.",
         "Momentum korunur. Kinetik enerjinin bir kısmı ısıya ve sese dönüşür.",
-        "Araçlar kenetlenip birlikte hareket eder. Momentum korunur, kinetik enerji azalır.",
+        near(s.m1 * s.v1 + s.m2 * s.v2, 0)
+          ? "Toplam momentum baştan sıfır olduğu için kenetlenen araçlar durur. Kinetik enerjinin tamamı başka enerjilere dönüşür."
+          : "Kenetlenen araçlar birlikte hareket eder. Momentum korunur, kinetik enerji azalır.",
       ][s.choice],
       reading: !Number.isFinite(time) ? "Birinci araç ikinciye yetişemez, çarpışma olmaz." : "",
       formula: "p = m₁v₁ + m₂v₂ = " + fmt(s.m1) + "·" + signed(v[0], 2) + " + " + fmt(s.m2) + "·" + signed(v[1], 2) + " = " + fmt(total) + " kg·m/s",

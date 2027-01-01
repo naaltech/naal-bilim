@@ -37,6 +37,7 @@ export function pen(ctx) {
     ctx.stroke()
   }
   function label(text, x, y, color = ink, size = 21, align = "center") {
+    size = Math.max(size, tools.smallest)
     ctx.font = "550 " + size + "px 'Geist Variable',sans-serif"
     ctx.textAlign = align
     ctx.textBaseline = "middle"
@@ -103,5 +104,6 @@ export function pen(ctx) {
     if (unit) label(unit, x + w, y + h + 38, gray, 16, "right")
     return at
   }
-  return { ctx, path, dot, label, arrow, grid, rect, chart }
+  const tools = { ctx, path, dot, label, arrow, grid, rect, chart, smallest: 0 }
+  return tools
 }

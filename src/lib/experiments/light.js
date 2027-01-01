@@ -48,19 +48,21 @@ export const bending = {
       if (angle >= 1) path(Array.from({ length: 25 }, (_, i) => ray((angle * i) / 24, sign, down, 62)), color, 2)
     }
     const source = ray(s.angle, -1, false)
-    ctx.globalAlpha = Math.max(0.16, Math.min(1, reflected * 1.15))
-    const mirrored = ray(s.angle, 1, false)
-    path([o, mirrored], red, 4)
-    arrow(o, ray(s.angle, 1, false, 130), red, 4, 14)
-    ctx.globalAlpha = 1
+    if (reflected > 0.0005) {
+      ctx.globalAlpha = Math.max(0.16, Math.min(1, reflected * 1.15))
+      path([o, ray(s.angle, 1, false)], red, 4)
+      arrow(o, ray(s.angle, 1, false, 130), red, 4, 14)
+      ctx.globalAlpha = 1
+    }
     path([source, o], red, 5)
     arrow(source, ray(s.angle, -1, false, 92), red, 5, 16)
     if (out !== null) {
       if (s.angle) path([o, ray(s.angle, 1, true)], gray, 1.5, null, true)
       const end = ray(out, 1, true)
       ctx.globalAlpha = Math.max(0.25, 1 - reflected)
-      path([o, end], blue, 5)
-      arrow(o, ray(out, 1, true, 140), blue, 5, 16)
+      // Kırılan ışığın rengi değişmez, yalnız açısının yazısı mavidir.
+      path([o, end], red, 5)
+      arrow(o, ray(out, 1, true, 140), red, 5, 16)
       ctx.globalAlpha = 1
       arc(out, 1, true, blue)
       label(fmt(out) + "°", 350, 290, blue, 20, "right")
@@ -134,8 +136,8 @@ const fraction = (v) => v - Math.floor(v)
 export const photo = {
   tasks: [
     (s) => s.wave >= 650 && s.power === 100 && s.time > 0,
-    (s) => s.choice === 2 && photoelectric(s.wave, 4.3).ejects,
-    (s) => s.choice === 1 && photoelectric(s.wave, 2.3).ejects && !photoelectric(s.wave + 5, 2.3).ejects,
+    (s) => s.time > 0 && s.choice === 2 && photoelectric(s.wave, 4.3).ejects,
+    (s) => s.time > 0 && s.choice === 1 && photoelectric(s.wave, 2.3).ejects && !photoelectric(s.wave + 5, 2.3).ejects,
   ],
   tick(s, dt) {
     s.time += dt
@@ -148,7 +150,7 @@ export const photo = {
     rect(46, 130, 20, 220, null, ink)
     label(metal, 46, 371, ink, 19, "left")
     label("vakum", 318, 372, gray, 17)
-    const count = Math.round(s.power / 5)
+    const count = s.time ? Math.round(s.power / 5) : 0
     ctx.save()
     ctx.beginPath()
     ctx.rect(28, 60, 332, 330)
@@ -177,7 +179,8 @@ export const photo = {
       }
     }
     ctx.restore()
-    if (!ejects) label("Elektron kopmuyor", 232, 348, red, 20)
+    if (!s.time) label("Işık kapalı", 214, 225, gray, 20)
+    else if (!ejects) label("Elektron kopmuyor", 232, 348, red, 20)
     label(fmt(s.wave, 0) + " nm · " + light.find(([w]) => s.wave < w)[1], 194, 36, color, 21)
     // Enerji, frekansla doğrusal artar; doğrunun sıfırı kestiği yer eşik frekansıdır.
     const hz = (wave) => 2997.92 / wave

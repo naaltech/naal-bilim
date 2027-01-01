@@ -150,7 +150,7 @@ export const guide: Record<string, Experiment> = {
     action: "Salınımı başlat",
     hint: "Grafikte iki tepe arası bir periyottur.",
     explanation:
-      "Periyot, bir tam salınımın süresidir. Frekans, saniyedeki salınım sayısıdır ve periyodun tersine eşittir. Yay sarkacında periyodu kütle ve yay sabiti, basit sarkaçta ipin uzunluğu ve yer çekimi ivmesi belirler. Basit sarkaç bağıntısı küçük açılar içindir. Sürtünmeyi ihmal ediyoruz.",
+      "Periyot, bir tam salınımın süresidir. Frekans, saniyedeki salınım sayısıdır ve periyodun tersine eşittir. Yay sarkacında periyodu kütle ve yay sabiti, basit sarkaçta ipin uzunluğu ve yer çekimi ivmesi belirler. Basit sarkaç bağıntısı küçük açılar içindir. Sürtünmeyi ihmal ediyoruz. Çizimde ipin boyu ölçekli değildir.",
     tasks: [
       "Yay sarkacında yalnız kütleyi dört katına çıkar. Periyot kaç katına çıktı?",
       "Periyodu 2 s olan bir basit sarkaç yap.",
@@ -175,7 +175,7 @@ export const guide: Record<string, Experiment> = {
       "Sürtünmesiz düzlemde ivmeyi yer çekimi ivmesinin yarısı yap.",
       "Kütleyi değiştirip cismi bırak. İvme değişti mi?",
     ],
-    outcomes: ["FİZ.11.1.5", "FİZ.11.1.6", "FİZ.11.1.7"],
+    outcomes: ["FİZ.11.1.5", "FİZ.11.1.7"],
   },
   "cembersel-hareket": {
     heading: "İp",
@@ -188,7 +188,7 @@ export const guide: Record<string, Experiment> = {
     action: "Döndür",
     hint: "Cisim dönerken ipi kes.",
     explanation:
-      "Düzgün çembersel harekette sürat sabittir, hızın yönü her an değişir. Hız yörüngeye teğet, ivme ve net kuvvet merkeze yöneliktir. Yatay ve sürtünmesiz bir masaya yukarıdan bakıyorsun, net kuvvet ipteki gerilmedir. İp koparsa cisim merkezden dışarı değil, o andaki hızının yönünde gider.",
+      "Düzgün çembersel harekette sürat sabittir, hızın yönü her an değişir. Hız yörüngeye teğet, ivme ve net kuvvet merkeze yöneliktir. Yatay ve sürtünmesiz bir masaya yukarıdan bakıyorsun, net kuvvet ipteki gerilmedir. Okların boyu temsilidir, büyüklükleri sayılardan oku. İp koparsa cisim merkezden dışarı değil, o andaki hızının yönünde gider.",
     tasks: [
       "İpi kes ve cismin gittiği doğrultuya bak.",
       "Merkezcil kuvveti 100 N yap.",
@@ -224,22 +224,22 @@ export const guide: Record<string, Experiment> = {
     ],
     hint: "Işık kaynağını sürükle.",
     explanation:
-      "Işığın sürati ortama göre değişir. Kırılma indisi, ışığın boşluktaki süratinin o ortamdaki süratine oranıdır. Açılar yüzeyden değil, yüzeye dik olan normalden ölçülür. Işık çok kırıcı ortamdan az kırıcı ortama sınır açısından büyük bir açıyla gelirse tam yansır. Yansıyan ve kırılan ışınların koyuluğu, taşıdıkları ışık oranını gösterir.",
+      "Işığın sürati ortama göre değişir. Kırılma indisi, ışığın boşluktaki süratinin o ortamdaki süratine oranıdır. Açılar yüzeyden değil, yüzeye dik olan normalden ölçülür. Işık çok kırıcı ortamdan az kırıcı ortama sınır açısından büyük bir açıyla gelirse tam yansır. Yansıyan ve kırılan ışınların koyuluğu, taşıdıkları ışık oranıyla artar. Çok zayıf ışınlar görülebilsin diye olduğundan koyu çizilir.",
     tasks: [
       "Tam yansıma oluştur.",
       "Sudan havaya geçişte, ışığın çıkabildiği en büyük tam sayı gelme açısını bul.",
       "Eğik gelen ışığın doğrultusunu değiştirmeden geçmesini sağla.",
     ],
-    outcomes: ["FİZ.11.3.5", "FİZ.11.3.7"],
+    outcomes: ["FİZ.11.3.5"],
   },
   "tork-ve-denge": {
     heading: "Kütle oranı",
     options: ["1 : 1", "1 : 2", "1 : 3"],
     ranges: [
       ["left", "Sol kütle", 10, 80, 20, " kg", 5],
-      ["farLeft", "Sol uzaklık", 0.2, 2, 1.5, " m", 0.1],
+      ["farLeft", "Sol uzaklık", 0.3, 2, 1.5, " m", 0.1],
       ["right", "Sağ kütle", 10, 80, 40, " kg", 5],
-      ["farRight", "Sağ uzaklık", 0.2, 2, 1.5, " m", 0.1],
+      ["farRight", "Sağ uzaklık", 0.3, 2, 1.5, " m", 0.1],
     ],
     hint: "Kütleleri kalas üzerinde sürükle.",
     explanation:
@@ -269,7 +269,7 @@ export const guide: Record<string, Experiment> = {
       "Duran ağır bir araca çarpan hafif aracı geri döndür.",
       "Kenetlenen araçların çarpışmadan sonra durmasını sağla.",
     ],
-    outcomes: ["FİZ.12.1.3", "FİZ.12.1.4"],
+    outcomes: ["FİZ.12.1.4"],
   },
   fotoelektrik: {
     heading: "Metal",
@@ -281,7 +281,7 @@ export const guide: Record<string, Experiment> = {
     action: "Işığı aç",
     hint: "Önce dalga boyunu, sonra şiddeti değiştir.",
     explanation:
-      "Işık, enerjisi frekansıyla orantılı fotonlardan oluşur. Bir foton tek bir elektronla etkileşir. Foton enerjisi metalin bağlanma enerjisinden büyükse elektron kopar, artan enerji elektronun kinetik enerjisi olur. Işık şiddeti foton sayısını değiştirir, fotonların enerjisini değiştirmez. Bağlanma enerjileri yaklaşık değerlerdir. Gerçekte fotonların yalnız küçük bir kısmı elektron koparır.",
+      "Işık, enerjisi frekansıyla orantılı fotonlardan oluşur. Bir foton tek bir elektronla etkileşir. Foton enerjisi metalin bağlanma enerjisinden (eşik enerjisi) büyükse elektron kopar, artan enerji elektronun kinetik enerjisi olur. Işık şiddeti foton sayısını değiştirir, fotonların enerjisini değiştirmez. Bağlanma enerjileri yaklaşık değerlerdir. Gerçekte fotonların yalnız küçük bir kısmı elektron koparır.",
     tasks: [
       "Kırmızı ışığın (en az 650 nm) şiddetini %100 yapıp ışığı aç. Elektron koptu mu?",
       "Çinkodan elektron kopar.",
@@ -375,7 +375,7 @@ export const guide: Record<string, Experiment> = {
       "Zıt yükleri birbirine yaklaştır. Çizgiler nerede sıklaştı?",
       "Yükleri sürükleyip üst üste, düşey doğrultuda diz.",
     ],
-    outcomes: ["FİZ.11.2.1", "FİZ.11.2.2"],
+    outcomes: ["FİZ.11.2.2"],
   },
   "birim-cember": {
     heading: "Grafikler",
