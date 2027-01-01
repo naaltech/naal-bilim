@@ -90,11 +90,11 @@ test("Her modelin tek bir yolu ve galeri resmi var", async () => {
   }
 })
 
-test("Biyoloji ve kimyada özgün beyin ve göz çizimleri dışındaki bütün yapılara doku atanmış", () => {
+test("Biyoloji ve kimyada özgün göz çizimi dışındaki bütün yapılara doku atanmış", () => {
   const slugs = atlases
     .filter((m) => m.discipline === "biyoloji" || m.discipline === "kimya")
     .map((m) => m.slug)
-    .filter((slug) => !["beyin", "goz"].includes(slug))
+    .filter((slug) => slug !== "goz")
   assert.deepEqual(new Set(Object.keys(surfaces)), new Set(slugs))
   for (const [slug, { parts, base }] of Object.entries(surfaces)) {
     assert.ok(finishes.includes(base), slug)

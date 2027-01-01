@@ -16,11 +16,14 @@ export function drawing(scene, material) {
     if (!batches.has(key)) batches.set(key, { view, id, motion, items: [] })
     if (!g.index) g.setIndex(Array.from({ length: g.attributes.position.count }, (_, i) => i))
     g.deleteAttribute("uv")
-    const c = new T.Color(col).convertLinearToSRGB(),
-      n = g.attributes.position.count
-    const color = new Float32Array(n * 3)
-    for (let i = 0; i < n; i++) c.toArray(color, 3 * i)
-    g.setAttribute("dye", new T.BufferAttribute(color, 3))
+    const n = g.attributes.position.count
+    // Katmanlı kesitler köşe renklerini kendileri getirir.
+    if (!g.attributes.dye) {
+      const c = new T.Color(col).convertLinearToSRGB()
+      const color = new Float32Array(n * 3)
+      for (let i = 0; i < n; i++) c.toArray(color, 3 * i)
+      g.setAttribute("dye", new T.BufferAttribute(color, 3))
+    }
     g.setAttribute("part", new T.BufferAttribute(new Float32Array(n).fill(id), 1))
     batches.get(key).items.push(g)
   }

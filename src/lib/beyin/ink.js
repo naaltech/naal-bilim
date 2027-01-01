@@ -1,9 +1,18 @@
 import { paperUniforms, inkPass } from "@/lib/atlas/ink"
 import * as T from "three"
 import { pencil } from "@/lib/atlas/pencil"
+import { detailPass } from "./paint"
+const layers = `
+// Beyincik kesiti: ak madde, granüler tabaka, ince Purkinje sırası ve moleküler tabaka.
+vec3 layers(float d){
+  vec3 c=mix(vec3(1.,.885,.70),vec3(.73,.30,.43),smoothstep(-.06,.09,d));
+  c=mix(c,vec3(.93,.64,.69),smoothstep(.43,.56,d));
+  return c*(1.-.36*smoothstep(.1,.0,abs(d-.49)));
+}
+`
 // Köşe gölgelendiricisinin ortak gövdesi; asıl ve sade çizim farklı kuyruklarla biter.
 const core = `
-attribute float region,ao,medium;
+${layers}attribute float region,ao,medium;
 attribute vec4 landmark;
 uniform float focus,tint,hover,strength;
 // Aktarılan değerler dörtlü vektörlere açıkça paketlenir; bazı sürücüler üçlü
@@ -12,7 +21,7 @@ varying vec4 vp,vn,vbase,vlocal;
 const vec3 coral=vec3(1.,.537,.302);
 vec3 pigment(float i){
   if(i==26.) return vec3(.98,.826,.68);
-  if(i==7.) return vec3(.74,.416,.656);
+  if(i==7.) return vec3(.83,.455,.60);
   if(i==8.) return vec3(.665,.398,.712);
   if(i==9.) return vec3(.19,.64,.60);
   if(i==10.)return vec3(.905,.42,.35);
@@ -37,12 +46,14 @@ void main(){
   p=position;
   n=normalMatrix*normal;
   r=region;
-  base=(medium>.5 && region==19.)?pigment(7.):pigment(region);
+  base=medium>2.5 && medium<9.?layers(medium-4.):pigment(region);
   selected=float(region==focus || (focus==20. && region<=6.) || (focus==21. && region>=15. && region<=17.));
   float feature=focus>=22. ? focus : hover;
   marked=feature==22. ? landmark.x : feature==23. ? landmark.y :
     feature==24. ? landmark.z : feature==25. ? landmark.w : 0.;
-  if(focus>=22.)selected=marked;
+  // Eksi değer beyinciğin kendi koordinatıdır: kesitte tabaka, dış yüzde yaprak sırası.
+  if(medium>2.5)marked=-medium;
+  if(focus>=22.)selected=max(0.,marked);
   if(focus==22. && region<7.){
     // Biyotik, s. 9: önde pembe, arkada yeşil, ortada mor yarık.
     base=region==1. ? vec3(.99,.62,.73) : vec3(.61,.82,.45);
@@ -59,7 +70,7 @@ const frag = `
 varying vec4 vp,vn,vbase,vlocal;
 uniform float strength,hover,focus;
 uniform sampler2D paper;
-${pencil}
+${layers}${pencil}
 float vein(vec2 p) {
   vec2 baseUV=p*.00096;
   vec2 flow=texture2D(paper,baseUV*.54).rg-.5;
@@ -102,7 +113,9 @@ void main(){
   float pencil=strokes(q,localN)*.76+strokes(vec3(q.y*.8+q.x*.6,q.y*.6-q.x*.8,q.z+.9)*1.27,localN)*.63;
   float capillary=vein(uv);
   float fiber=(p.x*.65-p.y*.82+p.z*.58)+wave*.54 + .13*noise.g;
-  if(r>6.5 && r<7.5)fiber=p.y+.09*(p.x-45.)+.004*pow(abs(p.x-45.),2.)+.005*p.z*p.z+2.65*sin(p.x*.139+p.z*.066)+1.85*sin(.128*p.y+p.z*.096)+.75*cos(p.x*.21-p.y*.11);
+  bool folia=marked<-9., face=marked<-2. && !folia;
+  if(folia)fiber=-marked*2.;
+  if(face){base=layers(-marked-4.);fiber=-marked*2.7;}
   if(r>11.5 && r<12.5)fiber=atan(p.y+10.,p.x+11.)*29.+.23*wave+p.z*.32;
   if(r>=14.5 && r<18.5)fiber=r==16.?p.y+.14*p.z+.013*pow(abs(p.x-14.),2.):p.x+.26*p.y+wave*.11+p.z*.75;
   float ink=stroke(fiber*1.48+.16*noise.r);
@@ -115,14 +128,17 @@ void main(){
   c+=vec3(.056,.062,.075)*stain.y+vec3(.03,-.042,.058)*stain.z;
   c+=.047*(noise.r-.5)+.059*(grain.x-.5);
   float cortex=float(r<6.5);
-  float rib=float(r>6.5 && r<7.5);
-  float stem=float(r>11.5);
+  float stem=float(r>11.5 && !face);
   c+=pencil*vec3(.75,1.,1.18)*(.59+.59*a+.31*cortex);
-  float folia=stroke(fiber*.93+.07*noise.g);
-  c-=rib*folia*vec3(.16,.22,.19);
-  c+=rib*stroke(fiber*.93+.39)*.138*a;
+  // Yaprakların sırtı ışık alır, aralarındaki ince oluklar koyu kalır.
+  if(folia){
+    float crest=.5-.5*cos(-marked*6.2832);
+    c+=.17*(crest-.56)*vec3(1.,1.02,.96)*(.4+.6*l);
+    c*=1.-vec3(.2,.34,.28)*pow(1.-crest,3.);
+    c-=.022*stroke(fiber*1.5+.2*noise.g)*vec3(.6,1.,.8);
+  }
   c-=capillary*vec3(.06,.165,.14)*(.12+cortex*.72);
-  c-=ink*(.016+.056*shadow+.023*stem+.045*rib)*(.63+noise.b)+ink2*shadow*.055;
+  c-=ink*(.016+.056*shadow+.023*stem)*(.63+noise.b)+ink2*shadow*.055;
   c+=(.014+stem*.031)*stroke(fiber*1.48+.55)*a;
   c=mix(c,c*vec3(.41,.18,.17),.57*(1.-smoothstep(.03,.23,flatness)));
   float emphasis=focus==22. && cortex>.5 ? 1. : smoothstep(.15,.77,selected);
@@ -173,7 +189,7 @@ void main(){
 // Son çare: renkler sade çizimle aynı kurallarla işlemcide hesaplanır (pigment()
 // ile aynı tablo). Işık modele bağlıdır, üzerine gelme vurgusu yoktur.
 const swatches = {
-  7: [0.74, 0.416, 0.656],
+  7: [0.83, 0.455, 0.6],
   8: [0.665, 0.398, 0.712],
   9: [0.19, 0.64, 0.6],
   10: [0.905, 0.42, 0.35],
@@ -274,6 +290,9 @@ export function engraving(renderer) {
   isolated.defaultAttributeValues.landmark = material.defaultAttributeValues.landmark
   masked.defaultAttributeValues.landmark = material.defaultAttributeValues.landmark
   const pass = inkPass(renderer, u, material, isolated, undefined, masked)
+  // Beyincik görünümleri kendi köşe renkleriyle ve ortak doku kütüphanesiyle çizilir.
+  const detail = detailPass(renderer, u)
+  let close = false
 
   // iPhone'da model simsiyah görünebiliyordu. Çizime başlamadan önce sabit değerli
   // bir üçgen (alın lobu, ışığa dönük) küçük bir hedefe çizilir ve rengi okunur.
@@ -405,7 +424,12 @@ export function engraving(renderer) {
   }
   return {
     ...pass,
+    detail: detail.material,
+    show(mode) {
+      close = mode > 2
+    },
     render(scene, camera, overlay, opacity, baseOpacity = 1, clear = true) {
+      if (close) return detail.render(scene, camera, overlay, opacity, baseOpacity, clear)
       if (!checked) check()
       if (!level) pass.render(scene, camera, overlay, opacity, baseOpacity, clear)
       else {

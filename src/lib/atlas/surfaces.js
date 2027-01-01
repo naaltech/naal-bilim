@@ -46,6 +46,13 @@ function palette(base, groups = {}) {
 }
 
 export const surfaces = {
+  // Korteksin özgün çizimi kendi gölgelendiricisindedir. Burada yalnız beyincik görünümleri var.
+  beyin: palette("nerve", {
+    organ: [8, 15, 16, 17, 18, 27, 28, 29, 30, 31, 40, 51],
+    membrane: [57],
+    cell: [41, 42, 43, 47, 48, 49],
+    gland: [33, 34, 35, 58, 59],
+  }),
   kulak: palette("membrane", {
     skin: [1, 2, 18, 19, 20],
     bone: [4, 5, 6, 17, 38],

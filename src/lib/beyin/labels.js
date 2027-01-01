@@ -3,6 +3,11 @@ export function regionAt(pick, label) {
   const m = pick.object,
     id = m.userData.id
   let region = id
+  // Hayat ağacı ile onu saran kabuk aynı kesit yüzündedir.
+  if (id === 19 && m.userData.kind) {
+    const { region: ids } = m.geometry.attributes
+    return ids.getX(pick.face[["a", "b", "c"][pick.barycoord.toArray().indexOf(Math.max(...pick.barycoord))]])
+  }
   if (!id) {
     const { region: ids, landmark } = m.geometry.attributes
     const { a, b, c } = pick.face
@@ -40,8 +45,10 @@ export function sampleTarget(m, id, target) {
     15: [7, -10, 9],
     16: [3, -33, 19],
     17: [13, -57, 12],
-    19: [40, -30, 6],
+    19: [43, -28, 0],
   }
+  // Açılmış beyincikte ağacın çekirdeklerden uzak, açıkta kalan dalını göster.
+  if (m.userData.view === 3 && id === 19) target.set(50, -15, 0)
   if (kind === "median" && landmarks[id]) target.set(...landmarks[id])
   return target
 }

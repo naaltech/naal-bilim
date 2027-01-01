@@ -1,6 +1,6 @@
 import * as T from "three"
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js"
-import { arbor } from "./arbor.js"
+import { shell, profile } from "./cerebellum.js"
+import { grow, midline, slice } from "./arbor.js"
 import brainMeta from "@/assets/beyin/brain.json"
 import sectionMeta from "@/assets/beyin/section.json"
 import brain from "@/assets/beyin/brain.bin?url"
@@ -23,7 +23,8 @@ function coordinates(buffer, offset, count) {
 
 // Orta hat boyunca eliptik bir kesit süpür. Her düğüm x, y, düzlem içi yarıçap ve yarı
 // genişliği verir. Ayrı genişlik ponsu geniş tutar.
-function bundle(knots, steps = 64, n = 40) {
+// flat, demeti orta ekseninden keser ve önü düz bir kesit yüzü bırakır.
+export function bundle(knots, steps = 64, n = 40, flat = false) {
   const spline = new T.CatmullRomCurve3(
     knots.map(([x, y]) => vec(x, y, 0)),
     false,
@@ -45,7 +46,7 @@ function bundle(knots, steps = 64, n = 40) {
       r = radii.getPoint(t)
     for (let j = 0; j < n; j++) {
       const a = (2 * Math.PI * j) / n,
-        b = Math.cos(a) * r.x
+        b = flat ? Math.max(0, Math.cos(a) * r.x) : Math.cos(a) * r.x
       v.push(p.x - d.y * b, p.y + d.x * b, Math.sin(a) * r.y)
       if (i) {
         let k = i * n + j,
@@ -57,6 +58,64 @@ function bundle(knots, steps = 64, n = 40) {
   const g = new T.BufferGeometry()
   g.setAttribute("position", attr(new Float32Array(v), 3))
   g.setIndex(idx)
+  g.computeVertexNormals()
+  return g
+}
+
+// Beyin sapının bölümleri: x, y, düzlem içi yarıçap ve yarı genişlik.
+export const brainstem = {
+  15: [
+    [7, 5, 0],
+    [9, 0, 7, 9],
+    [11, -7, 9, 15],
+    [13, -15, 8.3, 14],
+    [13, -21, 8, 13],
+    [14, -25, 0],
+  ],
+  16: [
+    [13, -14, 0],
+    [12, -18, 7.9, 12],
+    [11, -22, 12.8, 16],
+    [12, -30, 15.3, 18],
+    [14, -37, 14.3, 17],
+    [16, -42, 11.2, 14],
+    [18, -44, 9, 12],
+    [19, -47, 0],
+  ],
+  17: [
+    [15, -36, 0],
+    [16, -39, 9, 13],
+    [18, -44, 11.4, 13],
+    [21, -49, 9, 10],
+    [24, -57, 7, 8],
+    [25, -65, 5.8, 7],
+    [25, -70, 5.6, 6],
+    [25, -72, 0],
+  ],
+  18: [
+    [25, -65, 0],
+    [25, -68, 5.45, 6],
+    [25, -76, 5.45, 6],
+    [25, -84, 5.4, 6],
+    [25, -84.4, 0],
+  ],
+}
+
+// Orta hat kesiti. Gri kabuk ak maddeyi sarar, yaprakların arasındaki oluklar çukurda kalır.
+// Yüz, side yönüne bakar. layer: ak maddede eksi, kabuğun dışına doğru 1.
+export function relief({ points, layer, sulcus, index }, side, place) {
+  const position = [],
+    ao = []
+  for (let i = 0; i < points.length; i++) {
+    const d = layer[i],
+      crest = d < 0 ? 0.42 : 0.42 * Math.max(0, 1 - Math.max(0, d - 0.3) ** 2)
+    position.push(...place(points[i], side * (crest - 0.95 * sulcus[i])))
+    ao.push(1 - 0.78 * sulcus[i])
+  }
+  const g = new T.BufferGeometry()
+  g.setAttribute("position", new T.Float32BufferAttribute(position, 3))
+  g.setAttribute("ao", new T.Float32BufferAttribute(ao, 1))
+  g.setIndex(side > 0 ? index : index.toReversed())
   g.computeVertexNormals()
   return g
 }
@@ -112,7 +171,7 @@ export async function anatomy(scene, material) {
     const n = g.attributes.position.count
     if (!g.attributes.region) g.setAttribute("region", attr(new Float32Array(n).fill(id)))
     if (!g.attributes.ao) g.setAttribute("ao", attr(new Float32Array(n).fill(1)))
-    g.setAttribute("medium", attr(new Float32Array(n).fill(kind === "median" ? 1 : 0)))
+    if (!g.attributes.medium) g.setAttribute("medium", attr(new Float32Array(n).fill(kind === "median" ? 1 : 0)))
     const m = new T.Mesh(g, material)
     m.userData = { id, kind, side }
     scene.add(m)
@@ -150,11 +209,6 @@ export async function anatomy(scene, material) {
       g.setAttribute("region", attr(reg))
       g.setAttribute("ao", attr(ao))
       g.setIndex(new T.BufferAttribute(index, 1))
-      if (kind === "median" && reg[0] === 19) {
-        // Kesit yüzeyi beyincik kabuğudur, üstündeki ak madde ağacı ayrı parça.
-        reg.fill(7)
-        g.scale(1, 1, 0.3)
-      }
       g.computeVertexNormals()
       add(g, kind === "cortex" ? 0 : reg[0], kind, side)
     }
@@ -165,15 +219,27 @@ export async function anatomy(scene, material) {
     loadGeometry(sectionMeta, section),
   ])
   prepareLobes(meshes, lobes)
-  const tree = mergeGeometries(
-    arbor().map((limb) => {
-      const [x, y] = limb[0],
-        [ex, ey] = limb.at(-1)
-      return bundle([[x, y, 0], ...limb.map(([a, b, r]) => [a, b, r, r * 0.8]), [ex, ey, 0]], limb.length + 1, 10)
-    }),
-  ).translate(0, 0, 1.9)
-  add(tree, 19, "median")
-  tree.attributes.medium.array.fill(0)
+  const halves = [1, -1].map((side) => shell(side))
+  halves.forEach((g, i) => add(g, 7, "cerebellum", 1 - 2 * i))
+  const outline = profile(halves[0])
+  const face = slice(outline, grow(outline, midline(outline)))
+  const count = face.points.length
+  const region = new Float32Array(count),
+    layer = new Float32Array(count)
+  for (let i = 0; i < count; i++) {
+    region[i] = face.layer[i] < 0.06 ? 19 : 7
+    layer[i] = 4 + face.layer[i]
+  }
+  for (const [kind, side, lift] of [
+    ["cut", 1, 0],
+    ["cut", -1, 0],
+    ["median", 0, 0.06],
+  ]) {
+    const g = relief(face, side > 0 ? -1 : 1, ([x, y], z) => [x, y, z + lift])
+    g.setAttribute("region", attr(region))
+    g.setAttribute("medium", attr(layer))
+    add(g, kind === "cut" ? 7 : 19, kind, side)
+  }
   add(
     bundle(
       [
@@ -218,52 +284,6 @@ export async function anatomy(scene, material) {
     14,
   )
   add(new T.SphereGeometry(1, 44, 32).scale(5.4, 4.1, 7).translate(-19, -24, 0).rotateZ(0), 14)
-  add(
-    bundle([
-      [7, 5, 0],
-      [9, 0, 7, 9],
-      [11, -7, 9, 15],
-      [13, -15, 8.3, 14],
-      [13, -21, 8, 13],
-      [14, -25, 0],
-    ]),
-    15,
-  )
-  add(
-    bundle([
-      [13, -14, 0],
-      [12, -18, 7.9, 12],
-      [11, -22, 12.8, 16],
-      [12, -30, 15.3, 18],
-      [14, -37, 14.3, 17],
-      [16, -42, 11.2, 14],
-      [18, -44, 9, 12],
-      [19, -47, 0],
-    ]),
-    16,
-  )
-  add(
-    bundle([
-      [15, -36, 0],
-      [16, -39, 9, 13],
-      [18, -44, 11.4, 13],
-      [21, -49, 9, 10],
-      [24, -57, 7, 8],
-      [25, -65, 5.8, 7],
-      [25, -70, 5.6, 6],
-      [25, -72, 0],
-    ]),
-    17,
-  )
-  add(
-    bundle([
-      [25, -65, 0],
-      [25, -68, 5.45, 6],
-      [25, -76, 5.45, 6],
-      [25, -84, 5.4, 6],
-      [25, -84.4, 0],
-    ]),
-    18,
-  )
+  for (const [id, knots] of Object.entries(brainstem)) add(bundle(knots), +id)
   return meshes
 }

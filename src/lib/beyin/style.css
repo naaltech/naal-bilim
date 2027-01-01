@@ -1,0 +1,160 @@
+body.cerebellar {
+  grid-template-rows: var(--bar) minmax(0, 1fr) auto var(--bottom);
+  grid-template-columns: minmax(0, 1fr);
+}
+.cerebellar footer {
+  grid-row: 4;
+}
+.cerebellar #stage {
+  overflow: hidden;
+}
+.cerebellar .pin strong,
+.cerebellar .pin em {
+  max-width: 168px;
+  text-wrap: balance;
+}
+#circuit:not([hidden]) {
+  display: flex;
+}
+#circuit {
+  gap: 6px 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px 10px;
+  z-index: 1;
+  background: white;
+}
+#circuit div {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+#circuit button,
+.brain-next {
+  border-radius: 7px;
+  font-size: 14px;
+  padding: 8px 11px;
+  font-weight: 550;
+  border: 1px solid var(--line);
+  color: var(--active);
+}
+#circuit button:is([aria-pressed="true"], :hover),
+.brain-next:hover {
+  background: var(--selected);
+}
+#circuit #run {
+  background: var(--active);
+  color: var(--paper);
+  min-width: 138px;
+  white-space: nowrap;
+}
+#circuit input {
+  width: 130px;
+  accent-color: var(--active);
+  margin: 0 9px;
+  cursor: ew-resize;
+}
+#circuit svg {
+  width: 200px;
+  height: 50px;
+  margin-right: 8px;
+}
+#circuit p {
+  flex-basis: 100%;
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--soft);
+  margin: 0;
+  min-height: 1.35em;
+  text-wrap: balance;
+}
+.brain-next {
+  display: inline-block;
+  margin: 12px 6px 0 0;
+  text-decoration: none;
+}
+@media (max-width: 1240px) {
+  .cerebellar nav img {
+    display: none;
+  }
+  .cerebellar nav button {
+    font-size: 13px;
+    padding: 0 8px;
+  }
+  .cerebellar .pin strong,
+  .cerebellar .pin em {
+    max-width: 131px;
+  }
+}
+@media (max-width: 940px) {
+  .cerebellar nav button {
+    font-size: 12px;
+    padding: 0 5px;
+  }
+}
+@media (max-width: 760px) and (min-height: 511px),
+  (max-width: 940px) and (orientation: portrait),
+  (max-width: 560px) {
+  .cerebellar .pin strong,
+  .cerebellar .pin em {
+    max-width: 30vw;
+    overflow-wrap: anywhere;
+  }
+  .cerebellar .zoom {
+    bottom: calc(var(--bottom) + var(--circuit-h, 0px) + 3px);
+  }
+  .cerebellar nav button {
+    padding: 0 2px;
+    font-size: clamp(10px, 2.9vw, 14px);
+    white-space: normal;
+    line-height: 1.16;
+  }
+  #circuit {
+    gap: 4px;
+    padding: 3px 4px 5px;
+  }
+  #circuit .steps {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  #circuit p {
+    font-size: 12px;
+    min-height: 4.05em;
+  }
+  #circuit button {
+    padding: 5px 7px;
+    font-size: 12px;
+  }
+  #circuit svg {
+    width: 168px;
+    height: 42px;
+  }
+}
+@media (max-height: 510px) and (min-width: 561px) {
+  #circuit {
+    gap: 2px 6px;
+    padding: 0 3px 3px;
+  }
+  #circuit button,
+  #circuit p {
+    font-size: 11px;
+    padding: 3px 5px;
+  }
+  #circuit #run {
+    min-width: 96px;
+  }
+  #circuit input {
+    width: 76px;
+    margin: 0 4px;
+  }
+  #circuit svg {
+    width: 120px;
+    height: 30px;
+  }
+  .cerebellar nav button {
+    padding: 0 3px;
+    font-size: 11px;
+  }
+}
