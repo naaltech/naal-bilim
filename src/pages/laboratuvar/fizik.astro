@@ -1,0 +1,24 @@
+---
+import "@fontsource-variable/geist"
+import "@/lib/physics/lab.css"
+---
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fizik Laboratuvarı | NAAL Bilim</title>
+  <meta name="description" content="Fizik deneylerinde tahmin yap, ölçüm al ve grafiğini çiz. Üç boyutlu laboratuvarda araçları incele." />
+  <link rel="icon" href="/favicon.ico" />
+</head>
+<body>
+<header><h1><a href="/laboratuvar?alan=fizik" aria-label="Fizik dizinine dön">← NAAL Bilim · Fizik</a></h1><button id="snd">Ses açık</button><button id="tah" aria-pressed="false">Tahta</button><div id="sp" role="group" aria-label="Zaman hızı"><button data-x=".25" aria-pressed="false">¼×</button><button data-x="1" aria-pressed="true">1×</button><button data-x="3" aria-pressed="false">3×</button></div></header>
+<main id="stage"><canvas id="cv" role="img" aria-label="Deney sahnesi. Halkalı noktalar sürüklenebilir; ayarlar yandaki panelde de vardır."></canvas>
+  <canvas id="cv3" hidden role="img" aria-label="Üç boyutlu fizik laboratuvarı. Aletler yandaki listeden de açılabilir."></canvas>
+  <div id="toast" role="status"></div><div id="sx" hidden></div></main>
+<div id="bar"></div><aside id="side"><nav id="tabs" role="tablist"></nav><div id="pan"></div></aside>
+<script>
+  import "@/lib/physics/lab.js"
+</script>
+</body>
+</html>

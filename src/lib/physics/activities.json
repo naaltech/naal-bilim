@@ -1,0 +1,961 @@
+[
+  {
+    "id": "dallar",
+    "ad": "Fizik şehri: alt dallar",
+    "g": 9,
+    "u": "Fizik bilimi ve kariyer keşfi",
+    "soru": "Bir problemin hangi alt dalın konusu olduğuna neye bakarak karar veririz?"
+  },
+  {
+    "id": "kasif",
+    "ad": "Kâşifler ve kurumlar",
+    "g": 9,
+    "u": "Fizik bilimi ve kariyer keşfi",
+    "soru": "Bir bilim insanının çalışma yöntemi, ulaştığı sonucu nasıl etkiler?"
+  },
+  {
+    "id": "olcum",
+    "ad": "Kuyumcunun terazisi",
+    "g": 9,
+    "u": "Kuvvet ve hareket",
+    "soru": "Kütle ve uzunluk gibi temel nicelikleri ölçerek maddeyi ele veren türetilmiş bir niceliğe nasıl ulaşırız?"
+  },
+  {
+    "id": "vektor",
+    "ad": "Boğazda rota: vektörler",
+    "g": 9,
+    "u": "Kuvvet ve hareket",
+    "soru": "İki vektörün büyüklüğü sabitken toplamları neye göre değişir?"
+  },
+  {
+    "id": "temelkuv",
+    "ad": "Kuarktan galaksiye: dört kuvvet",
+    "g": 9,
+    "u": "Kuvvet ve hareket",
+    "soru": "En zayıf kuvvet olan kütle çekimi, neden galaksilerde söz sahibidir?"
+  },
+  {
+    "id": "konum",
+    "ad": "Yürüyen grafik",
+    "g": 9,
+    "u": "Kuvvet ve hareket",
+    "soru": "Alınan yol ile yer değiştirme ne zaman eşit, ne zaman farklı olur?"
+  },
+  {
+    "id": "hareketturu",
+    "ad": "Lunapark: hareket türleri",
+    "g": 9,
+    "u": "Kuvvet ve hareket",
+    "soru": "Bir cismin bütün noktaları aynı izi mi çizer? İz, hareket türünü nasıl ele verir?"
+  },
+  {
+    "id": "katibas",
+    "ad": "Kara batmadan yürü",
+    "g": 9,
+    "u": "Akışkanlar",
+    "soru": "Kara batma miktarı ağırlığa mı, tabana mı, yoksa ikisine birden mi bağlı?"
+  },
+  {
+    "id": "sivibas",
+    "ad": "Dalgıç ve baraj",
+    "g": 9,
+    "u": "Akışkanlar",
+    "soru": "Sıvı basıncı derinliğe, sıvının cinsine ve kabın biçimine nasıl bağlıdır?"
+  },
+  {
+    "id": "torricelli",
+    "ad": "Torricelli Erciyes’te",
+    "g": 9,
+    "u": "Akışkanlar",
+    "soru": "Cıva sütununun yüksekliğini gerçekte ne belirler?"
+  },
+  {
+    "id": "kaldirma",
+    "ad": "Dinamometreli dalış",
+    "g": 9,
+    "u": "Akışkanlar",
+    "soru": "Kaldırma kuvveti hangi değişkenlere bağlı, hangilerine bağlı değil?"
+  },
+  {
+    "id": "bernoulli",
+    "ad": "Venturi: dar yerde ne olur?",
+    "g": 9,
+    "u": "Akışkanlar",
+    "soru": "Akışkan hızlandığında basıncı artar mı, azalır mı?"
+  },
+  {
+    "id": "icenerji",
+    "ad": "Buz dağı mı, çay mı?",
+    "g": 9,
+    "u": "Enerji",
+    "soru": "Sıcaklık ile iç enerji aynı şey midir?"
+  },
+  {
+    "id": "ozisi",
+    "ad": "Kumsal neden yakar?",
+    "g": 9,
+    "u": "Enerji",
+    "soru": "Eşit ısı alan maddelerin sıcaklığı neden farklı artar?"
+  },
+  {
+    "id": "haldeg",
+    "ad": "Buzdan buhara",
+    "g": 9,
+    "u": "Enerji",
+    "soru": "Hâl değişimi sırasında ısı verilirken sıcaklık neden sabit kalır?"
+  },
+  {
+    "id": "isildenge",
+    "ad": "Banyo suyunu ayarla",
+    "g": 9,
+    "u": "Enerji",
+    "soru": "Karışımın son sıcaklığı neden her zaman iki sıcaklığın arasında kalır?"
+  },
+  {
+    "id": "isiyol",
+    "ad": "Kamp ateşi: üç yol",
+    "g": 9,
+    "u": "Enerji",
+    "soru": "Isının madde olmadan da ulaşabildiği yol hangisidir?"
+  },
+  {
+    "id": "yalitim",
+    "ad": "Erzurum’da sıcak ev",
+    "g": 9,
+    "u": "Enerji",
+    "soru": "Faturayı düşürmek için hangi değişken en etkilidir?"
+  },
+  {
+    "id": "sabithiz",
+    "ad": "Raylarda randevu",
+    "g": 10,
+    "u": "Kuvvet ve hareket",
+    "soru": "Konum-zaman grafiğindeki iki doğrunun kesiştiği nokta ne anlatır?"
+  },
+  {
+    "id": "ivme",
+    "ad": "Gaz pedalının üç grafiği",
+    "g": 10,
+    "u": "Kuvvet ve hareket",
+    "soru": "Hız-zaman grafiğinin eğimi ve altındaki alan neyi verir?"
+  },
+  {
+    "id": "fren",
+    "ad": "Top yola kaçtı: durma mesafesi",
+    "g": 10,
+    "u": "Kuvvet ve hareket",
+    "soru": "Hız iki katına çıkınca durma mesafesi neden iki kattan fazla artar?"
+  },
+  {
+    "id": "is",
+    "ad": "Kızak çekme yarışı: iş",
+    "g": 10,
+    "u": "Enerji",
+    "soru": "Yapılan iş kuvvet-yer değiştirme grafiğinde nerede saklıdır?"
+  },
+  {
+    "id": "guc",
+    "ad": "Şantiyede vinç ihalesi",
+    "g": 10,
+    "u": "Enerji",
+    "soru": "Aynı işi yapan iki makine hangi bakımdan farklı olabilir?"
+  },
+  {
+    "id": "ray",
+    "ad": "Hız treni mühendisi",
+    "g": 10,
+    "u": "Enerji",
+    "soru": "İkinci tepe ilkinden yüksek olabilir mi?"
+  },
+  {
+    "id": "santral",
+    "ad": "Enerji bakanı sensin",
+    "g": 10,
+    "u": "Enerji",
+    "soru": "Yalnızca tek bir kaynağa dayanan bir şebeke neden kırılgandır?"
+  },
+  {
+    "id": "suanaloji",
+    "ad": "Su tesisatı ve elektrik devresi",
+    "g": 10,
+    "u": "Elektrik",
+    "soru": "Telin bir kesitinden 1 saniyede geçen yük miktarını neler belirler?"
+  },
+  {
+    "id": "ohm",
+    "ad": "Ohm’un izinde",
+    "g": 10,
+    "u": "Elektrik",
+    "soru": "Bir iletkenin iki ucundaki gerilim ile üzerinden geçen akım arasındaki oran neyi gösterir?"
+  },
+  {
+    "id": "devre",
+    "ad": "Devre atölyesi",
+    "g": 10,
+    "u": "Elektrik",
+    "soru": "Aynı iki ampul hangi bağlamada daha parlak yanar, neden?"
+  },
+  {
+    "id": "uretec",
+    "ad": "El feneri: pilleri nasıl dizmeli?",
+    "g": 10,
+    "u": "Elektrik",
+    "soru": "Özdeş pilleri seri ve paralel bağlamak devrede neyi değiştirir?"
+  },
+  {
+    "id": "guvenlik",
+    "ad": "Evdeki görünmez koruyucular",
+    "g": 10,
+    "u": "Elektrik",
+    "soru": "Topraklama ve kaçak akım rölesi insanı nasıl korur?"
+  },
+  {
+    "id": "periyot",
+    "ad": "Ritmi yakala",
+    "g": 10,
+    "u": "Dalgalar",
+    "soru": "Periyot ile frekans arasında nasıl bir ilişki vardır?"
+  },
+  {
+    "id": "dalga",
+    "ad": "Stadyum dalgası",
+    "g": 10,
+    "u": "Dalgalar",
+    "soru": "Dalga ilerlerken madde de ilerler mi?"
+  },
+  {
+    "id": "dalgahiz",
+    "ad": "Bağlama teli yarışı",
+    "g": 10,
+    "u": "Dalgalar",
+    "soru": "Bir teldeki atmanın sürati nelere bağlıdır?"
+  },
+  {
+    "id": "legen",
+    "ad": "Dalga leğeni",
+    "g": 10,
+    "u": "Dalgalar",
+    "soru": "Derinlik azalınca dalganın sürati, dalga boyu ve frekansı nasıl değişir?"
+  },
+  {
+    "id": "rezonans",
+    "ad": "Sallanan şehir: rezonans",
+    "g": 10,
+    "u": "Dalgalar",
+    "soru": "Neden aynı deprem bazı binaları diğerlerinden çok daha fazla sallar?"
+  },
+  {
+    "id": "deprem",
+    "ad": "Depremin merkezini bul",
+    "g": 10,
+    "u": "Dalgalar",
+    "soru": "Tek bir istasyon merkezi bulmaya yeter mi? Neden üç istasyon gerekir?"
+  },
+  {
+    "id": "dusme",
+    "ad": "Galata’dan düşen iki cisim",
+    "g": 11,
+    "u": "Kuvvet ve hareket",
+    "soru": "Hava yokken düşme süresi kütleye bağlı mıdır?"
+  },
+  {
+    "id": "atis",
+    "ad": "Mancınıkla hedef: iki boyutta hareket",
+    "g": 11,
+    "u": "Kuvvet ve hareket",
+    "soru": "Yatay ve düşey hareket birbirini etkiler mi?"
+  },
+  {
+    "id": "newton",
+    "ad": "Kargo robotu: Newton’un yasaları",
+    "g": 11,
+    "u": "Kuvvet ve hareket",
+    "soru": "Net kuvvet, kütle ve ivme arasında nasıl bir ilişki vardır?"
+  },
+  {
+    "id": "etki",
+    "ad": "Uzayda itişen astronotlar",
+    "g": 11,
+    "u": "Kuvvet ve hareket",
+    "soru": "Etki ve tepki kuvvetleri eşitse cisimler neden farklı hızlanır?"
+  },
+  {
+    "id": "surtunme",
+    "ad": "Dolabı kıpırdatan son newton",
+    "g": 11,
+    "u": "Kuvvet ve hareket",
+    "soru": "Sürtünme kuvveti uygulanan kuvvete göre nasıl değişir?"
+  },
+  {
+    "id": "limit",
+    "ad": "Paraşütçü: limit hız",
+    "g": 11,
+    "u": "Kuvvet ve hareket",
+    "soru": "Hızlanma neden bir süre sonra durur?"
+  },
+  {
+    "id": "cember",
+    "ad": "Çekiç atma: ip koparsa?",
+    "g": 11,
+    "u": "Kuvvet ve hareket",
+    "soru": "Sürati sabit bir cismin ivmesi olabilir mi?"
+  },
+  {
+    "id": "coulomb",
+    "ad": "Coulomb’un burulma terazisi",
+    "g": 11,
+    "u": "Elektrik ve manyetizma",
+    "soru": "Uzaklık yarıya inince kuvvet kaç katına çıkar?"
+  },
+  {
+    "id": "ealan",
+    "ad": "Alan çizgileri atölyesi",
+    "g": 11,
+    "u": "Elektrik ve manyetizma",
+    "soru": "Alan çizgilerinin sıklığı ve yönü neyi gösterir?"
+  },
+  {
+    "id": "faraday",
+    "ad": "Yıldırım altında: Faraday kafesi",
+    "g": 11,
+    "u": "Elektrik ve manyetizma",
+    "soru": "İletken bir kafesin içinde elektriksel alan neden sıfırdır?"
+  },
+  {
+    "id": "miknatis",
+    "ad": "Mıknatıs ve demir tozu",
+    "g": 11,
+    "u": "Elektrik ve manyetizma",
+    "soru": "Manyetik alan çizgileri nerede başlar, nerede biter?"
+  },
+  {
+    "id": "tel",
+    "ad": "Ørsted’in şaşırtan pusulası",
+    "g": 11,
+    "u": "Elektrik ve manyetizma",
+    "soru": "Tel çevresindeki manyetik alan hangi biçimde ve nelere bağlı?"
+  },
+  {
+    "id": "bobin",
+    "ad": "Hurdalık vinci: elektromıknatıs",
+    "g": 11,
+    "u": "Elektrik ve manyetizma",
+    "soru": "Bobinin gücünü nasıl artırırız?"
+  },
+  {
+    "id": "telkuvvet",
+    "ad": "Raylı fırlatıcı",
+    "g": 11,
+    "u": "Elektrik ve manyetizma",
+    "soru": "Akım taşıyan tele etki eden kuvvetin yönü ve büyüklüğü nelere bağlıdır?"
+  },
+  {
+    "id": "motor",
+    "ad": "Kendi motorunu yap",
+    "g": 11,
+    "u": "Elektrik ve manyetizma",
+    "soru": "Çerçevenin sürekli aynı yönde dönmesini sağlayan parça hangisidir?"
+  },
+  {
+    "id": "aki",
+    "ad": "Manyetik akı: çemberden geçen çizgiler",
+    "g": 11,
+    "u": "Elektrik ve manyetizma",
+    "soru": "Bir yüzeyden geçen alan çizgisi sayısı nelere bağlıdır?"
+  },
+  {
+    "id": "induksiyon",
+    "ad": "Mıknatısı salla, ışığı yak",
+    "g": 11,
+    "u": "Elektrik ve manyetizma",
+    "soru": "Bobinde akım oluşması için mıknatısın orada durması yeter mi?"
+  },
+  {
+    "id": "jenerator",
+    "ad": "Barajdan prize: alternatif akım",
+    "g": 11,
+    "u": "Elektrik ve manyetizma",
+    "soru": "Dönen bobinde gerilim neden sinüs biçiminde değişir?"
+  },
+  {
+    "id": "trafo",
+    "ad": "Keban’dan İstanbul’a: transformatör",
+    "g": 11,
+    "u": "Elektrik ve manyetizma",
+    "soru": "Aynı gücü yüksek gerilimle taşımak kaybı neden azaltır?"
+  },
+  {
+    "id": "aydin",
+    "ad": "Sahne ışıkçısı",
+    "g": 11,
+    "u": "Optik",
+    "soru": "Yüzeydeki aydınlanma neden uzaklıkla bu kadar hızlı düşer?"
+  },
+  {
+    "id": "duzayna",
+    "ad": "Aynadaki ikizin",
+    "g": 11,
+    "u": "Optik",
+    "soru": "Düzlem aynada görüntü nerede ve nasıl oluşur?"
+  },
+  {
+    "id": "kureayna",
+    "ad": "Kaşığın iki yüzü: küresel aynalar",
+    "g": 11,
+    "u": "Optik",
+    "soru": "Çukur aynada görüntü hangi noktada ters-düz değişir?"
+  },
+  {
+    "id": "kirilma",
+    "ad": "Işığın viraja girişi",
+    "g": 11,
+    "u": "Optik",
+    "soru": "Işık hangi durumda ikinci ortama hiç geçemez?"
+  },
+  {
+    "id": "derinlik",
+    "ad": "Zıpkıncının yanılgısı",
+    "g": 11,
+    "u": "Optik",
+    "soru": "Görünür derinlik gerçek derinliğe ve kırıcılık indisine nasıl bağlıdır?"
+  },
+  {
+    "id": "fiber",
+    "ad": "İnternet ışıkla gelir: fiber optik",
+    "g": 11,
+    "u": "Optik",
+    "soru": "Işık kıvrılan bir camın içinden neden dışarı kaçmaz?"
+  },
+  {
+    "id": "prizma",
+    "ad": "Newton’un gökkuşağı",
+    "g": 11,
+    "u": "Optik",
+    "soru": "Prizma ışığı boyar mı, yoksa içinde zaten var olanı mı ayırır?"
+  },
+  {
+    "id": "mercek",
+    "ad": "Mercek tezgâhı: gözlükten teleskoba",
+    "g": 11,
+    "u": "Optik",
+    "soru": "Görüntünün gerçek mi sanal mı olacağını ne belirler?"
+  },
+  {
+    "id": "viraj",
+    "ad": "Viraj: kaç km/sa ile dönülür?",
+    "g": 12,
+    "u": "Çembersel hareket",
+    "soru": "Arabayı virajda tutan kuvvet nereden gelir?"
+  },
+  {
+    "id": "dusey",
+    "ad": "Kova çevirme: su neden dökülmez?",
+    "g": 12,
+    "u": "Çembersel hareket",
+    "soru": "En üst noktada suyu kovada tutan nedir?"
+  },
+  {
+    "id": "yuvar",
+    "ad": "Yuvarlanma yarışı",
+    "g": 12,
+    "u": "Çembersel hareket",
+    "soru": "Aynı yükseklikten inen cisimlerin hızları neden farklı olur?"
+  },
+  {
+    "id": "acisalm",
+    "ad": "Buz patencisi",
+    "g": 12,
+    "u": "Çembersel hareket",
+    "soru": "Kollar kapanınca hangi nicelik sabit kalır, hangileri değişir?"
+  },
+  {
+    "id": "cekim",
+    "ad": "Yerin merkezine yolculuk",
+    "g": 12,
+    "u": "Çembersel hareket",
+    "soru": "Çekim ivmesi gezegenin içinde ve dışında uzaklıkla nasıl değişir?"
+  },
+  {
+    "id": "kepler",
+    "ad": "Uydunu yörüngeye oturt",
+    "g": 12,
+    "u": "Çembersel hareket",
+    "soru": "Gezegenler Güneş’e yaklaşınca neden hızlanır?"
+  },
+  {
+    "id": "yaysar",
+    "ad": "Yay sarkacı ve gölgesi",
+    "g": 12,
+    "u": "Basit harmonik hareket",
+    "soru": "Yay sarkacının periyodu genliğe bağlı mıdır?"
+  },
+  {
+    "id": "basitsar",
+    "ad": "Sarkaçla gezegen tartmak",
+    "g": 12,
+    "u": "Basit harmonik hareket",
+    "soru": "Sarkacın periyodunu ne belirler, ne belirlemez?"
+  },
+  {
+    "id": "sugirisim",
+    "ad": "Su dalgaları: kırınım ve girişim",
+    "g": 12,
+    "u": "Dalga mekaniği",
+    "soru": "Dalganın engelin arkasına dolanması neye bağlıdır?"
+  },
+  {
+    "id": "young",
+    "ad": "Young deneyi: ışık + ışık = karanlık",
+    "g": 12,
+    "u": "Dalga mekaniği",
+    "soru": "Saçak aralığını hangi değişkenlerle büyütebiliriz?"
+  },
+  {
+    "id": "doppler",
+    "ad": "Ambulans geçiyor: Doppler",
+    "g": 12,
+    "u": "Dalga mekaniği",
+    "soru": "Kaynak hareket edince dalga boyu mu değişir, yayılma sürati mi?"
+  },
+  {
+    "id": "emdalga",
+    "ad": "Elektromanyetik spektrum gezgini",
+    "g": 12,
+    "u": "Dalga mekaniği",
+    "soru": "Radyo dalgası ile gama ışını arasında ne aynı, ne farklıdır?"
+  },
+  {
+    "id": "rutherford",
+    "ad": "Altın levha ve bir gülle",
+    "g": 12,
+    "u": "Atom fiziği ve radyoaktivite",
+    "soru": "Alfa taneciklerinin çok azının geri dönmesi atom hakkında ne söyler?"
+  },
+  {
+    "id": "bohr",
+    "ad": "Atomun parmak izi: Bohr",
+    "g": 12,
+    "u": "Atom fiziği ve radyoaktivite",
+    "soru": "Atom neden her rengi değil, yalnızca belirli renkleri yayar?"
+  },
+  {
+    "id": "hubble",
+    "ad": "Genişleyen evren",
+    "g": 12,
+    "u": "Atom fiziği ve radyoaktivite",
+    "soru": "Bütün galaksiler bizden kaçıyorsa evrenin merkezinde miyiz?"
+  },
+  {
+    "id": "yari",
+    "ad": "Yarı ömür: 400 zar",
+    "g": 12,
+    "u": "Atom fiziği ve radyoaktivite",
+    "soru": "Rastgele olaylardan nasıl kesin bir saat elde edilir?"
+  },
+  {
+    "id": "zirh",
+    "ad": "Alfa, beta, gama: kim durdurur?",
+    "g": 12,
+    "u": "Atom fiziği ve radyoaktivite",
+    "soru": "Işımaları birbirinden hangi iki deneyle ayırırsın?"
+  },
+  {
+    "id": "fisyon",
+    "ad": "Zincirleme tepkime: denge sanatı",
+    "g": 12,
+    "u": "Atom fiziği ve radyoaktivite",
+    "soru": "Reaktörde tepkime nasıl sabit tutulur?"
+  },
+  {
+    "id": "gorelilik",
+    "ad": "Işık saati: zaman esnerse",
+    "g": 12,
+    "u": "Modern fizik",
+    "soru": "Işık hızı herkes için aynıysa geriye ne değişmek zorunda kalır?"
+  },
+  {
+    "id": "karacisim",
+    "ad": "Yıldızın rengi, demirin koru",
+    "g": 12,
+    "u": "Modern fizik",
+    "soru": "Klasik fizik neden bu eğriyi açıklayamadı?"
+  },
+  {
+    "id": "foto",
+    "ad": "Fotoelektrik: Einstein’ın Nobel’i",
+    "g": 12,
+    "u": "Modern fizik",
+    "soru": "Işığı parlaklaştırmak neyi, rengini değiştirmek neyi etkiler?"
+  },
+  {
+    "id": "compton",
+    "ad": "Compton: ışıkla bilardo",
+    "g": 12,
+    "u": "Modern fizik",
+    "soru": "Saçılan fotonun dalga boyu neden uzar?"
+  },
+  {
+    "id": "debroglie",
+    "ad": "Elektron tek tek gelir, desen birlikte oluşur",
+    "g": 12,
+    "u": "Modern fizik",
+    "soru": "Tek başına giden bir elektron neyle girişim yapıyor?"
+  },
+  {
+    "id": "goruntu",
+    "ad": "Doğru cihazı seç: görüntüleme",
+    "g": 12,
+    "u": "Modern fiziğin teknolojideki uygulamaları",
+    "soru": "Her görüntüleme cihazı hangi fiziksel olayı kullanır?"
+  },
+  {
+    "id": "yariiletken",
+    "ad": "Diyot: elektronun tek yönlü yolu",
+    "g": 12,
+    "u": "Modern fiziğin teknolojideki uygulamaları",
+    "soru": "Diyot neden akımı yalnızca bir yönde geçirir?"
+  },
+  {
+    "id": "superilet",
+    "ad": "Havada duran mıknatıs",
+    "g": 12,
+    "u": "Modern fiziğin teknolojideki uygulamaları",
+    "soru": "Süperiletkenlik azar azar mı, birdenbire mi ortaya çıkar?"
+  },
+  {
+    "id": "nano",
+    "ad": "Küpü böl: nanonun gücü",
+    "g": 12,
+    "u": "Modern fiziğin teknolojideki uygulamaları",
+    "soru": "Küçülünce hangi oran büyür?"
+  },
+  {
+    "id": "lazer",
+    "ad": "Lazer üret: fotonlar kopyalansın",
+    "g": 12,
+    "u": "Modern fiziğin teknolojideki uygulamaları",
+    "soru": "Işık çığının başlaması için uyarılmış atomların sayısı nasıl olmalı?"
+  },
+  {
+    "id": "kumpas",
+    "ad": "Kumpasla cıvata ölç",
+    "g": 9,
+    "u": "Kuvvet ve hareket",
+    "soru": "Verniyer, ana cetvelin göremediği kesri nasıl gösterir?"
+  },
+  {
+    "id": "mikrometre",
+    "ad": "Saç telin kaç mikron?",
+    "g": 9,
+    "u": "Kuvvet ve hareket",
+    "soru": "Bir vida, çok küçük uzunlukları nasıl büyütür?"
+  },
+  {
+    "id": "mezur",
+    "ad": "Şurup ölçeği: menisküs",
+    "g": 9,
+    "u": "Kuvvet ve hareket",
+    "soru": "Sıvı düzeyi hangi noktadan ve nereden bakarak okunur?"
+  },
+  {
+    "id": "hidrolik",
+    "ad": "Tek parmakla araba kaldır",
+    "g": 9,
+    "u": "Akışkanlar",
+    "soru": "Küçük kuvvet büyük yükü kaldırıyorsa kazanç nereden geliyor?"
+  },
+  {
+    "id": "gemi",
+    "ad": "Gemiyi batırmadan yükle",
+    "g": 9,
+    "u": "Akışkanlar",
+    "soru": "Çelik suda batarken çelik gemi neden yüzer?"
+  },
+  {
+    "id": "vantuz",
+    "ad": "Vantuz tavana neden yapışır?",
+    "g": 9,
+    "u": "Akışkanlar",
+    "soru": "Vantuzun taşıyabileceği yük nelere bağlıdır?"
+  },
+  {
+    "id": "cati",
+    "ad": "Fırtınada uçan çatı",
+    "g": 9,
+    "u": "Akışkanlar",
+    "soru": "Yatay esen rüzgâr çatıya nasıl yukarı kuvvet uygular?"
+  },
+  {
+    "id": "termos",
+    "ad": "Kahven ne zaman içilir?",
+    "g": 9,
+    "u": "Enerji",
+    "soru": "Sıcak bir cismin soğuma hızı neye bağlıdır?"
+  },
+  {
+    "id": "kalori",
+    "ad": "Kalorimetreyle metal tanı",
+    "g": 9,
+    "u": "Enerji",
+    "soru": "Suyun ısınma miktarından metalin öz ısısı nasıl bulunur?"
+  },
+  {
+    "id": "buzlu",
+    "ad": "Limonataya kaç buz?",
+    "g": 9,
+    "u": "Enerji",
+    "soru": "Buzun soğutma gücü nereden gelir: soğuk olmasından mı, erimesinden mi?"
+  },
+  {
+    "id": "metro",
+    "ad": "Metro sürücüsü: iki durak arası",
+    "g": 10,
+    "u": "Kuvvet ve hareket",
+    "soru": "Hız-zaman grafiğinin altındaki alan yolculukla nasıl ilişkilidir?"
+  },
+  {
+    "id": "bungee",
+    "ad": "Bungee: ipi doğru seç",
+    "g": 10,
+    "u": "Enerji",
+    "soru": "Potansiyel enerji ipte nereye gidiyor?"
+  },
+  {
+    "id": "fatura",
+    "ad": "Elektrik faturası dedektifi",
+    "g": 10,
+    "u": "Enerji",
+    "soru": "Yüksek güçlü alet mi, uzun süre çalışan alet mi daha çok enerji harcar?"
+  },
+  {
+    "id": "merdiven",
+    "ad": "Kaç beygirsin? Merdiven testi",
+    "g": 10,
+    "u": "Enerji",
+    "soru": "Yarışı kazanan her zaman daha güçlü müdür?"
+  },
+  {
+    "id": "reosta",
+    "ad": "Uzatma kablosu neden ısındı?",
+    "g": 10,
+    "u": "Elektrik",
+    "soru": "Bir telin direncini uzunluğu, kalınlığı ve cinsi nasıl belirler?"
+  },
+  {
+    "id": "multi",
+    "ad": "Multimetreyi doğru oku",
+    "g": 10,
+    "u": "Elektrik",
+    "soru": "Aynı ibre, farklı kademede neden farklı değer gösterir?"
+  },
+  {
+    "id": "ses",
+    "ad": "Şimşek kaç kilometre ötede?",
+    "g": 10,
+    "u": "Dalgalar",
+    "soru": "Ses hangi ortamda daha hızlı yayılır ve bunu uzaklık ölçmek için nasıl kullanırız?"
+  },
+  {
+    "id": "tsunami",
+    "ad": "Tsunami kıyıya yaklaşırken",
+    "g": 10,
+    "u": "Dalgalar",
+    "soru": "Derinlik azalınca dalganın sürati ve yüksekliği nasıl değişir?"
+  },
+  {
+    "id": "buyukluk",
+    "ad": "6 ile 7 arasındaki uçurum",
+    "g": 10,
+    "u": "Dalgalar",
+    "soru": "Büyüklük bir birim artınca açığa çıkan enerji ne kadar artar?"
+  },
+  {
+    "id": "osilo",
+    "ad": "Osiloskop ekranını oku",
+    "g": 10,
+    "u": "Dalgalar",
+    "soru": "Ekrandaki kare sayısından frekans nasıl bulunur?"
+  },
+  {
+    "id": "asansor",
+    "ad": "Asansörde baskül",
+    "g": 11,
+    "u": "Kuvvet ve hareket",
+    "soru": "Baskül ağırlığı mı ölçer, yoksa başka bir kuvveti mi?"
+  },
+  {
+    "id": "yardim",
+    "ad": "Yardım uçağı: ne zaman bırakmalı?",
+    "g": 11,
+    "u": "Kuvvet ve hareket",
+    "soru": "Uçaktan bırakılan koli, yerden ve uçaktan bakınca nasıl bir yol izler?"
+  },
+  {
+    "id": "kayak",
+    "ad": "Kargo rampası ve kayak pisti",
+    "g": 11,
+    "u": "Kuvvet ve hareket",
+    "soru": "Eğik düzlemde ivmeyi ne belirler? Kütle önemli mi?"
+  },
+  {
+    "id": "yagmur",
+    "ad": "Yağmur damlası neden can yakmaz?",
+    "g": 11,
+    "u": "Kuvvet ve hareket",
+    "soru": "Limit hız damlanın boyutuyla nasıl değişir?"
+  },
+  {
+    "id": "camasir",
+    "ad": "Çamaşır makinesi 1200 devirde",
+    "g": 11,
+    "u": "Kuvvet ve hareket",
+    "soru": "Dakikadaki devir sayısı iki katına çıkınca merkezcil ivme kaç katına çıkar?"
+  },
+  {
+    "id": "filtre",
+    "ad": "Fabrika bacasını temizle",
+    "g": 11,
+    "u": "Elektrik ve manyetizma",
+    "soru": "Elektrik alanda yüklü tanecik neden sapar?"
+  },
+  {
+    "id": "hoparlor",
+    "ad": "Hoparlör: elektrikten sese",
+    "g": 11,
+    "u": "Elektrik ve manyetizma",
+    "soru": "Sesin inceliğini ve şiddetini akımın hangi özellikleri belirler?"
+  },
+  {
+    "id": "kablosuz",
+    "ad": "Kablosuz şarj ve indüksiyon ocağı",
+    "g": 11,
+    "u": "Elektrik ve manyetizma",
+    "soru": "Enerji, arada tel yokken bir bobinden ötekine nasıl geçer?"
+  },
+  {
+    "id": "aciayna",
+    "ad": "Kuaför aynası: kaç tane sen var?",
+    "g": 11,
+    "u": "Optik",
+    "soru": "Aralarında açı olan iki aynada kaç görüntü oluşur?"
+  },
+  {
+    "id": "gozluk",
+    "ad": "Göz muayenesi",
+    "g": 11,
+    "u": "Optik",
+    "soru": "Miyop ve hipermetrop göze neden farklı mercekler takılır?"
+  },
+  {
+    "id": "teleskop",
+    "ad": "Galileo gibi bak: teleskop",
+    "g": 11,
+    "u": "Optik",
+    "soru": "Teleskobun büyütmesini hangi mercek belirler?"
+  },
+  {
+    "id": "gokkusagi",
+    "ad": "Gökkuşağı avcısı",
+    "g": 11,
+    "u": "Optik",
+    "soru": "Gökkuşağı neden hep yaklaşık 42°’lik bir yay çizer?"
+  },
+  {
+    "id": "tork",
+    "ad": "Sıkışmış bijon ve döner kapı",
+    "g": 12,
+    "u": "Çembersel hareket",
+    "soru": "Aynı kuvvet neden bazen döndürür, bazen döndüremez?"
+  },
+  {
+    "id": "gps",
+    "ad": "Uydular hangi yükseklikte?",
+    "g": 12,
+    "u": "Çembersel hareket",
+    "soru": "Yörünge yüksekliği dolanma süresini nasıl belirler?"
+  },
+  {
+    "id": "amortisor",
+    "ad": "Amortisör testi: tümsekten geç",
+    "g": 12,
+    "u": "Basit harmonik hareket",
+    "soru": "Sönüm salınımın hangi özelliklerini değiştirir?"
+  },
+  {
+    "id": "kulaklik",
+    "ad": "Sessizlik üreten kulaklık",
+    "g": 12,
+    "u": "Dalga mekaniği",
+    "soru": "İki dalganın birbirini söndürmesi için ne gerekir?"
+  },
+  {
+    "id": "mikrodalga",
+    "ad": "Çikolatayla ışık hızını ölç",
+    "g": 12,
+    "u": "Dalga mekaniği",
+    "soru": "Eriyen noktalar arasındaki uzaklık neyi verir?"
+  },
+  {
+    "id": "yildiz",
+    "ad": "Yıldız dedektifi: bu ışık kimin?",
+    "g": 12,
+    "u": "Atom fiziği ve radyoaktivite",
+    "soru": "Uzaktaki bir yıldızın hangi elementlerden oluştuğunu nasıl biliriz?"
+  },
+  {
+    "id": "doz",
+    "ad": "Radyasyondan korun: süre, uzaklık, zırh",
+    "g": 12,
+    "u": "Atom fiziği ve radyoaktivite",
+    "soru": "Dozu azaltmanın üç yolu hangileridir ve hangisi en etkilidir?"
+  },
+  {
+    "id": "planck",
+    "ad": "Beş LED ile Planck sabiti",
+    "g": 12,
+    "u": "Modern fizik",
+    "soru": "LED’in yanmaya başladığı gerilim renge neden bağlıdır?"
+  },
+  {
+    "id": "elmik",
+    "ad": "Virüsü görmek için kaç volt?",
+    "g": 12,
+    "u": "Modern fizik",
+    "soru": "Bir mikroskobun görebileceği en küçük ayrıntıyı ne sınırlar?"
+  },
+  {
+    "id": "mr",
+    "ad": "MR cihazını ayarla",
+    "g": 12,
+    "u": "Modern fiziğin teknolojideki uygulamaları",
+    "soru": "MR neden her manyetik alanda farklı radyo frekansı kullanır?"
+  },
+  {
+    "id": "gunespil",
+    "ad": "Çatına güneş paneli kur",
+    "g": 12,
+    "u": "Modern fiziğin teknolojideki uygulamaları",
+    "soru": "Panelden en yüksek gücü hangi koşulda alırız?"
+  },
+  {
+    "id": "maglev",
+    "ad": "Maglev: raya değmeden 600 km/sa",
+    "g": 12,
+    "u": "Modern fiziğin teknolojideki uygulamaları",
+    "soru": "Süperiletken mıknatıs neden sıradan elektromıknatıstan üstündür?"
+  },
+  {
+    "id": "cd",
+    "ad": "CD’nin gizli çizgileri",
+    "g": 12,
+    "u": "Modern fiziğin teknolojideki uygulamaları",
+    "soru": "Görünmeyecek kadar sık çizgilerin aralığı lazerle nasıl ölçülür?"
+  },
+  {
+    "id": "tezgah",
+    "ad": "Serbest mekanik tezgâhı",
+    "g": 0,
+    "u": "Serbest çalışma",
+    "soru": "Kendi sorunu yaz: neyi değiştirirsen ne olur?"
+  }
+]

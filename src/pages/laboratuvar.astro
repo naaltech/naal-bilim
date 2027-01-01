@@ -12,6 +12,7 @@ import { toRoman } from "@/lib/supabase"
 import { bodyParts, ccBy, gpl, lung } from "@/lib/atlas/license"
 import { publishedAtlases, disciplines } from "@/lib/topics"
 import { experimentCards } from "@/lib/bench/guided/directory"
+import { physicsCards } from "@/lib/physics/cards"
 import { organicCards } from "@/lib/organic/cards"
 
 const covers = import.meta.glob<string>("/src/assets/specimens/*.webp", {
@@ -27,7 +28,9 @@ const activities = experimentCards.map((item, i) => ({
 const organic = organicCards.map((item, i) => ({
   ...item, number: activities.length + i + 1, kind: "organik",
 }))
-const directory = [...activities, ...organic, ...models]
+const simulationCount = models.filter(m => m.discipline === "fizik").length
+const guidedPhysics = physicsCards.map((card, i) => ({ ...card, number: simulationCount + i + 1 }))
+const directory = [...activities, ...organic, ...models, ...guidedPhysics]
 // Sınıf seçimi olan alanlar ve o alanda modeli ya da deneyi bulunan sınıflar.
 const levels = Object.fromEntries(["biyoloji", "kimya", "fizik"].map(slug => [slug,
   ["9. sınıf", "10. sınıf", "11. sınıf", "12. sınıf", "İleri"].filter(level =>
@@ -66,6 +69,12 @@ const fold = (text: string) =>
       <option value="">Tüm konular</option>
     </select>
   </div>
+  <nav id="fizik-kisayollar" hidden aria-label="Fizik laboratuvarı" class="mb-4 flex flex-wrap justify-center gap-2">
+    {[
+      ["lab", "3B laboratuvar"], ["tezgah", "Serbest mekanik tezgâhı"], ["giz", "Gizem dosyaları"],
+      ["yar", "Takım yarışması"], ["kar", "Karnem"], ["ogr", "Öğretmen köşesi"],
+    ].map(([id, label]) => <a class="rounded-lg border px-3 py-2 text-sm font-medium hover:bg-muted" href={"/laboratuvar/fizik#" + id}>{label}</a>)}
+  </nav>
   <search class="mx-auto mb-5 block max-w-xl">
     <label for="ara" class="sr-only">{disciplines[0].name} modellerinde ara</label>
     <div class="relative">
@@ -168,6 +177,7 @@ const fold = (text: string) =>
       history.replaceState(null, "", "?" + query + location.hash)
     }
     function render() {
+      document.querySelector("#fizik-kisayollar").hidden = field !== "fizik"
       document.querySelector("#araclar").hidden = !levels[field]
       const matchesLevel = card => !level.value || card.dataset.level === level.value
       const topics = new Set(cards.filter(card => card.dataset.alan === field && matchesLevel(card)).map(card => card.dataset.topic))
@@ -192,7 +202,7 @@ const fold = (text: string) =>
           else if (!matchesLevel(card)) otherLevels++
         }
       }
-      input.placeholder = field === "kimya" ? "Kimya laboratuvarında ara" : names[field] + " modellerinde ara"
+      input.placeholder = ["kimya", "fizik"].includes(field) ? names[field] + " laboratuvarında ara" : names[field] + " modellerinde ara"
       input.labels[0].textContent = input.placeholder
       empty.hidden = shown > 0
       const suggest = (text, action) => {
