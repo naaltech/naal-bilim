@@ -1,15 +1,17 @@
 export const rad = Math.PI / 180
 export const clamp = (n, a, b) => Math.max(a, Math.min(n, b))
-export function flight(speed, angle) {
+// Cisim yerden height metre yukarıdan atılır. rise, tepe noktasına çıkış süresidir.
+export function flight(speed, angle, height = 0) {
   const vx = speed * Math.cos(angle * rad),
     vy = speed * Math.sin(angle * rad),
     g = 9.81
-  const duration = (2 * vy) / g
+  const duration = (vy + Math.sqrt(vy * vy + 2 * g * height)) / g
   return {
     duration,
+    rise: vy / g,
     range: vx * duration,
-    peak: (vy * vy) / (2 * g),
-    at: (t) => [vx * t, t * (vy - (g * t) / 2)],
+    peak: height + (vy * vy) / (2 * g),
+    at: (t) => [vx * t, height + t * (vy - (g * t) / 2)],
   }
 }
 

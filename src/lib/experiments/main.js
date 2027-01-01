@@ -1,7 +1,5 @@
-import { pen } from "./pen.js"
-import { projectile, waves, lens } from "./physics.js"
-import { electric, charges } from "./electric.js"
-import { circle, sections, fractal } from "./math.js"
+import { pen, fmt } from "./pen.js"
+import { experiments } from "./list.js"
 
 const $ = (s) => document.querySelector(s)
 const slug = $("#math").dataset.model
@@ -9,17 +7,22 @@ const canvas = $("canvas"),
   ctx = canvas.getContext("2d")
 const inputs = [...document.querySelectorAll(".settings input")]
 const choices = [...document.querySelectorAll("[data-choice]")]
+const tasks = [...document.querySelectorAll("[data-task]")]
 const motion = $("#motion")
-const sim = {
-  "egik-atis": projectile,
-  dalgalar: waves,
-  "mercek-ve-aynalar": lens,
-  "elektrik-devresi": electric,
-  "elektrik-alani": charges,
-  "birim-cember": circle,
-  "koni-kesitleri": sections,
-  mandelbrot: fractal,
-}[slug]
+// Her sayfa yalnız kendi deneyinin dosyasını indirir.
+const files = {
+  physics: () => import("./physics.js"),
+  electric: () => import("./electric.js"),
+  current: () => import("./current.js"),
+  mechanics: () => import("./mechanics.js"),
+  energy: () => import("./energy.js"),
+  fluids: () => import("./fluids.js"),
+  light: () => import("./light.js"),
+  math: () => import("./math.js"),
+}
+const [file, part] = experiments[slug]
+const sim = (await files[file]())[part]
+const fractal = slug === "mandelbrot"
 let state, frame, last, drag, unit
 const tools = pen(ctx)
 function request() {
@@ -36,7 +39,8 @@ function later(delay) {
   }, delay)
 }
 function reset() {
-  state = { choice: 0, playing: false, time: 0, request: later }
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches
+  state = { choice: 0, playing: false, live: false, time: 0, calm, request: later }
   for (const input of inputs) state[input.id] = +input.defaultValue
   sim.init?.(state)
   request()
@@ -47,26 +51,34 @@ function write(el, text) {
 function render(now) {
   frame = 0
   if (!canvas.width || !canvas.height) return
-  if (state.playing) {
-    sim.tick(state, Math.min(0.05, (now - last) / 1000))
+  // live, düğmeye basılmadan süren kısa hareketlerdir: cismin yeni yerine yerleşmesi gibi.
+  if (state.playing || state.live) {
+    sim.tick(state, last ? Math.min(0.05, (now - last) / 1000) : 0)
     last = now
-    if (state.playing) request()
   }
+  if (state.playing || state.live) request()
+  else last = 0
   unit = Math.min(canvas.width / 720, canvas.height / 448)
   ctx.setTransform(unit, 0, 0, unit, canvas.width / 2 - 360 * unit, canvas.height / 2 - 224 * unit)
   ctx.clearRect(-720, -448, 2160, 1344)
   ctx.lineCap = ctx.lineJoin = "round"
   ctx.save()
-  const { note, stats, reading = "" } = sim.draw(state, tools)
+  const { note, stats, reading = "", formula = "" } = sim.draw(state, tools)
   ctx.restore()
   write($("#note"), note)
   write($("#reading"), reading)
+  write($("#formula"), formula)
+  tasks.forEach((item, i) => {
+    if (item.dataset.done || !sim.tasks[i](state)) return
+    item.dataset.done = "true"
+    item.querySelector(".state").textContent = "Tamamlandı: "
+  })
   if (motion) {
     write($("#action"), state.playing ? "Duraklat" : motion.dataset.action)
     $("#play").hidden = state.playing
     $("#pause").hidden = !state.playing
   }
-  if (sim === fractal) {
+  if (fractal) {
     write($("#scale"), state.zoom.toLocaleString("tr-TR", { maximumFractionDigits: 1 }) + "×")
     // Bir pikselin genişliğini gösterecek kadar basamak yazılır.
     const digits = Math.min(16, Math.max(8, Math.ceil(Math.log10((state.zoom * 720) / 3.8)) + 1))
@@ -77,12 +89,13 @@ function render(now) {
         .join(" · "),
     )
   }
+  const locked = sim.locked?.(state) ?? []
   for (const input of inputs) {
-    const value = state[input.id]
-    input.value = Math.round(value)
-    input.disabled = sim === waves && state.choice === 2 && input.id === "gap"
-    const unit = input.dataset.unit
-    write($("#" + input.id + "-value"), unit === "%" ? "%" + Math.round(value) : Math.round(value) + unit)
+    input.value = state[input.id]
+    input.disabled = locked.includes(input.id)
+    const unit = input.dataset.unit,
+      text = fmt(+input.value, 2)
+    write($("#" + input.id + "-value"), unit === "%" ? "%" + text : text + unit)
   }
   choices.forEach((b, i) => b.setAttribute("aria-pressed", String(i === state.choice)))
   const bar = $("#stats")
@@ -116,12 +129,11 @@ for (const input of inputs)
 if (motion)
   motion.onclick = () => {
     state.playing = !state.playing
-    last = performance.now()
     if (state.playing) sim.start?.(state)
     request()
   }
 $("#reset").onclick = reset
-if (sim === fractal) {
+if (fractal) {
   $("#plus").onclick = () => {
     sim.zoom(state, 2)
     request()
@@ -167,6 +179,7 @@ if (sim.pointer) {
 }
 canvas.onkeydown = (e) => {
   if (e.key === "0") reset()
+  else if (e.key === " " && motion) motion.click()
   else if (!sim.key?.(state, e.key)) return
   e.preventDefault()
   request()

@@ -5,11 +5,12 @@ import NumberTag from "@/components/NumberTag.astro"
 import { icons } from "@/lib/atlas/icons"
 import { spatialGuide } from "@/lib/math/spatial-guide"
 import { mathLinks } from "@/lib/specimen/connections"
-import { guide } from "@/lib/experiments/guide"
+import { guide, program } from "@/lib/experiments/guide"
 import { atlases, disciplines } from "@/lib/topics"
 import { toRoman } from "@/lib/supabase"
 import play from "heroicons/24/outline/play.svg?raw"
 import pause from "heroicons/24/outline/pause.svg?raw"
+import check from "heroicons/24/outline/check.svg?raw"
 
 const path = Astro.url.pathname.replace(/(\.html|\/)$/, "")
 const model = atlases.find((item) => item.href === path)!
@@ -113,6 +114,7 @@ const explanation =
               : name + ". Sürükleyerek veya yön tuşlarıyla döndür. Artı ve eksi ile yakınlığı değiştir."
           }
         ></canvas>
+        {experiment && <p id="formula"></p>}
         <div class="tools">
           {klein && (
             <button id="spin" aria-pressed="false">
@@ -172,11 +174,11 @@ const explanation =
         {experiment && (
           <Fragment>
             <h2>{fractal ? "Merkez" : "Ayarlar"}</h2>
-            {experiment.ranges.map(([id, title, min, max, value, unit]) => (
+            {experiment.ranges.map(([id, title, min, max, value, unit, step]) => (
               <label>
                 {title}
                 <output id={id + "-value"} />
-                <input type="range" {id} {min} {max} {value} data-unit={unit} aria-label={title} />
+                <input type="range" {id} {min} {max} {value} {step} data-unit={unit} aria-label={title} />
               </label>
             ))}
             {fractal && <output id="coordinates"></output>}
@@ -238,6 +240,19 @@ const explanation =
           </button>
         )}
         <p class="hint">{experiment?.hint ?? "Modeli döndürmek için sürükle."}</p>
+        {experiment?.tasks && (
+          <div id="tasks">
+            <h2>Dene</h2>
+            <ol>
+              {experiment.tasks.map((task, i) => (
+                <li data-task={i}>
+                  <i aria-hidden="true"><Fragment set:html={check} /></i>
+                  <span><span class="state sr-only"></span>{task}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
       </section>
     </main>
     <footer>
@@ -260,7 +275,15 @@ const explanation =
       </form>
       <p>{explanation}</p>
       {experiment ? (
-        <p>{experiment.hint}</p>
+        <Fragment>
+          <p>{experiment.hint}</p>
+          {experiment.outcomes && (
+            <p>
+              {model.grade} öğrenme çıktıları: {experiment.outcomes.join(", ")} ·{" "}
+              <a href={program} target="_blank" rel="noopener">MEB Fizik Dersi Öğretim Programı</a>
+            </p>
+          )}
+        </Fragment>
       ) : (
         <Fragment>
           <p>
@@ -872,8 +895,60 @@ const explanation =
       display: none;
     }
   }
-  #math[data-experiment] #reading:empty {
+  #math[data-experiment] #reading:empty,
+  #formula:empty {
     display: none;
+  }
+  #formula {
+    max-width: 100%;
+    padding: 9px 16px;
+    border-radius: 7px;
+    background: var(--muted);
+    font-size: 16px;
+    font-weight: 550;
+    line-height: 1.45;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  #tasks {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+  #tasks h2 {
+    margin-bottom: 8px;
+  }
+  #tasks li {
+    display: flex;
+    gap: 10px;
+    padding: 5px 0;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  #tasks i {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 19px;
+    height: 19px;
+    margin-top: 1px;
+    border: 1.5px solid #8a8a8a;
+    border-radius: 50%;
+    color: transparent;
+  }
+  #tasks i :global(svg) {
+    width: 12px;
+    height: 12px;
+    stroke-width: 3.5;
+  }
+  #tasks [data-done] {
+    color: var(--active);
+  }
+  #tasks [data-done] i {
+    background: var(--active);
+    border-color: var(--active);
+    color: white;
   }
   #math[data-experiment] #reset:only-child {
     border: none;
@@ -891,8 +966,9 @@ const explanation =
   #reading:empty {
     display: none;
   }
+  /* Üst ve alt çubuk, formül ve düğme çıkınca kalan yüksekliği doldurur. */
   #math[data-experiment] canvas {
-    height: clamp(290px, 46vw, 68dvh);
+    height: clamp(290px, 46vw, calc(100dvh - 322px));
     cursor: crosshair;
   }
   @media (max-width: 820px) {
@@ -913,7 +989,18 @@ const explanation =
     #math[data-experiment] .settings label {
       justify-content: start;
     }
-    #math[data-model="mercek-ve-aynalar"] .choices {
+    #tasks {
+      grid-column: 1/-1;
+      margin-top: 4px;
+    }
+    #tasks h2 {
+      display: block;
+    }
+    #formula {
+      padding: 8px 12px;
+      font-size: 14px;
+    }
+    #math:is([data-model="mercek-ve-aynalar"], [data-model="kirilma"]) .choices {
       display: grid;
       grid-template-columns: 1fr 1fr;
     }

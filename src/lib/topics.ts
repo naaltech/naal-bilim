@@ -1,5 +1,5 @@
 // Ad, bağlantı ve bölüm sırası hem laboratuvar hem de tam sayfa modeller için ortak.
-// Kimya ve coğrafya kayıtlarının beşinci alanı konunun işlendiği sınıftır. Biyolojide sınıflar biologyGrades listesindedir.
+// Kimya, fizik ve coğrafya kayıtlarının beşinci alanı konunun işlendiği sınıftır. Biyolojide sınıflar biologyGrades listesindedir.
 const biology = [
   [
     "deri",
@@ -389,12 +389,28 @@ export const mathematics = [
   ["altin-aci", "Kürede Altın Açı", "Diziler", "Küreye eşit yükseklik aralıklarında noktalar yerleştir. Altın açıyla rasyonel dönüşleri karşılaştır."],
 ] as const
 
+// Fizik konuları MEB öğretim programındaki sınıf ve ünite sırasını izler.
 export const physics = [
-  ["egik-atis", "Eğik Atış", "Mekanik", "İlk hızı ve açıyı değiştirerek yörüngeyi, menzili ve uçuş süresini karşılaştır."],
-  ["dalgalar", "Dalgalar ve Çift Yarık", "Dalgalar", "İki kaynağın girişimini ve çift yarık deneyinde oluşan saçakları incele."],
-  ["mercek-ve-aynalar", "Mercek ve Aynalar", "Optik", "Cismi sürükle, merceklerde ve aynalarda görüntünün nerede oluştuğunu gör."],
-  ["elektrik-devresi", "Elektrik Devresi", "Elektrik", "Pil, direnç ve ampulü kablolarla bağla. Akım ve parlaklığı karşılaştır."],
-  ["elektrik-alani", "Elektrik Alan Çizgileri", "Elektrik", "Yükleri sürükleyerek elektrik alan çizgilerinin yönünü incele."],
+  ["vektorler", "Vektörlerin Toplanması", "Mekanik", "İki kuvveti uç uca ekleme ve paralelkenar yöntemiyle topla. Açıyı değiştirip bileşkeyi izle.", "9. sınıf"],
+  ["kaldirma-kuvveti", "Kaldırma Kuvveti", "Akışkanlar", "Cismin özkütlesini ve sıvıyı değiştir. Yüzen, askıda kalan ve batan cisimlerde kuvvetleri karşılaştır.", "9. sınıf"],
+  ["bernoulli", "Bernoulli İlkesi", "Akışkanlar", "Daralan boruda suyun nasıl hızlandığını ve basıncının nasıl düştüğünü izle.", "9. sınıf"],
+  ["hal-degisimi", "Isınma ve Hâl Değişimi", "Isı ve enerji", "Buzu ısıtıp buhara dönüştür. Sıcaklık grafiğini ve taneciklerin düzenini birlikte izle.", "9. sınıf"],
+  ["hareket-grafikleri", "Hareket Grafikleri", "Mekanik", "Aracın hızını ve ivmesini değiştir. Konum, hız ve ivme grafiklerini aynı anda oku.", "10. sınıf"],
+  ["mekanik-enerji", "Mekanik Enerji", "Isı ve enerji", "Topu pistten bırak. Potansiyel, kinetik ve ısı enerjisinin birbirine dönüşümünü izle.", "10. sınıf"],
+  ["elektrik-devresi", "Elektrik Devresi", "Elektrik ve manyetizma", "Pil, direnç ve ampulü kablolarla bağla. Akım ve parlaklığı karşılaştır.", "10. sınıf"],
+  ["direncler", "Dirençlerin Bağlanması", "Elektrik ve manyetizma", "İki direnci seri ve paralel bağla. Ana kol akımını, gerilimleri ve eşdeğer direnci karşılaştır.", "10. sınıf"],
+  ["sarkac", "Yay Sarkacı ve Basit Sarkaç", "Dalgalar", "Kütleyi, yayı ve ipin uzunluğunu değiştir. Periyodu neyin etkilediğini grafikten bul.", "10. sınıf"],
+  ["egik-atis", "Eğik Atış", "Mekanik", "Hızı, açıyı ve yüksekliği değiştir. Atışların yörüngesini, menzilini ve uçuş süresini karşılaştır.", "11. sınıf"],
+  ["egik-duzlem", "Eğik Düzlem ve Sürtünme", "Mekanik", "Eğimi ve sürtünmeyi değiştir. Cisme etki eden kuvvetleri ve kaymaya başladığı açıyı incele.", "11. sınıf"],
+  ["cembersel-hareket", "Çembersel Hareket", "Mekanik", "Dönen cismin hızını ve merkezcil kuvvetini izle. İpi kesip cismin nereye gittiğini gör.", "11. sınıf"],
+  ["elektrik-alani", "Elektrik Alan Çizgileri", "Elektrik ve manyetizma", "Yükleri sürükleyerek elektrik alan çizgilerinin yönünü incele.", "11. sınıf"],
+  ["induksiyon", "Elektromanyetik İndüksiyon", "Elektrik ve manyetizma", "Mıknatısı bobinin içinden geçir. Hareketin, sarım sayısının ve kutupların gerilime etkisini ölç.", "11. sınıf"],
+  ["kirilma", "Işığın Kırılması", "Optik", "Işığı su, cam ve hava arasında geçir. Kırılma açısını, sınır açısını ve tam yansımayı bul.", "11. sınıf"],
+  ["mercek-ve-aynalar", "Mercek ve Aynalar", "Optik", "Cismi sürükle, merceklerde ve aynalarda görüntünün nerede oluştuğunu gör.", "11. sınıf"],
+  ["tork-ve-denge", "Tork ve Denge", "Mekanik", "Kütleleri kalas üzerinde kaydır. Torkları eşitleyip kalası dengeye getir.", "12. sınıf"],
+  ["momentum", "Momentum ve Çarpışmalar", "Mekanik", "İki aracı çarpıştır. Momentumun ve kinetik enerjinin çarpışma türüne göre değişimini karşılaştır.", "12. sınıf"],
+  ["dalgalar", "Dalgalar ve Çift Yarık", "Dalgalar", "İki kaynağın girişimini ve çift yarık deneyinde oluşan saçakları incele.", "12. sınıf"],
+  ["fotoelektrik", "Fotoelektrik Olay", "Modern fizik", "Işığın rengini, şiddetini ve metali değiştir. Elektronların ne zaman koptuğunu gör.", "12. sınıf"],
 ] as const
 
 export const topics = [...biology, ...chemistry]

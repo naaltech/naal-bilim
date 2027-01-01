@@ -1,8 +1,15 @@
 import { rad, clamp, flight, optics, intensity } from "./model.js"
 import { ink, gray, pale, teal, red, blue, tau, fmt } from "./pen.js"
 const presets = [30, 45, 60]
+const ground = 380
 export const projectile = {
+  tasks: [
+    (s) => s.shots.some((a) => a.angle === 30 && s.shots.some((b) => b.angle === 60 && b.speed === a.speed && a.height + b.height === 0)),
+    (s) => s.angle === 0 && s.height === 20 && s.time > 0,
+    (s) => s.shots.some((a) => a.height === 0 && Math.abs(flight(a.speed, a.angle).range - 50) < 1),
+  ],
   init(s) {
+    s.shots = []
     this.change(s)
   },
   change(s) {
@@ -15,71 +22,92 @@ export const projectile = {
     this.change(s)
   },
   start(s) {
-    if (s.time >= flight(s.speed, s.angle).duration) s.time = 0
+    if (s.time >= flight(s.speed, s.angle, s.height).duration) s.time = 0
   },
   tick(s, dt) {
-    const { duration } = flight(s.speed, s.angle)
+    const { duration } = flight(s.speed, s.angle, s.height)
     s.time = Math.min(s.time + dt, duration)
-    if (s.time >= duration) s.playing = false
+    if (s.time < duration) return
+    s.playing = false
+    // Son üç atış karşılaştırma için ekranda kalır.
+    const { angle, speed, height } = s
+    s.shots = s.shots.filter((a) => a.angle !== angle || a.speed !== speed || a.height !== height).slice(-2)
+    s.shots.push({ angle, speed, height })
   },
   pointer(s, x, y) {
-    s.angle = clamp(Math.round(Math.atan2(380 - y, x - 68) / rad), 5, 85)
+    s.angle = clamp(Math.round(Math.atan2((s.base ?? ground) - y, x - 68) / rad), 0, 85)
     this.change(s)
   },
-  draw(s, { ctx, path, dot, label, arrow }) {
-    const { duration, range, peak, at } = flight(s.speed, s.angle)
-    const span = Math.max(range, peak * 1.84, 3)
+  draw(s, { ctx, path, dot, label, arrow, rect }) {
+    const now = flight(s.speed, s.angle, s.height)
+    const { duration, range, peak, at, rise } = now
+    const past = s.shots
+      .filter((a) => a.angle !== s.angle || a.speed !== s.speed || a.height !== s.height)
+      .map((a) => ({ ...a, ...flight(a.speed, a.angle, a.height) }))
+    const span = Math.max(3, ...[now, ...past].flatMap((f) => [f.range, f.peak * 1.84]))
     const step = [1, 2, 5, 10, 20, 25, 50].find((d) => d >= span / 10)
     const k = 600 / (Math.ceil(span / step) * step)
-    const pos = (t) => {
-      const [x, y] = at(t)
-      return [68 + x * k, 380 - y * k]
-    }
+    const on = ([x, y]) => [68 + x * k, ground - y * k]
     for (let i = 0; i * step * k <= 601; i++) {
       const x = 68 + i * step * k
-      path(
-        [
-          [x, 40],
-          [x, 380],
-        ],
-        pale,
-        1,
-      )
+      path([[x, 40], [x, ground]], pale, 1)
       label(i * step, x, 406, gray, 18)
     }
     for (let i = 1; i * step * k <= 340; i++) {
-      const y = 380 - i * step * k
-      path(
-        [
-          [68, y],
-          [676, y],
-        ],
-        pale,
-        1,
-      )
+      const y = ground - i * step * k
+      path([[68, y], [676, y]], pale, 1)
       label(i * step, 50, y, gray, 18, "right")
     }
-    arrow([68, 380], [690, 380], ink, 2)
-    arrow([68, 380], [68, 22], ink, 2)
+    arrow([68, ground], [690, ground], ink, 2)
+    arrow([68, ground], [68, 22], ink, 2)
     label("m", 39, 24)
     label("m", 701, 404)
-    const points = Array.from({ length: 121 }, (_, i) => pos((i * duration) / 120))
-    path(points, teal, 3, null, true)
-    const top = pos(duration / 2)
-    path([top, [top[0], 380]], gray, 1.5, null, true)
-    dot(...top, 6, teal)
-    path(points.slice(0, Math.floor((s.time / duration) * 120) + 1).concat([pos(s.time)]), teal, 5)
-    ctx.beginPath()
-    ctx.arc(68, 380, 52, -s.angle * rad, 0)
-    ctx.strokeStyle = red
-    ctx.lineWidth = 2
-    ctx.stroke()
-    arrow([68, 380], [68 + 110 * Math.cos(s.angle * rad), 380 - 110 * Math.sin(s.angle * rad)], red, 4, 16)
-    dot(...pos(s.time), 11, red)
-    const [x, y] = at(s.time)
+    const curve = (f, to = f.duration) => Array.from({ length: 121 }, (_, i) => on(f.at((i * to) / 120)))
+    for (const f of past) {
+      path(curve(f), "#9fb0ba", 2)
+      const [x, y] = on(f.at(Math.max(f.rise, f.duration * 0.3)))
+      label(f.angle + "°", x, y - 14, gray, 18)
+    }
+    const origin = on([0, s.height])
+    s.base = origin[1]
+    if (s.height) {
+      rect(56, origin[1], 12, ground - origin[1], ink, "#eef3f4")
+      path([[56, origin[1]], [68, origin[1]]], ink, 4)
+    }
+    path(curve(now), teal, 3, null, true)
+    if (s.angle) {
+      const top = on(at(rise))
+      path([top, [top[0], ground]], gray, 1.5, null, true)
+      dot(...top, 6, teal)
+    }
+    path(curve(now, s.time), teal, 5)
+    if (s.angle) {
+      ctx.beginPath()
+      ctx.arc(...origin, 52, -s.angle * rad, 0)
+      ctx.strokeStyle = red
+      ctx.lineWidth = 2
+      ctx.stroke()
+    }
+    arrow(origin, [origin[0] + 110 * Math.cos(s.angle * rad), origin[1] - 110 * Math.sin(s.angle * rad)], red, 4, 16)
+    const [x, y] = at(s.time),
+      ball = on([x, y])
+    if (s.time > 0) {
+      // Hızın yatay bileşeni sabit kalır, düşey bileşeni değişir.
+      const size = 70 / s.speed,
+        vx = s.speed * Math.cos(s.angle * rad) * size,
+        vy = (s.speed * Math.sin(s.angle * rad) - 9.81 * s.time) * size
+      arrow(ball, [ball[0] + vx, ball[1]], blue, 3, Math.min(11, vx))
+      if (Math.abs(vy) > 4) arrow(ball, [ball[0], ball[1] - vy], blue, 3, Math.min(11, Math.abs(vy)))
+    }
+    dot(...ball, 11, red)
     return {
-      note: "Kesikli çizgi beklenen yörüngeyi, turuncu ok ilk hızın yönünü gösterir. Hava direnci yoktur.",
+      note: past.length
+        ? "Gri eğriler önceki atışlarındır. Mavi oklar hızın yatay ve düşey bileşenleridir."
+        : "Kesikli çizgi beklenen yörüngeyi, turuncu ok ilk hızın yönünü gösterir. Hava direnci yoktur.",
       reading: "t = " + fmt(s.time, 2) + " s · x = " + fmt(x) + " m · y = " + fmt(Math.max(0, y)) + " m",
+      formula: s.height
+        ? "x = v₀·cos θ·t, y = h + v₀·sin θ·t − ½gt²"
+        : "Menzil = v₀²·sin 2θ/g = " + fmt(s.speed) + "²·sin " + 2 * s.angle + "°/9,81 = " + fmt(range) + " m",
       stats: [
         [fmt(range) + " m", "menzil"],
         [fmt(peak) + " m", "tepe"],
@@ -120,6 +148,12 @@ function waveMap(s) {
 const crest = [16, 119, 124],
   trough = [62, 85, 158]
 export const waves = {
+  tasks: [
+    (s) => s.choice === 2,
+    (s) => s.choice === 1 && s.gap / s.wave >= 5,
+    (s) => s.choice === 1 && s.gap === 2 * s.wave,
+  ],
+  locked: (s) => (s.choice === 2 ? ["gap"] : []),
   init(s) {
     s.choice = 1
   },
@@ -180,6 +214,8 @@ export const waves = {
         s.choice === 2
           ? "Tek açıklık dairesel bir dalga yayar. İkinci yarığı açıp sağdaki deseni karşılaştır."
           : "İki dalganın tepeleri buluştuğunda genlik artar. Tepe ve çukur buluştuğunda dalgalar birbirini söndürür.",
+      formula:
+        s.choice === 2 ? "" : "Aydınlık: yol farkı = n·λ · Karanlık: yol farkı = (n + ½)·λ, λ = " + fmt(s.wave, 0) + " mm",
       stats: [
         [holes.length, s.choice ? "yarık" : "kaynak"],
         [s.wave + " mm", "dalga boyu"],
@@ -189,6 +225,11 @@ export const waves = {
   },
 }
 export const lens = {
+  tasks: [
+    (s) => s.choice % 2 === 0 && s.distance === 2 * s.focus,
+    (s) => s.choice % 2 === 0 && s.distance < s.focus,
+    (s) => s.choice % 2 === 1 && s.distance < 60,
+  ],
   pointer(s, x) {
     s.distance = clamp(Math.round((360 - x) / 5.4), 5, 60)
   },
@@ -280,6 +321,13 @@ export const lens = {
           fmt(Math.abs(d)) +
           " cm " +
           (dir * d > 0 ? "sağda." : "solda."),
+      formula:
+        "1/f = 1/dₒ + 1/dᵢ → 1/" +
+        (f < 0 ? "(" + fmt(f) + ")" : fmt(f)) +
+        " = 1/" +
+        fmt(s.distance, 0) +
+        " + 1/" +
+        (!finite ? "∞" : d < 0 ? "(" + fmt(d) + ")" : fmt(d)),
       stats: [
         [fmt(f) + " cm", "odak"],
         [finite ? fmt(d) + " cm" : "∞", "görüntü"],

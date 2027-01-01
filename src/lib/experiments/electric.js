@@ -42,6 +42,11 @@ function route(i, j) {
   return [a, [214, a[1]], [214, 320], [505, 320], [505, b[1]], b]
 }
 export const electric = {
+  tasks: [
+    (s) => circuit(s.wires, s.volts, s.resistance).power > 0,
+    (s) => circuit(s.wires, s.volts, s.resistance).power > 10,
+    (s) => circuit(s.wires, s.volts, s.resistance).short,
+  ],
   init(s) {
     s.wires = []
     s.pin = null
@@ -175,6 +180,11 @@ export const electric = {
         : s.pin !== null
           ? s.pin + 1 + ". uç seçildi. Diğer ucu seç."
           : "Ampulün direnci sabit kabul edilir.",
+      formula: current
+        ? "I = V/R = " + s.volts + "/" + fmt(s.volts / current, 0) + " = " + fmt(current, 2) + " A"
+        : short
+          ? "R ≈ 0 → akım çok büyür, pil ve teller ısınır"
+          : "I = V/R",
       stats: [
         [s.wires.length, "tel"],
         [short ? "—" : fmt(current, 2) + " A", "akım"],
@@ -193,6 +203,11 @@ function move(s, i, x, y) {
   s.right = s.points[1][0] / 7.2
 }
 export const charges = {
+  tasks: [
+    (s) => s.choice === 1,
+    (s) => s.choice === 0 && Math.hypot(s.points[0][0] - s.points[1][0], s.points[0][1] - s.points[1][1]) < 150,
+    (s) => Math.abs(s.points[0][0] - s.points[1][0]) < 30,
+  ],
   init(s) {
     s.points = [
       [s.left * 7.2, 224],
@@ -258,6 +273,7 @@ export const charges = {
     })
     return {
       note: "Oklar pozitif deneme yükünün itileceği yönü gösterir. Aynı işaretli yüklerin ortasında net alan sıfırdır.",
+      formula: "E = k·q/r² · iki yükün alanı vektörel olarak toplanır",
       stats: sources.map(([, , q], i) => [q > 0 ? "+q" : "−q", i ? "B yükü" : "A yükü"]),
     }
   },
