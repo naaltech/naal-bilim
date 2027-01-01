@@ -176,7 +176,7 @@ export const graphs = {
     })
     return {
       note: "Konum grafiğinin eğimi hızı, hız grafiğinin eğimi ivmeyi verir. Hız grafiğinin altındaki boyalı alan yer değiştirmedir.",
-      reading: near(now.v, 0, 0.05) && s.v0 ? "Araç bu anda duruyor." : now.v < 0 ? "Araç geri gidiyor." : "",
+      reading: near(now.v, 0, 0.05) ? "Araç bu anda duruyor." : now.v < 0 ? "Araç geri gidiyor." : "Araç ileri gidiyor.",
       formula: "x = v₀t + ½at² = " + fmt(s.v0) + "·" + fmt(s.time) + " + ½·" + signed(s.a) + "·" + fmt(s.time) + "² = " + fmt(now.x) + " m",
       stats: [
         [fmt(s.time) + " s", "zaman"],
@@ -288,9 +288,12 @@ export const slope = {
         : s.angle
           ? "Sürtünme, ağırlığın paralel bileşenini dengeliyor. Cisim durur."
           : "Yüzey yatayken ağırlığın yüzeye paralel bileşeni yoktur, sürtünme kuvveti de sıfırdır. Cisim durur.",
-      reading: moves
-        ? "t = " + fmt(s.time, 2) + " s · v = " + fmt(a * s.time) + " m/s · yol = " + fmt(moved, 2) + " m"
-        : "Cisim kaymıyor. Açıyı artır ya da sürtünmeyi azalt.",
+      reading: moves ? "" : "Cisim kaymıyor. Açıyı artır ya da sürtünmeyi azalt.",
+      measurements: moves ? [
+        ["Süre (s)", s.time],
+        ["Hız (m/s)", a * s.time],
+        ["Yol (m)", moved],
+      ] : null,
       formula: moves
         ? "a = g(sin θ − μ·cos θ) = " + fmt(a, 2) + " m/s²"
         : "mg·sin θ = " + fmt(pull) + " N ≤ μN = " + fmt(limit) + " N",

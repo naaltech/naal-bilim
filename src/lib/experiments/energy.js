@@ -140,6 +140,13 @@ const heatOf = (s) => {
 }
 const minutes = (s) => (fullHeat * s.mass) / s.power / 60
 export const heating = {
+  notes: [
+    "Madde tek hâldeyken ısı aldıkça ısınır. Öz ısısı büyük olan hâlde sıcaklık daha yavaş değişir.",
+    "Madde tek hâldeyken ısı verdikçe soğur. Öz ısısı büyük olan hâlde sıcaklık daha yavaş değişir.",
+    "Hâl değişirken sıcaklık sabit kalır. Alınan ısı, tanecikleri bir arada tutan çekimi yenmeye harcanır.",
+    "Hâl değişirken sıcaklık sabit kalır. Tanecikler düzenli yapıya bağlanırken dışarı ısı verir. Su donarken hacmi artar.",
+    "Hâl değişirken sıcaklık sabit kalır. Tanecikler birbirine yaklaşırken dışarı ısı verir.",
+  ],
   tasks: [
     (s) => s.choice === 0 && heated(heatOf(s)).stage === 2,
     (s) => heated(heatOf(s)).stage === 3,
@@ -205,13 +212,7 @@ export const heating = {
     dot(...at(...now), 8, red)
     const joules = (phase.heat * part * s.mass) / 1000
     return {
-      note: phase.l
-        ? "Hâl değişirken sıcaklık sabit kalır. " + (s.choice
-            ? stage === 1
-              ? "Tanecikler düzenli yapıya bağlanırken dışarı ısı verir. Su donarken hacmi artar."
-              : "Tanecikler birbirine yaklaşırken dışarı ısı verir."
-            : "Alınan ısı, tanecikleri bir arada tutan çekimi yenmeye harcanır.")
-        : "Madde tek hâldeyken " + (s.choice ? "ısı verdikçe soğur." : "ısı aldıkça ısınır.") + " Öz ısısı büyük olan hâlde sıcaklık daha yavaş değişir.",
+      note: this.notes[phase.l ? (s.choice ? (stage === 1 ? 3 : 4) : 2) : s.choice],
       reading: (s.choice ? ["Buz soğuyor", "Su donuyor", "Su soğuyor", "Buhar yoğuşuyor", "Su buharı soğuyor"][stage] : phase.name) + ". Gösterim 40 kat hızlıdır.",
       formula: phase.l
         ? "Q = m·L = " + fmt(s.mass, 0) + " g · " + fmt(phase.l, 0) + " J/g = " + fmt((s.mass * phase.l) / 1000) + " kJ"

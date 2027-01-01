@@ -182,6 +182,9 @@ const explanation =
               </label>
             ))}
             {fractal && <output id="coordinates"></output>}
+            <dl id="measurements" hidden aria-live="polite">
+              {[0, 1, 2].map(() => <div><dt></dt><dd></dd></div>)}
+            </dl>
             <p id="reading" aria-live="polite"></p>
           </Fragment>
         )}
@@ -1006,6 +1009,77 @@ const explanation =
     }
     #math[data-experiment] .choices button {
       padding-inline: 4px;
+    }
+  }
+  #math[data-experiment] #note {
+    display: grid;
+  }
+  #note :global(span) {
+    grid-area: 1 / 1;
+  }
+  #note :global([aria-hidden]) {
+    visibility: hidden;
+  }
+  #measurements {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 14px;
+    grid-column: 1/-1;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  #measurements dt {
+    font-size: 12px;
+    color: var(--soft);
+  }
+  #measurements dd {
+    font-weight: 600;
+    font-size: 16px;
+  }
+  #measurements div + div {
+    border-left: 1px solid var(--line);
+  }
+  #math[data-experiment] :is(#reading, #stats) {
+    font-variant-numeric: tabular-nums;
+  }
+  #math:is([data-model="hareket-grafikleri"], [data-model="induksiyon"], [data-model="hal-degisimi"], [data-model="mekanik-enerji"], [data-model="momentum"]) {
+    #stats {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      flex: 1;
+      max-width: 460px;
+      gap: 4px;
+      align-items: start;
+    }
+    #stats :global(b) {
+      display: block;
+      margin: 0;
+    }
+    #formula {
+      width: min(100%, 480px);
+      text-wrap: balance;
+      align-content: center;
+    }
+  }
+  #math:is([data-model="hareket-grafikleri"], [data-model="hal-degisimi"], [data-model="mekanik-enerji"], [data-model="momentum"]) .drawing {
+    container-type: inline-size;
+  }
+  @container (max-width: 450px) {
+    #formula {
+      min-height: calc(2lh + 18px);
+    }
+  }
+  #math:is([data-model="induksiyon"], [data-model="mekanik-enerji"], [data-model="hal-degisimi"]) #reading {
+    min-height: 2lh;
+    align-items: center;
+  }
+  @media(max-width: 820px) {
+    #measurements {
+      margin: 0;
+    }
+    #math[data-experiment] #stats :global(b) {
+      font-size: clamp(12px, 3.8vw, 16px);
     }
   }
 </style>

@@ -163,6 +163,31 @@ test("Yüksekten atışta düşme süresi ve yatay atışta tepe", () => {
   close(flight(12, 50, 8).at(flight(12, 50, 8).duration)[1], 0)
 })
 
+test("Hareket sırasında ölçüm sütunları sabittir ve bitişte son değerler gösterilir", () => {
+  for (const [slug, labels] of [
+    ["egik-duzlem", ["Süre (s)", "Hız (m/s)", "Yol (m)"]],
+    ["egik-atis", ["Süre (s)", "x (m)", "y (m)"]],
+  ]) {
+    const { sim, state } = open(slug)
+    state.playing = true
+    sim.start(state)
+    let values
+    do {
+      const { measurements } = sim.draw(state, tools)
+      assert.deepEqual(measurements.map(([name]) => name), labels)
+      values = measurements.map(([, value]) => value)
+      assert.ok(values.every(Number.isFinite))
+      close(values[0], state.time)
+      if (!state.playing) break
+      sim.tick(state, 0.05)
+    } while (state.time < 20)
+    assert.ok(!state.playing)
+    close(values[2], slug === "egik-duzlem" ? 4 : 0)
+  }
+  const { sim, state } = open("egik-duzlem", { angle: 0 })
+  assert.match(sim.draw(state, tools).reading, /kaymıyor/)
+})
+
 test("Eğik düzlemde kayma açısının tanjantı sürtünme katsayısıdır", () => {
   const limit = (Math.atan(0.3) * 180) / Math.PI
   for (const mass of [1, 4, 10]) {

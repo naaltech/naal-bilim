@@ -104,7 +104,11 @@ export const projectile = {
       note: past.length
         ? "Gri eğriler önceki atışlarındır. Mavi oklar hızın yatay ve düşey bileşenleridir."
         : "Kesikli çizgi beklenen yörüngeyi, turuncu ok ilk hızın yönünü gösterir. Hava direnci yoktur.",
-      reading: "t = " + fmt(s.time, 2) + " s · x = " + fmt(x) + " m · y = " + fmt(Math.max(0, y)) + " m",
+      measurements: [
+        ["Süre (s)", s.time],
+        ["x (m)", x],
+        ["y (m)", Math.max(0, y)],
+      ],
       formula: s.height
         ? "x = v₀·cos θ·t, y = h + v₀·sin θ·t − ½gt²"
         : "Menzil = v₀²·sin 2θ/g = " + fmt(s.speed) + "²·sin " + 2 * s.angle + "°/9,81 = " + fmt(range) + " m",

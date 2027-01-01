@@ -22,6 +22,16 @@ const files = {
 }
 const [file, part] = experiments[slug]
 const sim = (await files[file]())[part]
+// Değişen açıklamalar aynı hücreyi paylaşır. En uzun açıklama kadar yer ayrılır.
+const noteBox = $("#note")
+const noteText = document.createElement("span")
+noteBox.append(noteText)
+for (const text of sim.notes ?? []) {
+  const reserve = document.createElement("span")
+  reserve.setAttribute("aria-hidden", "true")
+  reserve.textContent = text
+  noteBox.append(reserve)
+}
 const fractal = slug === "mandelbrot"
 let state, frame, last, drag, unit, sliding
 const tools = pen(ctx)
@@ -41,6 +51,7 @@ function later(delay) {
 function reset() {
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches
   sliding = false
+  nextReading = 0
   state = { choice: 0, playing: false, live: false, time: 0, calm, request: later }
   for (const input of inputs) state[input.id] = +input.defaultValue
   sim.init?.(state)
@@ -48,6 +59,41 @@ function reset() {
 }
 function write(el, text) {
   if (el.textContent !== text) el.textContent = text
+}
+// Animasyon her karede ilerler. Okumalar saniyede en çok on kez, durduğunda ise hemen yenilenir.
+const decimal = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+let nextReading = 0
+function updateReadings(now, { reading = "", measurements, stats, formula = "" }) {
+  const playing = state.playing || state.live
+  if (playing && !drag && !sliding && now < nextReading) return
+  nextReading = playing ? now + 100 : 0
+  const panel = $("#measurements")
+  const bar = $("#stats")
+  for (const el of [panel, bar, $("#reading")]) {
+    const mode = playing ? "off" : "polite"
+    if (el.getAttribute("aria-live") !== mode) el.setAttribute("aria-live", mode)
+  }
+  panel.hidden = !measurements
+  measurements?.forEach(([name, value], index) => {
+    const cell = panel.children[index]
+    write(cell.firstElementChild, name)
+    write(cell.lastElementChild, decimal.format(value))
+  })
+  write($("#reading"), reading)
+  write($("#formula"), formula)
+  // Etiketleri yeniden oluşturmadan yalnız değişen metni yaz.
+  if (bar.childElementCount !== stats.length) {
+    bar.replaceChildren(...stats.map(() => {
+      const cell = document.createElement("span")
+      cell.append(document.createElement("b"), document.createTextNode(""))
+      return cell
+    }))
+  }
+  stats.forEach(([number, title], index) => {
+    const cell = bar.children[index]
+    write(cell.firstChild, number)
+    write(cell.lastChild, title)
+  })
 }
 function render(now) {
   frame = 0
@@ -66,11 +112,10 @@ function render(now) {
   ctx.clearRect(-720, -448, 2160, 1344)
   ctx.lineCap = ctx.lineJoin = "round"
   ctx.save()
-  const { note, stats, reading = "", formula = "" } = sim.draw(state, tools)
+  const result = sim.draw(state, tools)
   ctx.restore()
-  write($("#note"), note)
-  write($("#reading"), reading)
-  write($("#formula"), formula)
+  write(noteText, result.note)
+  updateReadings(now, result)
   // Ayar sürüklenirken geçilen değerler sayılmaz, bırakılan değer sayılır.
   const busy = sliding || (drag && !sim.handheld)
   tasks.forEach((item, i) => {
@@ -103,23 +148,11 @@ function render(now) {
     write($("#" + input.id + "-value"), unit === "%" ? "%" + text : text + unit)
   }
   choices.forEach((b, i) => b.setAttribute("aria-pressed", String(i === state.choice)))
-  const bar = $("#stats")
-  if (bar.dataset.value !== JSON.stringify(stats)) {
-    bar.dataset.value = JSON.stringify(stats)
-    bar.replaceChildren(
-      ...stats.map(([number, title]) => {
-        const cell = document.createElement("span"),
-          b = document.createElement("b")
-        b.textContent = number
-        cell.append(b, title)
-        return cell
-      }),
-    )
-  }
 }
 choices.forEach(
   (button, i) =>
     (button.onclick = () => {
+      nextReading = 0
       state.choice = i
       sim.select?.(state, i)
       request()
@@ -139,6 +172,7 @@ for (const input of inputs) {
 }
 if (motion)
   motion.onclick = () => {
+    nextReading = 0
     state.playing = !state.playing
     if (state.playing) sim.start?.(state)
     request()

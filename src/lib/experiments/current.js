@@ -101,6 +101,10 @@ const coil = 400,
   travel = 200, // 10 cm
   centimeter = 20
 export const induction = {
+  notes: [
+    "Mıknatıs dururken bobinden geçen manyetik akı değişmez, gerilim oluşmaz.",
+    "Mıknatıs yaklaşırken bobinden geçen akı artar, uzaklaşırken azalır. Gerilim bu yüzden yön değiştirir. Mıknatıs tam ortadayken akı en büyüktür, gerilim bir an sıfır olur.",
+  ],
   // Mıknatısı elle hareket ettirmek bir görevdir, sürüklerken de denetlenir.
   handheld: true,
   tasks: [
@@ -194,9 +198,7 @@ export const induction = {
     if (s.trace.length > 1) path(s.trace.map((p) => at(...p)), red, 3)
     const far = (s.x - coil) / centimeter
     return {
-      note: s.playing || Math.abs(s.rate) > 0.005
-        ? "Mıknatıs yaklaşırken bobinden geçen akı artar, uzaklaşırken azalır. Gerilim bu yüzden yön değiştirir. Mıknatıs tam ortadayken akı en büyüktür, gerilim bir an sıfır olur."
-        : "Mıknatıs dururken bobinden geçen manyetik akı değişmez, gerilim oluşmaz.",
+      note: this.notes[s.playing || Math.abs(s.rate) > 0.005 ? 1 : 0],
       reading: "Mıknatısın merkezi bobinin " + (Math.abs(far) < 0.05 ? "tam ortasında." : fmt(Math.abs(far)) + " cm " + (far < 0 ? "solunda." : "sağında.")),
       formula: "ε = −N·ΔΦ/Δt = " + fmt(s.emf, 2) + " V",
       stats: [
