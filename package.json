@@ -12,11 +12,11 @@
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/source-serif-4": "^5.3.2",
     "@supabase/supabase-js": "^2.121.0",
-    "astro": "^7.5.3",
+    "astro": "^7.5.4",
     "heroicons": "^2.2.0",
     "leaflet": "^1.9.4",
     "matter-js": "^0.20.0",
-    "three": "^0.187.0",
+    "three": "^0.188.0",
     "three-mesh-bvh": "^0.10.1"
   },
   "devDependencies": {
