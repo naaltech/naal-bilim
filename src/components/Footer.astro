@@ -1,4 +1,5 @@
 ---
+import CurrentYear from "@/components/CurrentYear.astro"
 import { gpl } from "@/lib/atlas/license"
 
 const pages = [
@@ -50,7 +51,7 @@ const pages = [
     </div>
     <div class="mt-6 border-t pt-6 text-center text-sm text-muted-foreground">
       <p class="mb-2">
-        © {new Date().getFullYear()} Nevzat Ayaz Anadolu Lisesi Bilim Kulübü. | Sitenin kaynak kodu{" "}
+        © <CurrentYear /> Nevzat Ayaz Anadolu Lisesi Bilim Kulübü. | Sitenin kaynak kodu{" "}
         <a href={gpl} target="_blank" rel="noopener noreferrer" class="underline hover:text-foreground">GPLv3</a>{" "}
         ile lisanslanmıştır.
       </p>

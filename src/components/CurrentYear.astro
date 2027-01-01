@@ -1,0 +1,11 @@
+---
+// Derleme yılı yalnızca yedektir; sayfa açıldığında ziyaretçinin o anki yılı yazılır.
+---
+
+<span data-current-year>{new Date().getFullYear()}</span>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-current-year]").forEach((element) => {
+    element.textContent = String(new Date().getFullYear())
+  })
+</script>
